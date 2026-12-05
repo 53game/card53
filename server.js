@@ -2,7 +2,8 @@
 /* ============================================================
  * 《53自走牌》联机中继
  *   只做三件事：托管静态页面、分配房间码、按角色转发 JSON 消息。
- *   不含任何游戏逻辑、不落盘、不记录对局内容。
+ *   不含任何游戏逻辑、不落盘、不记录对局内容；对局状态只存在房主浏览器内存。
+ *   /health 带 version 字段：页面 / 中继分开更新时，用来确认线上跑的是哪一版。
  *   启动：npm install && npm start    端口：process.env.PORT || 8787
  * ============================================================ */
 'use strict';
@@ -27,10 +28,18 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, uptime: process.uptime() }));
+    return res.end(JSON.stringify({
+      ok: true, service: '53-auto-card-online', version: 2,
+      roomLen: ROOM_LEN, rooms: rooms.size, uptime: Math.round(process.uptime())
+    }));
   }
   /* 浏览器会自动请求 favicon；返回空图标，避免控制台出现无意义的 404 */
   if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
+  /* /ws 只接受 WebSocket 升级；手填地址时误贴进浏览器地址栏，给一句能看懂的话 */
+  if (url.pathname === '/ws') {
+    res.writeHead(426, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('这里是 WebSocket 通道，请回到游戏页面创建 / 加入房间');
+  }
   if (url.pathname === '/' || url.pathname === '/game.html' || url.pathname === '/index.html') {
     fs.readFile(HTML, (err, buf) => {
       if (err) {
@@ -40,6 +49,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
         'Content-Length': buf.length
       });
       res.end(buf);
@@ -57,21 +67,43 @@ const send = (ws, obj) => {
     try { ws.send(JSON.stringify(obj)); } catch (_) {}
   }
 };
-const token = () => crypto.randomBytes(9).toString('hex');
+const token = () => crypto.randomBytes(9).toString('hex');   // 18 位重连凭证
 const peerOf = (room, ws) => ws.netRole === 'host' ? room.guest : room.host;
 
+/* 只返回纯数字房号：客户端房号输入框与邀请链接都会过滤非数字字符，
+   退回十六进制会让房间永远无法加入。撞满则交给 create 报错，绝不降级。 */
 function newCode() {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     const c = String(crypto.randomInt(0, 10 ** ROOM_LEN)).padStart(ROOM_LEN, '0');
     if (!rooms.has(c)) return c;
   }
-  return crypto.randomBytes(4).toString('hex').slice(0, ROOM_LEN + 2);
+  return null;
 }
 const touch = room => { if (room) room.last = Date.now(); };
+
+/* 同一连接再次 create / join 时先离开旧房间，否则反复建房会留下空房间占满 MAX_ROOMS。
+   resume 不走这里：它要保留房间，由 attach 顶替同角色的旧连接。
+   主动离开与「断线等重连」不同：给对方 gone:true，别让它停在「等他重连…」。 */
+function detach(ws) {
+  const old = rooms.get(ws.netRoom);
+  if (!old || old[ws.netRole] !== ws) return;
+  const role = ws.netRole;
+  old[role] = null;
+  const peer = peerOf(old, ws);       // 依赖 ws.netRole，须在下面清空之前取
+  if (peer && peer.readyState === WebSocket.OPEN)
+    send(peer, { t: 'peer', on: false, gone: true });
+  const live = (old.host && old.host.readyState === WebSocket.OPEN) ||
+               (old.guest && old.guest.readyState === WebSocket.OPEN);
+  if (!live) rooms.delete(old.code);
+  console.log(`[room ${old.code}] ${role} 主动离开`);
+  ws.netRoom = null; ws.netRole = null; ws.netToken = null;
+}
 
 function attach(ws, room, role, tk) {
   const prev = room[role];
   if (prev && prev !== ws && prev.readyState === WebSocket.OPEN) {
+    /* 同一端在别处重连 / 开了第二个标签：旧连接收到 replaced 后会自行停止重连，
+       不会和新连接互相顶替；旧连接的 close 事件因 room[role] 已换人而被忽略。 */
     send(prev, { t: 'replaced' });
     try { prev.close(); } catch (_) {}
   }
@@ -85,7 +117,7 @@ function attach(ws, room, role, tk) {
 
 function handle(ws, raw) {
   let m;
-  try { m = JSON.parse(raw); } catch (_) { return; }
+  try { m = JSON.parse(String(raw)); } catch (_) { return; }
   if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
 
   const now = Date.now();
@@ -94,8 +126,17 @@ function handle(ws, raw) {
 
   switch (m.t) {
     case 'create': {
-      if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', msg: '服务器房间已满，请稍后再试' });
+      /* 换房时 detach 会释放自己占着的空房间，它不该把 MAX_ROOMS 占满 */
+      const own = rooms.get(ws.netRoom);
+      const peerLive = own && ((own.host && own.host !== ws && own.host.readyState === WebSocket.OPEN) ||
+                              (own.guest && own.guest !== ws && own.guest.readyState === WebSocket.OPEN));
+      const selfOnly = own && own[ws.netRole] === ws && !peerLive;
+      if (rooms.size - (selfOnly ? 1 : 0) >= MAX_ROOMS)
+        return send(ws, { t: 'error', code: 'ROOM_FULL', msg: '服务器房间已满，请稍后再试' });
       const code = newCode();
+      if (!code)
+        return send(ws, { t: 'error', code: 'NO_CODE', msg: '房号暂时分配不出来，请稍后再试' });
+      detach(ws);                       // 确认能开新房再离开旧房，失败不影响原房间
       const room = { code, host: null, guest: null, tokens: { host: null, guest: null }, last: now };
       rooms.set(code, room);
       attach(ws, room, 'host', token());
@@ -105,12 +146,28 @@ function handle(ws, raw) {
     }
     case 'join': {
       const code = String(m.room || '').trim();
+      if (!/^\d+$/.test(code) || code.length !== ROOM_LEN)
+        return send(ws, { t: 'error', code: 'BAD_ROOM', msg: '房号应为 ' + ROOM_LEN + ' 位数字' });
       const room = rooms.get(code);
-      if (!room) return send(ws, { t: 'error', msg: '房间不存在，请核对 4 位房号' });
+      if (!room)
+        return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对房号' });
+      /* 房主把自己的房号填进「加入房间」：旧逻辑会 detach 掉唯一的 host，
+         再把这条连接挂成 guest，房间从 map 里消失，双方都玩不了。 */
+      if (room.host === ws)
+        return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '这是你自己的房间，把房号发给朋友加入即可' });
+      /* 同一客机重复点加入：直接回原有身份，不要把自己判成「房间已满」 */
+      if (room.guest === ws) {
+        send(ws, { t: 'joined', room: code, role: 'guest', token: ws.netToken });
+        const hp = room.host && room.host.readyState === WebSocket.OPEN;
+        send(ws, { t: 'peer', on: !!hp });
+        if (hp) send(room.host, { t: 'peer', on: true });
+        break;
+      }
       if (!room.host || room.host.readyState !== WebSocket.OPEN)
-        return send(ws, { t: 'error', msg: '房主不在线，请让房主重新创建房间' });
+        return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主不在线，请让房主重新创建房间' });
       if (room.guest && room.guest.readyState === WebSocket.OPEN)
-        return send(ws, { t: 'error', msg: '房间里已经有两个人了' });
+        return send(ws, { t: 'error', code: 'ROOM_TAKEN', msg: '房间里已经有两个人了' });
+      detach(ws);                       // 房号确实可加入才离开旧房；输错房号不会被踢出
       attach(ws, room, 'guest', token());
       send(ws, { t: 'joined', room: code, role: 'guest', token: ws.netToken });
       send(room.host, { t: 'peer', on: true });
@@ -119,10 +176,13 @@ function handle(ws, raw) {
       break;
     }
     case 'resume': {
-      const room = rooms.get(String(m.room || '').trim());
+      const code = String(m.room || '').trim();
+      if (!/^\d+$/.test(code) || code.length !== ROOM_LEN)
+        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新建房 / 加入' });
+      const room = rooms.get(code);
       const role = m.role === 'guest' ? 'guest' : 'host';
       if (!room || !room.tokens[role] || room.tokens[role] !== m.token)
-        return send(ws, { t: 'error', msg: '重连凭证已失效，请重新建房 / 加入' });
+        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新建房 / 加入' });
       attach(ws, room, role, m.token);
       send(ws, { t: 'resumed', room: room.code, role, token: m.token });
       const peer = peerOf(room, ws);
@@ -144,7 +204,6 @@ function handle(ws, raw) {
       }
       break;
     }
-    case 'ping': send(ws, { t: 'pong' }); break;
     default: break;
   }
 }
@@ -156,15 +215,17 @@ wss.on('connection', ws => {
   ws.on('close', () => {
     const room = rooms.get(ws.netRoom);
     if (!room || room[ws.netRole] !== ws) return;
-    room[ws.netRole] = null;                 // 保留 token 与房间，等重连
+    room[ws.netRole] = null;                 // 保留 token 与房间，等 resume
     const peer = peerOf(room, ws);
+    /* 不带 gone：可能只是断网，客户端先显示「等他重连…」，20 秒未归再给出路。
+       主动换房走 detach，那里发 gone:true。 */
     if (peer) send(peer, { t: 'peer', on: false });
     console.log(`[room ${room.code}] ${ws.netRole} 掉线`);
   });
   ws.on('error', () => {});
 });
 
-/* 心跳 + 过期房间清理 */
+/* WebSocket 协议层心跳 + 过期房间清理（JSON 消息里没有 ping/pong，客户端也不发） */
 setInterval(() => {
   for (const ws of wss.clients) {
     if (!ws.isAlive) { ws.terminate(); continue; }
@@ -190,8 +251,8 @@ server.on('error', err => {
 });
 
 server.listen(PORT, () => {
-  console.log(`《53自走牌》联机服务已启动`);
+  console.log(`《53自走牌》联机服务已启动 · 房号 ${ROOM_LEN} 位 · 房间上限 ${MAX_ROOMS}`);
   console.log(`  本机试玩：http://localhost:${PORT}`);
-  console.log(`  WebSocket：ws://localhost:${PORT}/ws`);
+  console.log(`  WebSocket：ws://localhost:${PORT}/ws  （仅升级请求，浏览器直接打开会返回 426）`);
   console.log(`  健康检查：http://localhost:${PORT}/health`);
 });

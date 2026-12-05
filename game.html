@@ -153,8 +153,18 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .dc .nm { font-size:11px; font-weight:600; margin-bottom:3px; }
 .dc .st { font-size:10px; color:var(--muted); }
 .dc .st .a{color:var(--warm)} .dc .st .h{color:var(--bad)}
-.dc .skl { font-size:9.5px; color:var(--muted); margin-top:5px; line-height:1.45;
-  min-height:34px; max-height:34px; overflow:hidden; }
+/* 组卡牌展示完整技能规则文本，可上下滑动；滑动判定期内不触发选卡（见交互守卫） */
+.dc .skl { font-size:9px; color:var(--muted); margin-top:5px; line-height:1.45;
+  min-height:44px; max-height:62px; overflow-y:auto; text-align:left; padding-right:2px;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent; }
+.dc .skl::-webkit-scrollbar { width:3px; }
+.dc .skl::-webkit-scrollbar-thumb { background:var(--line-strong); border-radius:2px; }
+.dc .dsk-row { margin-bottom:5px; }
+.dc .dsk-row b { color:var(--warm); font-weight:700; }
+.dc .skl-hint { font-size:8.5px; color:var(--faint); margin-top:3px; letter-spacing:.2px; }
+.dc.locked { opacity:.55; cursor:default; }
+.dc.locked:not(.disabled):hover { transform:none; border-color:var(--line); box-shadow:var(--sh-1); }
 .dc .cs { font-size:10px; color:var(--warm); margin-top:2px; }
 .dc .tag { position:absolute; top:3px; right:5px; font-size:9px; color:var(--faint); }
 .dc-has-skill { border-color:var(--line-strong); }
@@ -170,7 +180,17 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .btn-random,.btn-back { background:transparent; color:var(--muted); border:1px solid var(--line); }
 .btn-confirm-draft { background:linear-gradient(135deg,#9cc6ff,#79adf5); color:#0b1220;
   border:1px solid #a9ceff; font-weight:700; box-shadow:0 5px 18px rgba(121,173,245,.2); }
-.btn-confirm-draft:disabled { background:var(--surface-2); color:var(--faint); border-color:var(--line); cursor:not-allowed; }
+.btn-confirm-draft:disabled,.btn-random:disabled { background:var(--surface-2); color:var(--faint); border-color:var(--line); cursor:not-allowed; }
+
+/* ===== 卡组二次确认：清单可滚动，逐张列出卡名与身材 ===== */
+.deck-confirm-list { margin-top:10px; max-height:26vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:11.5px;
+  line-height:1.85; color:var(--muted); }
+.deck-confirm-list .dk-row { display:flex; justify-content:space-between; gap:8px; }
+.deck-confirm-list .dk-row b { color:var(--text); font-weight:600; }
+.deck-confirm-list .dk-row span { color:var(--warm); white-space:nowrap; }
+#btnDeckLock { background:linear-gradient(135deg,#9cc6ff,#79adf5); color:#0b1220;
+  border:1px solid #a9ceff; font-weight:700; }
 
 /* ===== 选牌：流派分类（复用图鉴的流派口径） ===== */
 .draft-filter { display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch;
@@ -184,7 +204,7 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .draft-filter-count { flex:0 0 auto; align-self:center; margin-left:auto;
   font-size:11px; color:var(--faint); white-space:nowrap; padding-right:2px; }
 
-/* ===== 退出二次确认（对局进行中防误触） ===== */
+/* ===== 二次确认弹层（退出本局 / 退出房间 / 卡组锁定共用） ===== */
 .confirm-mask { position:fixed; inset:0; z-index:10000; background:rgba(8,10,15,.76);
   backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
   display:flex; align-items:center; justify-content:center; padding:20px; }
@@ -199,6 +219,13 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
   font-size:13px; cursor:pointer; }
 .confirm-cancel { background:transparent; color:var(--muted); border:1px solid var(--line); }
 .confirm-ok { background:var(--bad); color:#0d1016; border:1px solid var(--bad); font-weight:700; }
+
+/* 教学唯一例外：层级高于结算面板与卡组确认层，任何阶段都能点到 */
+#btnTutorExit { position:fixed; top:8px; right:9px; z-index:10001;
+  padding:6px 10px; font-size:11px; line-height:1; border-radius:999px;
+  background:rgba(35,43,56,.92); color:var(--muted); border:1px solid var(--line-2);
+  box-shadow:var(--sh-1); cursor:pointer; }
+#btnTutorExit:hover { color:var(--bad); border-color:rgba(239,139,139,.5); }
 
 /* ===== 战斗 ===== */
 #battlePanel { padding:11px 12px 8px; }
@@ -810,6 +837,8 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .net-join button{ flex:0 0 auto; padding:10px 16px; border-radius:var(--r-sm); font-size:13px;
   cursor:pointer; background:var(--surface-3); color:var(--text); border:1px solid var(--line-2); }
 .net-join button:hover{ border-color:var(--prep); color:var(--prep); }
+.net-join button.invite-hi{ border-color:var(--green); color:var(--green);
+  background:rgba(106,211,169,.10); font-weight:700; }
 .net-status { margin-top:13px; padding:9px 12px; border-radius:999px; font-size:12px;
   text-align:center; color:var(--muted); background:var(--surface-2); border:1px solid var(--line); }
 .net-status.ok{ color:var(--green); border-color:rgba(106,211,169,.4); background:var(--green-soft); }
@@ -949,7 +978,7 @@ function closeWxGuide(){
     </div>
     <button class="btn-online net-create" onclick="netCreate()">创建房间<small>你当房主 P1 · 生成 4 位房号</small></button>
     <div class="net-join">
-      <input id="netRoomInput" type="text" inputmode="numeric" maxlength="6" placeholder="输入朋友的房号">
+      <input id="netRoomInput" type="text" inputmode="numeric" placeholder="输入 4 位房号">
       <button onclick="netJoin()">加入房间</button>
     </div>
     <div class="net-status" id="netStatus">未连接 · 创建或加入一个房间</div>
@@ -991,7 +1020,7 @@ function closeWxGuide(){
   <div class="draft-pool" id="draftPool"></div>
   <div class="draft-slots" id="draftSlots"></div>
   <div class="draft-btns">
-    <button class="btn-random" onclick="randomDraft()">随机一手</button>
+    <button class="btn-random" id="btnRandom" onclick="randomDraft()">随机一手</button>
     <button class="btn-back" onclick="requestExit()">返回</button>
     <button class="btn-confirm-draft" id="btnConfirmDraft" onclick="confirmDraft()" disabled>确认卡组</button>
   </div>
@@ -1056,13 +1085,25 @@ function closeWxGuide(){
 </div>
 
 <div id="toast"></div>
+<button id="btnTutorExit" class="hide" onclick="requestTutorExit()">✕ 退出教学</button>
 <div id="confirmMask" class="confirm-mask hide" onclick="onConfirmMaskClick(event)">
   <div class="confirm-box">
-    <div class="confirm-title">确认退出本局？</div>
-    <div class="confirm-desc">当前对局进度不会保存，返回后会回到模式页重新选牌。自动出牌会暂时停下，点「继续对局」即恢复。</div>
+    <div class="confirm-title" id="confirmTitle">确认退出本局？</div>
+    <div class="confirm-desc" id="confirmDesc">当前对局进度不会保存，返回后会回到模式页重新选牌。自动出牌会暂时停下，点「继续对局」即恢复。</div>
     <div class="confirm-btns">
       <button class="confirm-cancel" onclick="closeExitConfirm()">继续对局</button>
-      <button class="confirm-ok" onclick="confirmExit()">确认退出</button>
+      <button class="confirm-ok" id="confirmOk" onclick="confirmExit()">确认退出</button>
+    </div>
+  </div>
+</div>
+<div id="deckConfirmMask" class="confirm-mask hide" onclick="onDeckConfirmMaskClick(event)">
+  <div class="confirm-box">
+    <div class="confirm-title">🔒 确认这套卡组？</div>
+    <div class="confirm-desc" id="deckConfirmDesc"></div>
+    <div class="deck-confirm-list" id="deckConfirmList"></div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" id="btnDeckEdit" onclick="closeDeckConfirm()">返回修改</button>
+      <button class="confirm-ok" id="btnDeckLock" onclick="lockDraft()">🔒 锁定卡组</button>
     </div>
   </div>
 </div>
@@ -1197,46 +1238,46 @@ function archOfSkill(id){ return archOf(SKILL_ARCH[id]); }
  * 图鉴按流派分组、组内按费用升序 */
 
 const CARD_POOL = [
-  { id:'c01', name:'残血刃', atk:4, hp:8, cost:4, skills:[{s:'S01',lv:3}] },
-  { id:'c02', name:'游射弩', atk:3, hp:8, cost:4, skills:[{s:'S02',lv:2}] },
-  { id:'c03', name:'燎原术士', atk:3, hp:4, cost:5, skills:[{s:'S03',lv:2}] },
-  { id:'c04', name:'霜语者', atk:2, hp:4, cost:5, skills:[{s:'S05',lv:1}] },
-  { id:'c05', name:'断罪刃', atk:3, hp:6, cost:5, skills:[{s:'S07',lv:3}] },
-  { id:'c06', name:'殉爆俑', atk:2, hp:7, cost:3, skills:[{s:'S28',lv:2}] },
-  { id:'c07', name:'百战刺', atk:4, hp:7, cost:4, skills:[{s:'S24',lv:3}] },
-  { id:'c08', name:'净体像', atk:3, hp:9, cost:3, skills:[{s:'S21',lv:1}] },
-  { id:'c09', name:'返法镜', atk:3, hp:10, cost:3, skills:[{s:'S22',lv:1}] },
-  { id:'c10', name:'铁壁卫', atk:3, hp:7, cost:4, skills:[{s:'S23',lv:2}] },
-  { id:'c11', name:'荆棘甲', atk:3, hp:8, cost:4, skills:[{s:'S25',lv:2}] },
-  { id:'c12', name:'幻影侍', atk:3, hp:8, cost:3, skills:[{s:'S33',lv:1}] },
-  { id:'c13', name:'佑护弩', atk:2, hp:6, cost:3, skills:[{s:'S34',lv:1}] },
-  { id:'c14', name:'缚魂弓', atk:3, hp:6, cost:4, skills:[{s:'S04',lv:2}] },
-  { id:'c15', name:'定身弩手', atk:2, hp:8, cost:3, skills:[{s:'S10',lv:1}] },
-  { id:'c16', name:'逐客令', atk:2, hp:6, cost:3, skills:[{s:'S16',lv:1}] },
-  { id:'c17', name:'破阵枪', atk:4, hp:7, cost:4, skills:[{s:'S18',lv:1}] },
-  { id:'c18', name:'威压将', atk:3, hp:8, cost:5, skills:[{s:'S30',lv:3}] },
-  { id:'c19', name:'震慑鼓', atk:2, hp:6, cost:4, skills:[{s:'S35',lv:1}] },
-  { id:'c20', name:'乱阵盘', atk:4, hp:9, cost:3, skills:[{s:'S36',lv:1}] },
-  { id:'c21', name:'汲魂蛊', atk:3, hp:6, cost:5, skills:[{s:'S06',lv:1}, {s:'S17',lv:2}] },
-  { id:'c22', name:'淬毒刃', atk:6, hp:5, cost:9, skills:[{s:'S08',lv:2}, {s:'S17',lv:3}] },
-  { id:'c23', name:'瘟帐使', atk:2, hp:8, cost:6, skills:[{s:'S09',lv:1}, {s:'S21',lv:1}] },
-  { id:'c24', name:'回春医官', atk:3, hp:7, cost:5, skills:[{s:'S11',lv:1}, {s:'S26',lv:2}] },
-  { id:'c25', name:'甘霖祭司', atk:2, hp:4, cost:6, skills:[{s:'S12',lv:1}, {s:'S34',lv:1}] },
-  { id:'c26', name:'归魂使', atk:3, hp:8, cost:5, skills:[{s:'S13',lv:1}, {s:'S27',lv:1}] },
-  { id:'c27', name:'血契狂徒', atk:4, hp:8, cost:5, skills:[{s:'S14',lv:3}, {s:'S01',lv:2}] },
-  { id:'c28', name:'战嚎统领', atk:3, hp:9, cost:6, skills:[{s:'S15',lv:2}, {s:'S19',lv:1}] },
-  { id:'c29', name:'吞噬古木', atk:3, hp:7, cost:6, skills:[{s:'S20',lv:2}, {s:'S31',lv:1}] },
-  { id:'c30', name:'春藤影', atk:3, hp:8, cost:5, skills:[{s:'S26',lv:1}, {s:'S33',lv:1}] },
-  { id:'c31', name:'佑军统领', atk:2, hp:8, cost:5, skills:[{s:'S31',lv:1}, {s:'S11',lv:1}] },
-  { id:'c32', name:'反噬狂徒', atk:5, hp:8, cost:5, skills:[{s:'S29',lv:1}, {s:'S01',lv:2}] },
-  { id:'c33', name:'血契祭司', atk:3, hp:10, cost:6, skills:[{s:'S14',lv:2}, {s:'S24',lv:1}] },
-  { id:'c34', name:'复仇之刃', atk:4, hp:7, cost:6, skills:[{s:'S19',lv:1}, {s:'S20',lv:2}] },
-  { id:'c35', name:'易位霜刃', atk:2, hp:5, cost:7, skills:[{s:'S36',lv:1}, {s:'S05',lv:1}] },
-  { id:'c36', name:'饮血斩', atk:2, hp:7, cost:6, skills:[{s:'S06',lv:1}, {s:'S07',lv:3}] },
-  { id:'c37', name:'双弦弩', atk:3, hp:6, cost:6, skills:[{s:'S10',lv:1}, {s:'S02',lv:1}] },
-  { id:'c38', name:'缚魂斩', atk:3, hp:6, cost:7, skills:[{s:'S04',lv:1}, {s:'S07',lv:1}] },
-  { id:'c39', name:'威压破阵', atk:4, hp:6, cost:8, skills:[{s:'S30',lv:2}, {s:'S18',lv:1}] },
-  { id:'c40', name:'震燎使', atk:2, hp:5, cost:10, skills:[{s:'S35',lv:1}, {s:'S03',lv:1}] },
+  { id:'c01', name:'背水刀', atk:4, hp:8, cost:4, skills:[{s:'S01',lv:3}] },
+  { id:'c02', name:'连珠弓', atk:3, hp:8, cost:4, skills:[{s:'S02',lv:2}] },
+  { id:'c03', name:'纵火师', atk:3, hp:4, cost:5, skills:[{s:'S03',lv:2}] },
+  { id:'c04', name:'冰封杖', atk:2, hp:4, cost:5, skills:[{s:'S05',lv:1}] },
+  { id:'c05', name:'补刀客', atk:3, hp:6, cost:5, skills:[{s:'S07',lv:3}] },
+  { id:'c06', name:'炸药桶', atk:2, hp:7, cost:3, skills:[{s:'S28',lv:2}] },
+  { id:'c07', name:'百炼身', atk:4, hp:7, cost:4, skills:[{s:'S24',lv:3}] },
+  { id:'c08', name:'玉净瓶', atk:3, hp:9, cost:3, skills:[{s:'S21',lv:1}] },
+  { id:'c09', name:'照妖镜', atk:3, hp:10, cost:3, skills:[{s:'S22',lv:1}] },
+  { id:'c10', name:'铁门板', atk:3, hp:7, cost:4, skills:[{s:'S23',lv:2}] },
+  { id:'c11', name:'刺猬甲', atk:3, hp:8, cost:4, skills:[{s:'S25',lv:2}] },
+  { id:'c12', name:'泥鳅影', atk:3, hp:8, cost:3, skills:[{s:'S33',lv:1}] },
+  { id:'c13', name:'保护伞', atk:2, hp:6, cost:3, skills:[{s:'S34',lv:1}] },
+  { id:'c14', name:'捆仙绳', atk:3, hp:6, cost:4, skills:[{s:'S04',lv:2}] },
+  { id:'c15', name:'点穴手', atk:2, hp:8, cost:3, skills:[{s:'S10',lv:1}] },
+  { id:'c16', name:'撵人鞭', atk:2, hp:6, cost:3, skills:[{s:'S16',lv:1}] },
+  { id:'c17', name:'砸甲锤', atk:4, hp:7, cost:4, skills:[{s:'S18',lv:1}] },
+  { id:'c18', name:'下马威', atk:3, hp:8, cost:5, skills:[{s:'S30',lv:3}] },
+  { id:'c19', name:'震场鼓', atk:2, hp:6, cost:4, skills:[{s:'S35',lv:1}] },
+  { id:'c20', name:'走马灯', atk:4, hp:9, cost:3, skills:[{s:'S36',lv:1}] },
+  { id:'c21', name:'吸血蝠', atk:3, hp:6, cost:5, skills:[{s:'S06',lv:1}, {s:'S17',lv:2}] },
+  { id:'c22', name:'蛇牙匕', atk:6, hp:5, cost:9, skills:[{s:'S08',lv:2}, {s:'S17',lv:3}] },
+  { id:'c23', name:'毒雾罐', atk:2, hp:8, cost:6, skills:[{s:'S09',lv:1}, {s:'S21',lv:1}] },
+  { id:'c24', name:'老郎中', atk:3, hp:7, cost:5, skills:[{s:'S11',lv:1}, {s:'S26',lv:2}] },
+  { id:'c25', name:'及时雨', atk:2, hp:4, cost:6, skills:[{s:'S12',lv:1}, {s:'S34',lv:1}] },
+  { id:'c26', name:'还魂香', atk:3, hp:8, cost:5, skills:[{s:'S13',lv:1}, {s:'S27',lv:1}] },
+  { id:'c27', name:'割肉汉', atk:4, hp:8, cost:5, skills:[{s:'S14',lv:3}, {s:'S01',lv:2}] },
+  { id:'c28', name:'嗓门将', atk:3, hp:9, cost:6, skills:[{s:'S15',lv:2}, {s:'S19',lv:1}] },
+  { id:'c29', name:'食人树', atk:3, hp:7, cost:6, skills:[{s:'S20',lv:2}, {s:'S31',lv:1}] },
+  { id:'c30', name:'缠人藤', atk:3, hp:8, cost:5, skills:[{s:'S26',lv:1}, {s:'S33',lv:1}] },
+  { id:'c31', name:'扛旗兵', atk:2, hp:8, cost:5, skills:[{s:'S31',lv:1}, {s:'S11',lv:1}] },
+  { id:'c32', name:'苦肉计', atk:5, hp:8, cost:5, skills:[{s:'S29',lv:1}, {s:'S01',lv:2}] },
+  { id:'c33', name:'放血婆', atk:3, hp:10, cost:6, skills:[{s:'S14',lv:2}, {s:'S24',lv:1}] },
+  { id:'c34', name:'讨债鬼', atk:4, hp:7, cost:6, skills:[{s:'S19',lv:1}, {s:'S20',lv:2}] },
+  { id:'c35', name:'雪陀螺', atk:2, hp:5, cost:7, skills:[{s:'S36',lv:1}, {s:'S05',lv:1}] },
+  { id:'c36', name:'回血镰', atk:2, hp:7, cost:6, skills:[{s:'S06',lv:1}, {s:'S07',lv:3}] },
+  { id:'c37', name:'双响弩', atk:3, hp:6, cost:6, skills:[{s:'S10',lv:1}, {s:'S02',lv:1}] },
+  { id:'c38', name:'索命钩', atk:3, hp:6, cost:7, skills:[{s:'S04',lv:1}, {s:'S07',lv:1}] },
+  { id:'c39', name:'镇场石', atk:4, hp:6, cost:8, skills:[{s:'S30',lv:2}, {s:'S18',lv:1}] },
+  { id:'c40', name:'霹雳火', atk:2, hp:5, cost:10, skills:[{s:'S35',lv:1}, {s:'S03',lv:1}] },
 ];
 
 /* 给卡池对象补齐展示字段（选牌 / 图鉴 / 卡面共用） */
@@ -2193,18 +2234,21 @@ const OFFER_SIZE = 3;      // 每回合从牌堆随机抽出的候选张数（�
 /* ---------- 新手教学：4 张卡的快速对局 ----------
  * 玩家选 4 张互不重复的卡，电脑从简化池随机带 3 张；开局蓝方先手，之后每回合交替。
  * 简化池 10 张（最贵 4 张共 25 费，30 费预算不会卡住）。
- * 提示按当前状态实时给出「点哪里」；战斗解说逐条解释结算每一步，与特效同帧推进。 */
+ * 提示按当前状态实时给出「点哪里」；教学期间只放行该按钮，其余点击会被拦下。
+ * 战斗解说逐条解释结算每一步，与特效同帧推进。 */
 const TUTORIAL_DECK_SIZE = 4;
 const TUTORIAL_MAX_COST  = 30;
 const TUTORIAL_MAX_SAME  = 1;
 const TUTORIAL_POOL_IDS  = ['c01','c02','c05','c07','c10','c11','c17','c22','c25','c31'];
 const TUTORIAL_AI_DECK_SIZE = 3;
 
-const TUTOR_TOTAL = 9;
+const TUTOR_TOTAL = 10;   // 含「核对并锁定卡组」一步，共 10 步
 const TUTOR_FLOW  = '结算顺序：① 回合开始（中毒 / 再生 / 易位）→ ② 上场技能 → ③ 主动技能 + 普攻 → ④ 双方同时扣血 → ⑤ 阵亡与向左顺移 → ⑥ 回合末大本营各回 5（封顶 30）｜减伤等 buff 不叠加，只取最高｜双方卡牌全死后进入疲劳，同时扣血按血量判胜负';
 const TUTOR_CLICK = {
   '#draftPool .dc:not(.disabled)':'【卡池】里写着卡名的卡片（黄色高亮那张）',
   '#btnConfirmDraft':'页面最下方【确认卡组】',
+  '#btnDeckLock':'卡组确认框里的【🔒 锁定卡组】',
+  '#btnDeckEdit':'卡组确认框里的【返回修改】',
   '#handCards .hc:not(.off)':'【本回合候选】里的一张卡（黄色高亮那张，卡面写着技能说明）',
   '#btnConfirm':'控制区【确认：卡名 → 位置N】',
   '#btnNext':'控制区【下一步】',
@@ -2214,6 +2258,8 @@ const TUTOR_CLICK = {
 let tutorStep = 1;
 let tutorLog = [];          // 战斗解说：每条对应屏幕上一步动作
 let tutorTargetSel = '';    // 当前该点哪里
+let draftLocked = false;    // 卡组已二次确认锁定，本局不可再改
+let deckConfirmOpen = false;
 
 function isTutorial(){ return gameMode === 'tutorial'; }
 function DS(){ return isTutorial() ? TUTORIAL_DECK_SIZE : DECK_SIZE; }
@@ -2302,45 +2348,49 @@ function tutorInstruction(){
   if(gameState === 'draft'){
     const n = tempDraft.length;
     if(n === 0) return C(1, '第 1 步 · 选第 1 张卡',
-      '点【卡池】里任意一张写着「卡名 / ⚔攻击 / ♥生命 / 费用」的卡片（黄色高亮那张），它会立刻出现在上方【已选卡位】。本局要选 4 张互不重复的卡、总费用 ≤30（教学简化卡池 10 张，随便选都不会超）。',
+      '点【卡池】里任意一张写着「卡名 / ⚔攻击 / ♥生命 / 费用」的卡片（黄色高亮那张），它会立刻出现在上方【已选卡位】。本局要选 4 张互不重复的卡、总费用 ≤30（教学简化卡池 10 张，随便选都不会超）。卡片上的技能说明可以上下滑动看完整版。',
       '#draftPool .dc:not(.disabled)');
     if(n < DS()) return C(2, '第 2 步 · 把卡组凑齐',
-      `已选 ${n}/${DS()} 张、费用 ${cost}/${MC()}。继续点【卡池】里的卡片；也可以点【随机一手】一次填满。选错了就点上方【已选卡位】里的卡，可以移除重选。`,
+      `已选 ${n}/${DS()} 张、费用 ${cost}/${MC()}。继续点【卡池】里高亮的卡片，直到凑齐 ${DS()} 张；教学期间只放行高亮的按钮。卡片上的技能说明可以上下滑动看完整版。`,
       '#draftPool .dc:not(.disabled)');
-    return C(3, '第 3 步 · 进入战斗',
-      '卡组齐了 → 点页面最下方【确认卡组】，进入战斗界面。', '#btnConfirmDraft');
+    if(deckConfirmOpen) return C(4, '第 4 步 · 核对并锁定卡组',
+      `再看一遍清单里的 ${DS()} 张卡和 ${cost} 费：确认无误就点【🔒 锁定卡组】，锁定后本局再也不能改；想换牌就点【返回修改】。`,
+      '#btnDeckLock');
+    return C(3, '第 3 步 · 再确认一次',
+      '卡组齐了 → 点页面最下方【确认卡组】，会弹出一张清单让你最后核对一次（教学期间只放行高亮的按钮）。', '#btnConfirmDraft');
   }
-  if(gameState === 'ended') return C(9, '第 9 步 · 教学完成',
+  if(gameState === 'ended') return C(10, '第 10 步 · 教学完成',
     '这一局走完了。点结算面板上的【🏠 返回模式页】回到主菜单，就能选「本地双人对战 / 单人模式」开始正式对局（40 张卡 · 10 张 / 50 费）。',
     '#btnResultAgain');
-  if(!g) return C(1, '教学准备中', '稍等，正在载入教学对局…', '');
-  if(animating || g.turnPhase === 'resolve') return C(8, '第 8 步 · 看懂结算',
+  if(!g) return C(4, '教学准备中', '稍等，正在载入教学对局…', '');
+  if(animating || g.turnPhase === 'resolve') return C(9, '第 9 步 · 看懂结算',
     '现在不用点任何按钮。看下方【🎓 战斗解说】区：每一条都对应屏幕上正在发生的动作（技能 → 普攻 → 扣血 → 阵亡 → 顺移 → 回血），卡面 ♥ 与卡面底部小血条会同步变化。结算完会自动进入下一回合。',
     '#tutorNarr');
   const roundInfo = `（第 ${g.turn} 回合，先手 ${shortOf(g.firstSide)}）`;
   const acting = currentSideNo();
   if(acting === 1 && !g.deployed){
     if(!me().board.some(c => c === null) || !offerCards(currentSideNo()).length)
-      return C(4, '第 4 步 · 本回合不用出牌',
+      return C(5, '第 5 步 · 本回合不用出牌',
         `${roundInfo}战场已满或牌堆已空，直接点控制区【下一步】继续。`, '#btnNext');
-    if(pendingIdx === null) return C(4, '第 4 步 · 从 3 张候选里选一张',
+    if(pendingIdx === null) return C(5, '第 5 步 · 从 3 张候选里选一张',
       `${roundInfo}系统每回合从你的牌堆随机抽 ${OFFER_SIZE} 张放到【本回合候选】（牌堆不足时有多少给多少），你只能从这几张里选 1 张。点其中一张（黄色高亮那张，卡面和战场上一样写着技能名、等级与效果），它会变成绿色高亮，下方按钮会变成「确认：卡名 → 位置N」。`,
       '#handCards .hc:not(.off)');
-    return C(5, '第 5 步 · 确认部署',
+    return C(6, '第 6 步 · 确认部署',
       `${roundInfo}点控制区【确认：卡名 → 位置N】。卡会落到战场【P1 蓝方这一行】的最小空位（位置 1、2、3…依次填）；卡框变虚线 = 准备状态：本回合不能出手，但照样会被对面打到，下一回合起才能攻击。`,
       '#btnConfirm');
   }
-  if(acting === 1 && g.deployed) return C(6, '第 6 步 · 把操作权交给电脑',
+  if(acting === 1 && g.deployed) return C(7, '第 7 步 · 把操作权交给电脑',
     `${roundInfo}你的卡已上场。点控制区【下一步】交给红方；电脑同样只从系统给它的 ${OFFER_SIZE} 张候选里挑 1 张，放到【P2 红方这一行】的最小空位。出牌顺序固定「蓝→红→红→蓝」循环。`,
     '#btnNext');
-  if(acting === 2 && !g.deployed) return C(7, '第 7 步 · 等电脑出牌',
+  if(acting === 2 && !g.deployed) return C(8, '第 8 步 · 等电脑出牌',
     `${roundInfo}电脑正在从它的 ${OFFER_SIZE} 张候选里选卡（约半秒），不用点任何按钮；看战场上排【P2 红方这一行】会多出一张卡，它同样处于准备状态。`, '#tutorNarr');
-  return C(7, '第 7 步 · 进入同时结算',
+  return C(8, '第 8 步 · 进入同时结算',
     `${roundInfo}电脑已部署完。再点一次控制区【下一步】，进入「双方同时结算」：先把所有技能伤害和普攻伤害算完，再一起扣血，所以不会出现「谁先打死谁」。`,
     '#btnNext');
 }
 function updateTutorTip(){
   const tip = $('tutorTip'), dt = $('tutorDraftTip');
+  const ex = $('btnTutorExit'); if(ex) ex.classList.toggle('hide', !isTutorial());
   if(tip) tip.classList.toggle('hide', !isTutorial());
   if(dt) dt.classList.toggle('hide', !isTutorial());
   renderTutorNarr();
@@ -2349,7 +2399,8 @@ function updateTutorTip(){
   tutorStep = info.step;
   const last = tutorLog.length ? tutorLog[tutorLog.length - 1].text : '';
   const html = `<span class="step">教学 ${info.step}/${TUTOR_TOTAL}</span><b>${info.title}</b>：${esc(info.body)}`
-    + (last ? `<span class="tutor-now">🎬 刚才发生：${esc(last)}</span>` : '');
+    + (last ? `<span class="tutor-now">🎬 刚才发生：${esc(last)}</span>` : '')
+    + `<span class="tutor-now">🔒 教学期间只能按高亮按钮操作 · 右上角【✕ 退出教学】随时可退出</span>`;
   if(dt) dt.innerHTML = html;
   if(tip) tip.innerHTML = html;
   setTutorTarget(info.target);
@@ -2536,37 +2587,66 @@ function startTutorial(){
   gameMode = 'tutorial'; isAI = true; tutorStep = 1;
   beginDraft();
 }
-/* ---------- 退出二次确认：仅对局进行中弹出 ----------
+/* ---------- 二次确认：退出本局 / 退出房间 ----------
  * 弹层期间对局仍可能在后台结束，finish / beginDraft / undoStep 会兜底收层。
- * 只暂停 autoTimer，不清 aiTimer（否则轮到 P2 时电脑永不部署）、保留 autoPlay 以便幂等续上。 */
+ * 只暂停 autoTimer，不清 aiTimer（否则轮到 P2 时电脑永不部署）。
+ * 选牌阶段退出房间同样走这里：此时没有自动定时器，逻辑天然兼容。 */
 let exitConfirmOpen = false;
+let exitConfirmMode = '';       // 'net' | 'battle' | 'tutorial'
+function openExitConfirm(mode){
+  const net = mode === true || mode === 'net';
+  const tut = mode === 'tutorial';
+  exitConfirmMode = tut ? 'tutorial' : (net ? 'net' : 'battle');
+  exitConfirmOpen = true;
+  clearTimeout(autoTimer); autoTimer = null;
+  $('confirmTitle').textContent = net ? '确认退出房间？' : tut ? '退出教学？' : '确认退出本局？';
+  $('confirmDesc').textContent = net
+    ? '退出后本局立即结束、房间关闭，朋友会回到模式页；想再玩需要重新创建 / 加入房间。'
+    : tut ? '教学进度不会保存，回到模式页后可重新选择「新手教学」。点「继续教学」则原地接着学。'
+          : '当前对局进度不会保存，返回后会回到模式页重新选牌。自动出牌会暂时停下，点「继续对局」即恢复。';
+  $('confirmOk').textContent = net ? '退出房间' : tut ? '确认退出教学' : '确认退出';
+  /* 退出确认层自带两个出口，临时收起浮动按钮，避免叠在遮罩上 */
+  if(tut){ const ex = $('btnTutorExit'); if(ex) ex.classList.add('hide'); }
+  const m = $('confirmMask'); if(m) m.classList.remove('hide');
+}
+/* 教学唯一例外：任何阶段都能点；先收掉卡组确认层，避免两个弹层叠加 */
+function requestTutorExit(){
+  if(!isTutorial() || exitConfirmOpen) return;
+  closeDeckConfirm();
+  openExitConfirm('tutorial');
+}
 function requestExit(){
   if(netIsOnline()){
-    if(gameState === 'ended') netRestartRoom();   // 结算面板的「再来一局」
-    else netLeaveRoom(false);
+    if(gameState === 'ended'){ netRestartRoom(); return; }   // 结算面板的「再来一局」
+    if(exitConfirmOpen) return;                             // 已弹层：忽略连点
+    openExitConfirm('net');
     return;
   }
-  if(exitConfirmOpen) return;              // 已弹层：忽略连点，避免第二次直接误退出
-  if(gameState === 'playing'){
-    exitConfirmOpen = true;
-    clearTimeout(autoTimer); autoTimer = null;   // 暂停自动步进，可恢复
-    const m = $('confirmMask'); if(m) m.classList.remove('hide');
-    return;
-  }
+  if(exitConfirmOpen) return;
+  if(gameState === 'playing'){ openExitConfirm('battle'); return; }
   backToMode();
 }
 function closeExitConfirm(resume){
   if(!exitConfirmOpen) return;             // 幂等：finish / backToMode 会重复调用
   exitConfirmOpen = false;
+  exitConfirmMode = '';
   const m = $('confirmMask'); if(m) m.classList.add('hide');
+  const ex = $('btnTutorExit'); if(ex) ex.classList.toggle('hide', !isTutorial());
   /* 「继续对局」：自动模式原地续上（scheduleAuto 内部先清旧定时器，重复调用无害） */
   if(resume && autoPlay && gameState === 'playing' && !animating) scheduleAuto(0);
 }
-function confirmExit(){ closeExitConfirm(); backToMode(); }
-/* 点遮罩空白处 / 按 Esc = 继续对局；避免键盘焦点绕过遮罩误退出 */
+function confirmExit(){
+  const mode = exitConfirmMode, wasNet = netIsOnline();
+  closeExitConfirm();
+  if(wasNet) netLeaveRoom(false);
+  else { backToMode(); if(mode === 'tutorial') toast('已退出教学'); }
+}
+/* 点遮罩空白处 / 按 Esc = 继续（教学为继续教学）；卡组确认层按 Esc = 返回修改 */
 function onConfirmMaskClick(e){ if(e.target === $('confirmMask')) closeExitConfirm(true); }
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && exitConfirmOpen) closeExitConfirm(true);
+  if(e.key !== 'Escape') return;
+  if(deckConfirmOpen){ closeDeckConfirm(); return; }
+  if(exitConfirmOpen) closeExitConfirm(true);
 });
 
 /* 回模式页时清空隐藏面板内容，避免常驻 DOM；下次进入由各 render 函数按需重建 */
@@ -2578,6 +2658,7 @@ function clearHiddenPanels(){
 }
 function backToMode(){
   closeExitConfirm();          // 兜底：任何路径回模式页都不留确认层
+  closeDeckConfirm(); draftLocked = false;
   resolveToken++;
   clearTimeout(aiTimer); aiTimer = null;
   /* 清掉上一局残留的 toast（否则会在模式页停留到定时器到期） */
@@ -2730,6 +2811,7 @@ let draftFilter = '全部';      // '全部' 或 ARCHETYPES 里的流派 name
 function setDraftFilter(name){ draftFilter = name; renderDraft(); }
 function beginDraft(){
   closeExitConfirm();          // 兜底：直接开新局时不留上一局的确认层
+  closeDeckConfirm(); draftLocked = false;
   gameState = 'draft';
   draftPhase = 0;
   p1Draft = []; p2Draft = []; tempDraft = [];
@@ -2758,7 +2840,8 @@ function renderDraft(){
   $('draftSameLabel').textContent = MSC() === 1 ? '互不重复 · 同名 ≤' : '同名 ≤';
   $('draftSame').textContent = MSC();
   $('draftMaxCost').textContent = MC();
-  $('btnConfirmDraft').disabled = tempDraft.length === 0;
+  $('btnConfirmDraft').disabled = tempDraft.length === 0 || draftLocked;
+  const _rand = $('btnRandom'); if(_rand) _rand.disabled = draftLocked;
   updateTutorTip();
 
   const notes = [];
@@ -2771,7 +2854,9 @@ function renderDraft(){
   const budgetNote = isTutorial()
     ? `本局选 ${DS()} 张互不重复的卡、总费用 ≤${MC()} 费：教学只教流程，不用纠结强弱`
     : `预算 ${MC()} 费、同名卡最多 ${MSC()} 张：可少带几张贵卡，或多带低费卡铺满 ${DS()} 张`;
-  $('draftCur').textContent = '💡 ' + budgetNote + (notes.length ? ' ｜ ' + notes.join(' ｜ ') : '');
+  $('draftCur').textContent = draftLocked
+    ? '🔒 卡组已锁定，本局无法再更改；卡片仍可上下滑动查看完整技能说明'
+    : '💡 ' + budgetNote + (notes.length ? ' ｜ ' + notes.join(' ｜ ') : '');
 
   /* 分类：正式局按流派筛选、组内按费用升序；教学局保持简化卡池原顺序，避免打乱教学高亮 */
   let pool = draftPool().slice();
@@ -2795,12 +2880,15 @@ function renderDraft(){
     const full = tempDraft.length >= DS();
     const cnt = tempDraft.filter(d => d.id === c.id).length;
     const sameFull = cnt >= MSC();
-    return `<div class="dc ${(full || over || sameFull) ? 'disabled' : ''} ${skillIcon(c) ? 'dc-has-skill' : ''}"
+    const cls = draftLocked ? 'locked' : ((full || over || sameFull) ? 'disabled' : '');
+    return `<div class="dc ${cls} ${skillIcon(c) ? 'dc-has-skill' : ''}"
                  onclick="addDraftCard('${c.id}')" title="${esc(c.desc)}${sameFull ? '（同名已达 ' + MSC() + ' 张上限）' : ''}">
       <div class="tag">${skillIcon(c)}</div>
       <div class="nm" style="color:${cardColor(c)}">${c.name}${cnt > 0 ? ' ×'+cnt : ''}</div>
       <div class="st"><span class="a">⚔${c.atk}</span> <span class="h">♥${c.hp}</span></div>
-      <div class="skl">${esc(c.brief)}</div>
+      <div class="skl">${(c._sk || []).map(sk =>
+        `<div class="dsk-row"><b>${esc(sk.name)}L${sk.lv}</b> ${esc(sk.text)}</div>`).join('') || esc(c.brief)}</div>
+      <div class="skl-hint">↕ 滑动看完整技能说明</div>
       <div class="cs">${c.cost}费</div>
     </div>`;
   }).join('');
@@ -2818,6 +2906,7 @@ function renderDraft(){
 }
 
 function addDraftCard(id){
+  if(draftLocked) return;
   const c = CARD_POOL.find(x => x.id === id);
   if(!c || tempDraft.length >= DS()) return;
   if(tempDraft.filter(x => x.id === id).length >= MSC()){ toast(`同名卡最多 ${MSC()} 张`); return; }
@@ -2825,7 +2914,7 @@ function addDraftCard(id){
   tempDraft.push(c);
   renderDraft();
 }
-function removeDraftCard(i){ tempDraft.splice(i,1); renderDraft(); }
+function removeDraftCard(i){ if(draftLocked) return; tempDraft.splice(i,1); renderDraft(); }
 
 /* 随机组牌：每抽一张都给「剩余张数」预留最低费用，保证在 MC() 费内组满 DS() 张；
  * 同时排除已达同名上限的卡，手动 / 随机一手 / 电脑卡组共用这一套口径。 */
@@ -2842,6 +2931,7 @@ function pickAffordable(cost, left, used){
   return use[Math.floor(Math.random() * use.length)];
 }
 function randomDraft(){
+  if(draftLocked) return;
   tempDraft = []; let cost = 0;
   while(tempDraft.length < DS()){
     const c = pickAffordable(cost, DS() - tempDraft.length, tempDraft.map(x => x.id));
@@ -2869,26 +2959,65 @@ function genTutorialAIDeck(){
   }
   return ids.slice(0, TUTORIAL_AI_DECK_SIZE);
 }
+/* ---------- 卡组二次确认：点「确认卡组」先弹清单，锁定后本局不可再改 ---------- */
+function openDeckConfirm(){
+  if(draftLocked || !tempDraft.length || deckConfirmOpen) return;
+  closeExitConfirm();                 // 两个弹层不同时出现
+  deckConfirmOpen = true;
+  const cost = tempDraft.reduce((s,c) => s + c.cost, 0);
+  $('deckConfirmDesc').textContent = `共 ${tempDraft.length} 张 / ${cost} 费。锁定后本局无法再改卡组`
+    + (netIsOnline() ? '，并会立刻提交给对方。' : '。');
+  $('deckConfirmList').innerHTML = tempDraft.map((c,i) =>
+    `<div class="dk-row"><b>${i+1}. ${esc(c.name)}</b><span>${c.cost}费 · ⚔${c.atk}/♥${c.hp}</span></div>`).join('');
+  $('deckConfirmMask').classList.remove('hide');
+  updateTutorTip();
+}
+function closeDeckConfirm(){
+  if(!deckConfirmOpen) return;
+  deckConfirmOpen = false;
+  const m = $('deckConfirmMask'); if(m) m.classList.add('hide');
+  if(isTutorial()) updateTutorTip();
+}
+function onDeckConfirmMaskClick(e){ if(e.target === $('deckConfirmMask')) closeDeckConfirm(); }
 function confirmDraft(){
+  if(draftLocked || !tempDraft.length) return;
+  openDeckConfirm();
+}
+function lockDraft(){
+  if(!deckConfirmOpen || draftLocked) return;
+  draftLocked = true;
+  closeDeckConfirm();
+  commitDraft();
+  if(gameState === 'draft') renderDraft();
+}
+function commitDraft(){
   if(!tempDraft.length) return;
   if(netIsOnline()){
+    if(NET.myDeckSent) return;       // 防重连 / 连点重复提交
     const deck = tempDraft.map(c => c.id);
     NET.myDeck = deck; NET.myDeckSent = true;
     $('btnConfirmDraft').disabled = true;
     if(NET.role === 'guest'){
       netToPeer({ type:'deck', deck });
-      toast('卡组已提交，等房主开局');
+      netSetStatus('卡组已锁定并提交 · 等房主确认卡组后开局', 'ok');
+      toast('卡组已锁定并提交，等房主开局');
     } else {
       p1Draft = deck;
       if(NET.guestDeck) netStartOnlineBattle();
-      else toast('卡组已锁定，等朋友提交');
+      else {
+        netSetStatus('卡组已锁定 · 等朋友提交卡组', 'ok');
+        toast('卡组已锁定，等朋友提交');
+      }
     }
     return;
   }
   if(draftPhase === 0){
     p1Draft = tempDraft.map(c => c.id);
     if(isAI){ p2Draft = isTutorial() ? genTutorialAIDeck() : genRandomDeck(); startBattle(); }
-    else { draftPhase = 1; tempDraft = []; draftFilter = '全部'; renderDraft(); toast('P1 卡组已锁定，请 P2 选牌'); }
+    else {
+      draftPhase = 1; tempDraft = []; draftFilter = '全部'; draftLocked = false;
+      renderDraft(); toast('P1 卡组已锁定，请 P2 选牌');
+    }
   } else { p2Draft = tempDraft.map(c => c.id); startBattle(); }
 }
 
@@ -2955,6 +3084,7 @@ function snapshot(){
 }
 function undoStep(){
   if(netIsOnline()) return;   // 回退依赖本地内存快照，联机两端各跑必然分叉
+  closeDeckConfirm();
   if(!historyStack.length) return;
   closeExitConfirm();
   resolveToken++;                // 中止任何仍在播放的结算动画
@@ -3096,7 +3226,8 @@ function cancelDeploy(){
 
 function confirmDeploy(){
   if(NET.role === 'guest'){
-    if(pendingIdx === null) return;
+    if(pendingIdx === null || gameState !== 'playing' || animating) return;
+    if(currentSideNo() !== NET.mySide) return;
     netToPeer({ type:'intent', act:'confirm' });
     toast('已提交，等待房主确认…');
     return;
@@ -3671,7 +3802,11 @@ function deployFx(card, pos){
 
 /* ---------- 回合推进（双方流程完全对称） ---------- */
 function nextTurn(){
-  if(NET.role === 'guest'){ netToPeer({ type:'intent', act:'next' }); return; }
+  if(NET.role === 'guest'){
+    if(gameState !== 'playing' || animating || g.turnPhase === 'resolve') return;
+    if(currentSideNo() !== NET.mySide) return;   // 按钮禁用时也不接受脚本 / 键盘越权
+    netToPeer({ type:'intent', act:'next' }); return;
+  }
   if(gameState !== 'playing' || autoPlay || animating) return;
   if(g.turnPhase === 'resolve') return;
   const m = me();
@@ -3809,6 +3944,8 @@ function checkEnd(){
 }
 function finish(winner, reason){
   closeExitConfirm();          // 对局在弹层期间结束时自动收层
+  closeDeckConfirm();
+  NET.lastResult = { winner, reason };   // 联机：ended 广播每次都带结果，供客机重连恢复
   resolveToken++;
   clearTimeout(aiTimer); aiTimer = null;
   displayG = null;
@@ -3844,7 +3981,7 @@ function finish(winner, reason){
   _rp.classList.add(winner === 1 ? 'res-win' : winner === 2 ? 'res-lose' : 'res-draw');
   _rp.classList.remove('hide');
   renderAll();
-  if(NET.role === 'host' && NET.peerReady) netBroadcast({ result:{ winner, reason } });
+  netBroadcast();              // 结果已在 NET.lastResult，netBroadcast 会自动附带
   return true;
 }
 
@@ -4019,8 +4156,13 @@ function syncAutoBtn(){
  *   · 视图脱敏：对方牌堆只同步张数，3 张候选只发给本人，双方看不到对方的候选与牌堆内容。
  *   · 结算同步：主机把 resolveBattle 产出的 fx 连同结算前/后状态一起广播，
  *     双方走同一个 playFxSequence() 播放，画面与时序完全一致。
+ *   · 结算结果随每次 ended 状态重发，客机掉线重连后也能恢复结算面板。
+ *   · 对局状态只存在房主内存：房主刷新页面会丢本局，另一端要明确提示而不是无限等待。
+ *   · 客机播放 fx 期间到达的 state 先暂存，播完再应用：主机不播 intro，
+ *     它的下一回合广播会早于客机动画结束，直接覆盖会让特效落在新棋盘上。
  *   · 联机时关闭自动 / 慢速 / 回退：这些依赖本地内存快照与定时器，两端各跑必然分叉。
  * ============================================================ */
+const NET_ROOM_LEN = 4;    // 与 server.js 的 ROOM_LEN 保持一致
 const NET = {
   role:null,            // 'host' | 'guest'
   mySide:0,             // host = 1 / guest = 2
@@ -4028,7 +4170,10 @@ const NET = {
   connected:false, peerReady:false,
   guestDeck:null, myDeck:null, myDeckSent:false,
   retry:0, retryTimer:null, intentionalClose:false,
-  fxBusy:false, authority:false   // 房主代客机执行 intent 的临时标记
+  fxBusy:false, authority:false,   // 客机播放 fx 期间 / 房主代客机执行 intent 的标记
+  lastResult:null, resultShown:false, // ended 状态随广播重发，供重连恢复结算面板
+  peerGoneTimer:null,               // 对方掉线后 20 秒未归的「可能已关页面」提示
+  pendingState:null                 // fx 播放期间到达的 state，播完再应用，避免画面错帧
 };
 function netIsOnline(){ return NET.role !== null && gameMode === 'online'; }
 
@@ -4058,16 +4203,45 @@ function openNetPanel(){
   $('netServerRow').classList.toggle('hide', auto);
   $('netInviteBtn').classList.toggle('hide', !netIsHosted());
   if(srv) $('netServer').value = srv;
-  if(room) $('netRoomInput').value = room.replace(/\D/g,'').slice(0,6);
+  netApplyInvite();
   $('modePanel').classList.add('hide');
   $('netPanel').classList.remove('hide');
-  netSetStatus(auto ? '将自动连接本站中继 · 创建或加入一个房间'
-                    : '填好中继地址后，创建或加入一个房间', '');
+  /* 从模式页再点进来时 URL 的 room 仍在，别把邀请引导覆盖成默认文案 */
+  if(room) netSetStatus(`朋友的房号 ${$('netRoomInput').value} 已填好 · 点下面高亮的【加入房间】即可`, 'ok');
+  else netSetStatus(auto ? '将自动连接本站中继 · 创建或加入一个房间'
+                         : '填好中继地址后，创建或加入一个房间', '');
 }
 function netSetStatus(msg, tone){
   const e = $('netStatus'); if(!e) return;
   e.textContent = msg;
   e.className = 'net-status' + (tone ? ' ' + tone : '');
+}
+/* 重连 / 对方上线时不能写死「选好卡组后点确认卡组」：对局中会让人以为要重新选牌 */
+function netPeerStatusText(){
+  if(gameState === 'playing') return '朋友已连上 · 可以继续出牌';
+  if(gameState === 'ended')   return '朋友已连上 · 可以再来一局';
+  return '双方已连上 · 各自选好卡组后点「确认卡组」';
+}
+function netPeerBadgeText(){
+  if(!NET.peerReady) return NET.room ? '○ 朋友掉线，等他重连…' : '○ 等待朋友加入…';
+  if(gameState === 'playing') return '● 朋友在线 · 对局进行中';
+  if(gameState === 'ended')   return '● 朋友在线 · 可再来一局';
+  return '● 朋友已进房，可以开始选牌';
+}
+function netClearPeerGone(){
+  clearTimeout(NET.peerGoneTimer); NET.peerGoneTimer = null;
+}
+/* 掉线可能是暂时断网（会自动 resume），也可能是关闭了页面（永远不会回来）。
+   20 秒还没回来就给一条明确出路，避免另一端一直停在「等他重连…」。 */
+function netArmPeerGone(){
+  netClearPeerGone();
+  NET.peerGoneTimer = setTimeout(() => {
+    NET.peerGoneTimer = null;
+    if(netIsOnline() && !NET.peerReady){
+      netSetStatus('对方一直没回来（可能关掉了页面）· 可退出房间重新创建 / 加入', 'warn');
+      toast('对方似乎已离开，可以退出房间重新开一局');
+    }
+  }, 20000);
 }
 function netUpdateBadge(){
   const bar = $('netBar'); if(!bar) return;
@@ -4080,13 +4254,13 @@ function netUpdateBadge(){
   bar.innerHTML = `🌐 房间 <b>${NET.room}</b> · 你是 <b>${who}</b> · ${link} · ${peer}`;
   const p = $('netPeer');
   if(p){
-    p.textContent = NET.peerReady ? '● 朋友已进房，可以开始选牌' : '○ 等待朋友加入…';
+    p.textContent = netPeerBadgeText();
     p.classList.toggle('on', NET.peerReady);
   }
   if($('netRoomCode')) $('netRoomCode').textContent = NET.room || '0000';
 }
 function netBackToMode(){
-  if(netIsOnline()) netLeaveRoom(false);
+  if(netIsOnline()){ requestExit(); return; }   // 房间内退出也要二次确认
   $('netPanel').classList.add('hide');
   $('netRoomBox').classList.add('hide');
   $('modePanel').classList.remove('hide');
@@ -4095,13 +4269,16 @@ function netBackToMode(){
 /* ---------- 连接 ---------- */
 function netCloseWs(intentional){
   NET.intentionalClose = !!intentional;
+  netClearPeerGone();
   clearTimeout(NET.retryTimer); NET.retryTimer = null;
   if(NET.ws){ try{ NET.ws.close(); }catch(_){} NET.ws = null; }
   NET.connected = false; NET.peerReady = false;
   netUpdateBadge();
 }
 function netConnect(cmd){
-  netCloseWs(false);
+  /* 主动 create / join 要顶掉旧连接：标记为主动关闭，避免旧 ws 的 onclose
+     又排一次 resume，造成两条连接互相 replaced。resume 本身则由下面身份守卫放行。 */
+  netCloseWs(cmd.t === 'resume' ? false : true);
   const url = netServerUrl();
   netSetStatus('正在连接中继…', '');
   let ws;
@@ -4109,28 +4286,38 @@ function netConnect(cmd){
   catch(e){ netSetStatus('地址无效：' + e.message, 'bad'); return; }
   NET.ws = ws;
   ws.onopen = () => {
+    if(NET.ws !== ws) return;
     NET.connected = true; NET.retry = 0;
+    NET.intentionalClose = false;          // 恢复「断线自动重连」
     netUpdateBadge();
     ws.send(JSON.stringify(cmd));
   };
   ws.onmessage = ev => {
+    if(NET.ws !== ws) return;              // 已被替换的旧连接，迟到消息一律丢弃
     let m; try{ m = JSON.parse(ev.data); }catch(_){ return; }
     netOnMessage(m);
   };
   ws.onclose = () => {
+    if(NET.ws !== ws) return;              // 旧连接关闭不触发重连
     NET.connected = false; NET.peerReady = false;
     netUpdateBadge();
     if(!NET.intentionalClose && NET.role) netScheduleRetry();
   };
-  ws.onerror = () => netSetStatus('连接失败 · 检查地址与协议（https 站要用 wss://）', 'bad');
+  ws.onerror = () => {
+    if(NET.ws !== ws) return;
+    netSetStatus('连接失败 · 检查地址与协议（https 站要用 wss://）', 'bad');
+  };
 }
+/* 不设重试次数硬上限：以前 12 次（约 3 分钟）后永久停在「重连中」，
+   而房间服务端保留 30 分钟。一直退避重连，直到 resume 成功或房间过期
+   收到 TOKEN_INVALID 自动退出，两端都有明确出路。指数退避封顶 8 秒。 */
 function netScheduleRetry(){
-  if(!NET.role || NET.intentionalClose || NET.retry >= 12) return;
-  const delay = Math.min(8000, 500 * Math.pow(1.55, NET.retry++));
+  if(!NET.role || NET.intentionalClose) return;
+  const delay = Math.min(8000, 500 * Math.pow(1.55, Math.min(NET.retry++, 12)));
   clearTimeout(NET.retryTimer);
   NET.retryTimer = setTimeout(() => {
     if(!NET.role || NET.intentionalClose) return;
-    netSetStatus('连接中断，正在重连…', 'warn');
+    netSetStatus('连接中断，正在自动重连…', 'warn');
     netConnect({ t:'resume', room:NET.room, token:NET.token, role:NET.role });
   }, delay);
 }
@@ -4140,14 +4327,29 @@ function netSend(obj){
   }
   return false;
 }
-function netToPeer(data){ return netSend({ t:'msg', data }); }
+/* 断线瞬间的 intent 不能静默丢失：提示重连后再点一次（4 秒内只提示一次，避免刷屏）。
+   bye 走 netLeaveRoom 的直发路径，不经过这里，主动退出不会误报「操作未送达」。 */
+let netSendWarned = false;
+function netToPeer(data){
+  const ok = netSend({ t:'msg', data });
+  if(!ok && netIsOnline() && !netSendWarned){
+    netSendWarned = true;
+    toast('网络中断，操作未送达；重连后请再点一次');
+    setTimeout(() => { netSendWarned = false; }, 4000);
+  }
+  return ok;
+}
 function netCreate(){
+  if(netIsOnline()){ toast('你已在房间里 · 先退出房间才能新建'); return; }
   if(!netCheckServerInput()) return;
   netConnect({ t:'create' });
 }
 function netJoin(){
-  const room = ($('netRoomInput').value || '').trim().replace(/\D/g,'');
-  if(room.length < 4){ netSetStatus('请输入完整的房号', 'warn'); return; }
+  if(netIsOnline()){ toast('你已在房间里 · 先退出房间才能加入别的房号'); return; }
+  const room = ($('netRoomInput').value || '').replace(/\D/g,'').slice(0, NET_ROOM_LEN);
+  if(room.length !== NET_ROOM_LEN){
+    netSetStatus(`请输入完整的 ${NET_ROOM_LEN} 位房号`, 'warn'); return;
+  }
   if(!netCheckServerInput()) return;
   netConnect({ t:'join', room });
 }
@@ -4174,24 +4376,58 @@ function netOnMessage(m){
         netEnterDraft();
       } else {
         netSetStatus('重连成功 · 正在同步局面', 'ok');
-        if(NET.role === 'host' && g) netBroadcast();
-        else if(NET.myDeckSent && NET.myDeck && gameState === 'draft') netToPeer({ type:'deck', deck:NET.myDeck });
+        toast('连接已恢复');
+        if(NET.role === 'host'){
+          if(g) netBroadcast();
+          else if(gameState === 'playing' || gameState === 'ended'){
+            /* 房主刷新过页面：状态只在本机内存，已经丢失。主动关房让对方回模式页，
+               比让对方停在「等他重连…」半小时要好。 */
+            toast('本页对局状态已丢失，房间将关闭，请重新创建房间');
+            netLeaveRoom(true);
+            return;
+          }
+        } else if(NET.myDeckSent && NET.myDeck && gameState === 'draft'){
+          netToPeer({ type:'deck', deck:NET.myDeck });
+        }
       }
       break;
     }
     case 'peer': {
-      NET.peerReady = !!m.on; netUpdateBadge();
+      NET.peerReady = !!m.on;
+      netClearPeerGone();
+      netUpdateBadge();
       if(NET.peerReady){
-        netSetStatus('双方已连上 · 各自选好卡组后点「确认卡组」', 'ok');
+        netSetStatus(netPeerStatusText(), 'ok');
         if(NET.role === 'host' && g) netBroadcast();
         if(NET.role === 'guest' && NET.myDeckSent && NET.myDeck && gameState === 'draft')
           netToPeer({ type:'deck', deck:NET.myDeck });
-      } else netSetStatus('对方掉线了，等他重连…', 'warn');
+      } else if(m.gone){
+        /* 服务端明确告知：对方主动换房 / 关掉了页面，不会 resume 回来 */
+        netSetStatus('对方已离开房间 · 请退出后重新创建 / 加入新房号', 'warn');
+        toast('对方已离开房间，建议重新开一局');
+      } else {
+        netSetStatus('对方掉线了，等他重连…', 'warn');
+        netArmPeerGone();
+      }
       break;
     }
     case 'msg': netOnData(m.data); break;
-    case 'error': netSetStatus('服务器：' + m.msg, 'bad'); break;
-    case 'replaced': netSetStatus('这个房间在别处被打开了', 'warn'); break;
+    case 'error':
+      netSetStatus('服务器：' + (m.msg || '连接被拒绝'), 'bad');
+      /* 房号类错误：把输入框选中，朋友直接重新输 4 位数字即可，不用先手动清空 */
+      if(['ROOM_NOT_FOUND','ROOM_TAKEN','BAD_ROOM','SELF_JOIN','HOST_OFFLINE'].includes(m.code)){
+        const el = $('netRoomInput');
+        if(el){ try{ el.focus(); el.select(); }catch(_){} }
+      }
+      /* create / join 阶段的失败不会触发重连（此时还没有 role）；凭证失效则必须停重连，
+         否则会一直 resume 失败，永远卡在「重连中」。 */
+      if(m.code === 'TOKEN_INVALID')
+        netAbandon((m.msg || '房间已过期') + ' · 请重新创建 / 加入房间');
+      break;
+    case 'replaced':
+      /* 同一房间在别处被打开：本页必须停止重连，否则两端会互相顶替、反复重连 */
+      netAbandon('这个房间在别处被打开了，本页已退出');
+      break;
     default: break;
   }
 }
@@ -4199,14 +4435,15 @@ function netOnData(d){
   if(!d || typeof d !== 'object') return;
   if(NET.role === 'host'){
     if(d.type === 'deck'){
+      if(gameState !== 'draft') return;        // 已开局 / 重连后的重复提交一律忽略
       if(!netValidDeck(d.deck)){ netToPeer({ type:'notice', msg:'对方卡组不合法，请重新选牌' }); return; }
       NET.guestDeck = d.deck.slice();
       if(p1Draft.length) netStartOnlineBattle();
-      else netSetStatus('朋友已提交卡组 · 你确认卡组后开局', 'ok');
+      else { netSetStatus('朋友已提交卡组 · 你确认卡组后开局', 'ok'); toast('朋友已锁定卡组 · 等你确认'); }
       return;
     }
     if(d.type === 'intent'){
-      if(!g || gameState !== 'playing' || animating || NET.fxBusy) return;
+      if(!NET.peerReady || !g || gameState !== 'playing' || animating || NET.fxBusy) return;
       if(currentSideNo() !== 2) return;      // 只接受客机回合的操作
       NET.authority = true;                 // 房主代客机执行，绕过「本方才能操作」的展示限制
       try{
@@ -4223,7 +4460,7 @@ function netOnData(d){
       return;
     }
     if(d.type === 'bye'){ netPeerLeft(); return; }
-    if(d.type === 'restart-ask'){ netRestartRoom(); return; }
+    if(d.type === 'restart-ask'){ if(gameState === 'ended') netRestartRoom(); return; }
     return;
   }
   if(NET.role === 'guest'){
@@ -4243,6 +4480,7 @@ function netEnterDraft(){
   gameMode = 'online'; isAI = false;
   NET.guestDeck = null; NET.myDeck = null; NET.myDeckSent = false;
   NET.fxBusy = false; NET.authority = false;
+  NET.lastResult = null; NET.resultShown = false; NET.pendingState = null;
   g = null; displayG = null; logLines = []; historyStack = []; pendingIdx = null;
   animating = false; resolveToken++;
   $('netPanel').classList.add('hide');
@@ -4264,6 +4502,7 @@ function netValidDeck(deck){
   return cost <= MAX_COST;
 }
 function netStartOnlineBattle(){
+  if(gameState !== 'draft') return;            // 双方同时提交时防重复开局
   if(NET.role !== 'host' || !NET.guestDeck || !p1Draft.length) return;
   p2Draft = NET.guestDeck.slice();
   viewSide = 1;
@@ -4284,9 +4523,10 @@ function netScrub(src, sideNo){
 }
 function netBroadcast(extra){
   if(NET.role !== 'host' || !NET.peerReady || !g) return;
-  return netToPeer(Object.assign({
-    type:'state', view:netScrub(g, 2), log:logLines.slice(-16), state:gameState
-  }, extra || {}));
+  const base = { type:'state', view:netScrub(g, 2), log:logLines.slice(-16), state:gameState };
+  /* 结算后再重连的客机也要能看到结算面板，所以每次 ended 广播都带上结果 */
+  if(gameState === 'ended' && NET.lastResult) base.result = NET.lastResult;
+  return netToPeer(Object.assign(base, extra || {}));
 }
 function netEnterBattleView(){
   if(gameState !== 'playing' && gameState !== 'ended') return;
@@ -4299,6 +4539,9 @@ function netEnterBattleView(){
 }
 function netApplyState(d){
   if(!d.view) return;
+  /* 客机还在播上一段结算动画时，新回合 state 不能立刻覆盖棋盘；
+     暂存到播完再应用，否则 fx 的飘字与光环会落在下一回合的卡面上。 */
+  if(NET.fxBusy){ NET.pendingState = d; return; }
   g = d.view;
   logLines = Array.isArray(d.log) ? d.log : [];
   gameState = d.state || 'playing';
@@ -4307,10 +4550,14 @@ function netApplyState(d){
   netEnterBattleView();
   renderAll();
   netUpdateBadge();
-  if(gameState === 'ended' && d.result) finish(d.result.winner, d.result.reason);
+  if(gameState === 'ended' && d.result && !NET.resultShown){
+    NET.resultShown = true;
+    finish(d.result.winner, d.result.reason);
+  }
 }
 
-/* ---------- 结算播放：客机复用主机算好的 fx ---------- */
+/* ---------- 结算播放：客机复用主机算好的 fx（主机只发事件，两端不各算一次） ----------
+ * before / after 都是房主脱敏后的视图；playFxSequence 只读显示态，不跑引擎。 */
 async function netPlayFx(d){
   if(!d || !Array.isArray(d.fx) || !d.after || !d.before) return;
   const token = ++resolveToken;
@@ -4336,14 +4583,21 @@ async function netPlayFx(d){
     clearFxLayers();
     renderAll();
   } finally {
-    animating = false;
-    NET.fxBusy = false;   // 之后由主机 beginRound() 的 state 广播推进下一回合
+    /* 只有「当前这段」fx 才复位状态：中途被新 fx / 重开打断时（token 已变），
+       别把新一段的 animating / fxBusy 一起清掉。 */
+    if(token === resolveToken){
+      animating = false;
+      NET.fxBusy = false;
+      const pending = NET.pendingState;
+      NET.pendingState = null;
+      if(pending) netApplyState(pending);   // 补上播放期间到达的新回合 / 结算状态
+    }
   }
 }
 
-/* ---------- 再来一局：回到各自选牌，房主重新收齐卡组后开局 ---------- */
+/* ---------- 再来一局：仅结算后允许，对局中伪造的请求一律忽略 ---------- */
 function netRestartRoom(){
-  if(!netIsOnline()) return;
+  if(!netIsOnline() || gameState !== 'ended') return;   // 只在对局结束后允许开新局
   if(NET.role !== 'host'){
     netToPeer({ type:'restart-ask' });
     toast('已请求再来一局，等房主确认');
@@ -4355,26 +4609,43 @@ function netRestartRoom(){
 }
 
 /* ---------- 退出 / 复制 ---------- */
-function netPeerLeft(){
-  toast('对方已退出房间');
-  netCloseWs(true);
+/* 统一的「回到模式页」清理：不发 bye，供对方退出 / 房间被顶替 / 凭证失效复用 */
+function netResetToMode(){
+  netClearPeerGone();
   NET.role = null; NET.mySide = 0; NET.room = ''; NET.token = '';
   NET.guestDeck = null; NET.myDeck = null; NET.myDeckSent = false;
+  NET.fxBusy = false; NET.authority = false;
+  NET.lastResult = null; NET.resultShown = false; NET.pendingState = null;
   backToMode();
   $('netBar').classList.add('hide');
   $('netPanel').classList.add('hide');
   $('modePanel').classList.remove('hide');
 }
-function netLeaveRoom(silent){
-  if(NET.role) netToPeer({ type:'bye' });
+/* 被顶替 / 房间过期：先停重连再关连接，且不发 bye，避免误伤房间里的另一方 */
+function netAbandon(msg){
+  clearTimeout(NET.retryTimer); NET.retryTimer = null; NET.retry = 12;
   netCloseWs(true);
-  NET.role = null; NET.mySide = 0; NET.room = ''; NET.token = '';
-  NET.guestDeck = null; NET.myDeck = null; NET.myDeckSent = false;
-  NET.fxBusy = false; NET.authority = false;
-  backToMode();
-  $('netBar').classList.add('hide');
-  $('netPanel').classList.add('hide');
-  $('modePanel').classList.remove('hide');
+  netResetToMode();
+  toast(msg);
+}
+function netPeerLeft(){
+  netCloseWs(true);
+  netResetToMode();
+  toast('对方已退出房间');
+}
+function netLeaveRoom(silent){
+  /* 先让 bye 发出再关连接，否则对方收不到主动退出通知，只会以为掉线 */
+  const ws = NET.ws;
+  if(NET.role && ws && ws.readyState === 1){
+    try{ ws.send(JSON.stringify({ t:'msg', data:{ type:'bye' } })); }catch(_){}
+  }
+  NET.intentionalClose = true;
+  netClearPeerGone();
+  clearTimeout(NET.retryTimer); NET.retryTimer = null;
+  NET.ws = null;
+  if(ws) setTimeout(() => { try{ ws.close(); }catch(_){} }, 150);
+  NET.connected = false; NET.peerReady = false;
+  netResetToMode();
   if(!silent) toast('已退出房间');
 }
 function netCopyText(txt, okMsg){
@@ -4397,10 +4668,35 @@ function netCopyInvite(){
   const base = location.href.split('?')[0].split('#')[0];
   const q = new URLSearchParams();
   q.set('room', NET.room);
-  netCopyText(base + '?' + q.toString(), '邀请链接已复制 · 朋友打开后点「加入房间」');
+  netCopyText(base + '?' + q.toString(), '邀请链接已复制 · 朋友打开后点高亮的【加入房间】');
 }
 
-/* ---------- 带邀请参数打开时，自动落到联机面板 ---------- */
+/* ---------- 邀请链接：预填房号 + 高亮「加入房间」 ----------
+ * 朋友打开 ?room=1234 后不用再猜该点哪里，按钮直接写上房号并高亮。 */
+function netApplyInvite(){
+  const q = new URLSearchParams(location.search);
+  const raw = q.get('room');
+  const btn = document.querySelector('.net-join button');
+  if(!btn) return;
+  if(raw){
+    const room = raw.replace(/\D/g,'').slice(0, NET_ROOM_LEN);
+    $('netRoomInput').value = room;
+    btn.textContent = `👉 加入 ${room}`;
+    btn.classList.add('invite-hi');
+  } else {
+    btn.textContent = '加入房间';
+    btn.classList.remove('invite-hi');
+  }
+}
+/* 房号框只留数字、最多 NET_ROOM_LEN 位。不设 maxlength：浏览器会先按长度截断粘贴内容，
+   再由 JS 过滤就会丢数字；统一交给 JS 取前 NET_ROOM_LEN 位最稳。 */
+(function bindRoomInput(){
+  const el = $('netRoomInput'); if(!el) return;
+  el.addEventListener('input', () => {
+    const v = el.value.replace(/\D/g,'').slice(0, NET_ROOM_LEN);
+    if(v !== el.value) el.value = v;
+  });
+})();
 (function netInit(){
   const q = new URLSearchParams(location.search);
   const srv = q.get('server'), room = q.get('room');
@@ -4409,14 +4705,72 @@ function netCopyInvite(){
   $('netInviteBtn').classList.toggle('hide', !netIsHosted());
   if(srv) $('netServer').value = srv;
   if(room){
-    $('netRoomInput').value = room.replace(/\D/g,'').slice(0,6);
+    netApplyInvite();
     if(auto || srv){
       $('modePanel').classList.add('hide');
       $('netPanel').classList.remove('hide');
-      netSetStatus(`已带上邀请信息：房间 ${$('netRoomInput').value} · 点「加入房间」`, 'ok');
+      const code = $('netRoomInput').value;
+      netSetStatus(`朋友的房号 ${code} 已填好 · 点下面高亮的【加入 ${code}】即可`, 'ok');
     }
   }
 })();
+
+/* ---------- 交互守卫 ----------
+ * 组卡牌：在技能说明区上下滑动看全文，松手不误触发选卡。
+ * 教学：只放行当前高亮的按钮（卡组确认层额外放行「返回修改」与点遮罩关闭），
+ *       其余按钮一律拦下并提示该点哪里；解说区始终可滚动查看。 */
+let draftSwipe = null;
+document.addEventListener('touchstart', e => {
+  const dc = e.target && e.target.closest && e.target.closest('.dc');
+  if(!dc || !e.touches || !e.touches[0]) return;
+  draftSwipe = { dc, x:e.touches[0].clientX, y:e.touches[0].clientY, moved:false };
+}, { passive:true });
+document.addEventListener('touchmove', e => {
+  if(!draftSwipe || !e.touches || !e.touches[0]) return;
+  const t = e.touches[0];
+  if(Math.abs(t.clientX - draftSwipe.x) > 8 || Math.abs(t.clientY - draftSwipe.y) > 8)
+    draftSwipe.moved = true;
+}, { passive:true });
+function endDraftSwipe(){
+  if(draftSwipe && draftSwipe.moved){
+    const dc = draftSwipe.dc;
+    dc.dataset.swiped = '1';
+    setTimeout(() => { delete dc.dataset.swiped; }, 400);
+  }
+  draftSwipe = null;
+}
+document.addEventListener('touchend', endDraftSwipe, { passive:true });
+document.addEventListener('touchcancel', endDraftSwipe, { passive:true });
+
+function tutorAllowList(){
+  const a = [];
+  if(tutorTargetSel) a.push(tutorTargetSel);
+  if(deckConfirmOpen) a.push('#btnDeckEdit');   // 第 4 步文案明确给出的第二个指定按钮
+  a.push('#tutorNarr');         // 解说区不是按钮，始终可滚动查看
+  return a;
+}
+document.addEventListener('click', function uiGuards(e){
+  const t = e.target;
+  if(!t || !t.closest) return;
+  const dc = t.closest('.dc');
+  if(dc && dc.dataset.swiped === '1'){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if(!isTutorial() || gameState === 'mode-select') return;
+  /* 教学期间唯一的例外：退出教程；确认层内部交互也不拦 */
+  if(t.closest('#btnTutorExit') || t.closest('#confirmMask')) return;
+  if(deckConfirmOpen){
+    if(t.closest('#btnDeckLock') || t.closest('#btnDeckEdit') || e.target === $('deckConfirmMask')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    toast('🎓 教学：请先点【🔒 锁定卡组】或【返回修改】');
+    return;
+  }
+  for(const sel of tutorAllowList()){
+    try{ if(t.closest(sel)) return; }catch(_){}
+  }
+  e.preventDefault(); e.stopImmediatePropagation();
+  toast(tutorTargetSel === '#tutorNarr'
+    ? '🎓 教学：现在不用点按钮，看下方【🎓 战斗解说】'
+    : '🎓 教学：现在请点 ' + (TUTOR_CLICK[tutorTargetSel] || '高亮的按钮'));
+}, true);
 
 /* ---------- 初始化 ---------- */
 renderCodex();
