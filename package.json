@@ -1,0 +1,9 @@
+{
+  "name": "53-auto-card-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《53自走牌》联机版：静态页面 + WebSocket 房间中继",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
