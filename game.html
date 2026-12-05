@@ -213,20 +213,23 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .turn-banner.p1::before{ background:var(--blue); }
 .turn-banner.p2 { color:var(--bad); border-color:rgba(239,139,139,.38); background:rgba(239,139,139,.09); }
 .turn-banner.p2::before{ background:var(--bad); }
-#hud { display:grid; grid-template-columns:1fr 1fr; gap:8px;
-  padding:9px; font-size:12px; background:var(--surface); border:1px solid var(--line);
+#hud { display:flex; align-items:center; justify-content:center;
+  padding:7px 9px; font-size:12px; background:var(--surface); border:1px solid var(--line);
   border-radius:var(--r); margin-bottom:7px; box-shadow:var(--sh-1); }
-#hud>span:first-child{ grid-column:1/-1; text-align:center; color:var(--faint);
-  font-size:10.5px; letter-spacing:2px; padding-bottom:2px; }
+#hud>span:first-child{ text-align:center; color:var(--faint);
+  font-size:10.5px; letter-spacing:2px; }
 #hud>span:first-child b{ color:var(--text); font-size:14px; letter-spacing:0; margin-left:3px; }
 .base-display { display:flex; align-items:center; gap:7px; min-width:0; padding:8px 9px;
   border-radius:var(--r-sm); font-size:11px; color:var(--muted); position:relative;
   background:var(--surface-2); border:1px solid var(--line); overflow:visible; }
-/* 阵营配色按语义 class 定位，不依赖子元素在 DOM 中的先后顺序 */
-#hud .base-display.p1{ background:linear-gradient(100deg,rgba(138,185,255,.11),var(--surface-2) 62%);
+/* 阵营配色按语义 class 定位，与血条放在战场哪一侧无关 */
+.base-display.p1{ background:linear-gradient(100deg,rgba(138,185,255,.11),var(--surface-2) 62%);
   border-left:2px solid var(--blue); }
-#hud .base-display.p2{ background:linear-gradient(260deg,rgba(239,139,139,.11),var(--surface-2) 62%);
+.base-display.p2{ background:linear-gradient(260deg,rgba(239,139,139,.11),var(--surface-2) 62%);
   border-right:2px solid var(--bad); }
+/* 红方血条贴战场上沿、蓝方贴战场下沿；候选区在战场下方，其内容变化不会推动战场 */
+#p2Base{ margin-bottom:8px; }
+#p1Base{ margin-bottom:9px; }
 .base-label{ font-weight:700; font-size:11px; letter-spacing:.5px; white-space:nowrap; }
 .base-display.p1 .base-label{ color:var(--blue); }
 .base-display.p2 .base-label{ color:var(--bad); }
@@ -261,10 +264,12 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .base-hp-text { font-size:11px; color:var(--text); min-width:38px; text-align:right; font-weight:600; }
 .base-hp-text.danger { color:var(--bad); font-weight:700; }
 .deck-info { text-align:center; margin-bottom:5px; font-size:10.5px; color:var(--faint); letter-spacing:.5px; }
-#turnInfo { text-align:center; margin-bottom:8px; font-size:12.5px; color:var(--text);
-  min-height:20px; line-height:1.55; }
-#turnInfo:not(:empty){ display:table; margin-left:auto; margin-right:auto; padding:4px 14px;
-  max-width:92%; font-size:12px; text-align:center; border-radius:999px;
+/* 固定高度 + 胶囊宽度：自动模式文案会换两行，不锁死占位就会推动下方战场 */
+#turnInfo { text-align:center; margin-bottom:5px; font-size:12.5px; color:var(--text);
+  height:46px; line-height:1.55; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; }
+#turnInfo:not(:empty){ width:92%; margin-left:auto; margin-right:auto; padding:3px 14px;
+  font-size:12px; text-align:center; border-radius:999px;
   background:rgba(35,43,56,.55); border:1px solid var(--line); }
 #handArea { margin-bottom:9px; }
 #handArea h3 { text-align:center; font-size:10.5px; color:var(--faint); letter-spacing:2px; margin-bottom:7px; font-weight:600; }
@@ -300,7 +305,7 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .hc .cs { font-size:10px; color:var(--warm); margin-top:auto; padding-top:5px;
   border-top:1px solid var(--line); font-weight:600; }
 
-#arena { --gap:5px; display:flex; flex-direction:column; gap:8px; margin-bottom:9px;
+#arena { --gap:5px; display:flex; flex-direction:column; gap:8px; margin-bottom:8px;
   position:relative; }
 .row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap);
   padding:3px; border-radius:var(--r-sm); }
@@ -763,7 +768,7 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 }
 @media (max-width:360px){
   #battlePanel{ padding:11px 12px 8px; }
-  #hud{ gap:6px; padding:7px; }
+  #hud{ padding:6px; }
   .base-display{ gap:5px; padding:7px 6px; font-size:10px; }
   .hc{ padding:6px 5px; }
   .hc .cskill-b,.cskill-b{ font-size:8.5px; }
@@ -999,25 +1004,28 @@ function closeWxGuide(){
   <div class="turn-banner" id="turnBanner"></div>
   <div id="hud">
     <span>回合 <b id="turnNum">1</b></span>
-    <span class="base-display p1"><span class="base-label">P1</span>
-      <div class="base-bar-wrap"><div class="base-bar safe" id="p1Bar" style="width:100%"></div></div>
-      <span class="base-hp-text" id="p1Txt">30/30</span></span>
-    <span class="base-display p2"><span class="base-label">P2</span>
-      <div class="base-bar-wrap"><div class="base-bar safe" id="p2Bar" style="width:100%"></div></div>
-      <span class="base-hp-text" id="p2Txt">30/30</span></span>
   </div>
   <div class="deck-info" id="deckInfo"></div>
   <div id="slowHint"></div>
   <div id="turnInfo"></div>
 
-  <div id="handArea">
-    <h3 id="handTitle">本回合候选</h3>
-    <div class="hand-cards" id="handCards"></div>
-  </div>
+  <!-- 红蓝大本营血条分列战场上下，候选区置于其下 -->
+  <div class="base-display p2" id="p2Base"><span class="base-label">P2 大本营</span>
+    <div class="base-bar-wrap"><div class="base-bar safe" id="p2Bar" style="width:100%"></div></div>
+    <span class="base-hp-text" id="p2Txt">30/30</span></div>
 
   <div id="arena">
     <div class="row" id="p2Row"></div>
     <div class="row" id="p1Row"></div>
+  </div>
+
+  <div class="base-display p1" id="p1Base"><span class="base-label">P1 大本营</span>
+    <div class="base-bar-wrap"><div class="base-bar safe" id="p1Bar" style="width:100%"></div></div>
+    <span class="base-hp-text" id="p1Txt">30/30</span></div>
+
+  <div id="handArea">
+    <h3 id="handTitle">本回合候选</h3>
+    <div class="hand-cards" id="handCards"></div>
   </div>
   <div id="tutorNarr" class="tutor-narr hide">
     <div class="tn-title">🎓 战斗解说 <span id="tutorNarrTurn">第 1 回合</span></div>
@@ -2179,7 +2187,7 @@ document.addEventListener('pointerdown', function uiTap(e){
 
 const DECK_SIZE = 10;
 const MAX_COST = 50;
-const MAX_SAME_CARD = 3;   // 正式局：同名卡最多 3 张
+const MAX_SAME_CARD = 3;
 const OFFER_SIZE = 3;      // 每回合从牌堆随机抽出的候选张数（牌堆不足时全给）
 
 /* ---------- 新手教学：4 张卡的快速对局 ----------
@@ -2188,7 +2196,7 @@ const OFFER_SIZE = 3;      // 每回合从牌堆随机抽出的候选张数（�
  * 提示按当前状态实时给出「点哪里」；战斗解说逐条解释结算每一步，与特效同帧推进。 */
 const TUTORIAL_DECK_SIZE = 4;
 const TUTORIAL_MAX_COST  = 30;
-const TUTORIAL_MAX_SAME  = 1;   // 4 张卡不能重复
+const TUTORIAL_MAX_SAME  = 1;
 const TUTORIAL_POOL_IDS  = ['c01','c02','c05','c07','c10','c11','c17','c22','c25','c31'];
 const TUTORIAL_AI_DECK_SIZE = 3;
 
@@ -2267,7 +2275,7 @@ function tutorEventText(ev){
     case 'attack':   return ev.target
       ? `⚔ 【${N(ev.card)}】在位置${(ev.from || 0) + 1}发起普通攻击（攻击力 ${ev.atk}）：正对面是【${N(ev.target)}】，这一击的伤害会先记下来，稍后和对方一起扣。`
       : `⚔ 【${N(ev.card)}】在位置${(ev.from || 0) + 1}发起普通攻击（攻击力 ${ev.atk}）：正对面没有敌人，所以直接打 ${sd(3 - ev.side)} 大本营。`;
-    case 'dmg':      return `↘ 【${N(ev.card)}】承受 ${ev.amount} 点${ev.kind === 'skill' ? '技能' : '普通'}伤害（已减去最高的一份减伤，减伤不叠加、最低 1 点）：卡面 ♥ 数字与底部血条同步缩短。`;
+    case 'dmg':      return `↘ 【${N(ev.card)}】承受 ${ev.amount} 点${ev.kind === 'skill' ? '技能' : '普通'}伤害（已减去最高的一份减伤，减伤不叠加、最低 1 点）：卡面 ♥ 数字与卡面底部小血条同步缩短。`;
     case 'basehit':  return `🏰 ${sd(ev.side)} 的普攻打空位 → ${sd(3 - ev.side)} 大本营 -${ev.amount} 血。记住：技能伤害永远不会打大本营。`;
     case 'baseregen':return `🏥 回合末：${sd(ev.owner)} 大本营回复 ${ev.amount} 点（${ev.from}→${ev.to}/${BASE_MAX_HP}，封顶 ${BASE_MAX_HP}；被摧毁则不回）。`;
     case 'fatigue':  return `🔥 双方卡牌全部战死 → 疲劳阶段第 ${ev.round} 回合：${sd(ev.owner)} 大本营同时 -${ev.amount}（${ev.from}→${ev.to}），不再回血；血量低的一方会先归零，等于按大本营血量判胜负。`;
@@ -2307,7 +2315,7 @@ function tutorInstruction(){
     '#btnResultAgain');
   if(!g) return C(1, '教学准备中', '稍等，正在载入教学对局…', '');
   if(animating || g.turnPhase === 'resolve') return C(8, '第 8 步 · 看懂结算',
-    '现在不用点任何按钮。看下方【🎓 战斗解说】区：每一条都对应屏幕上正在发生的动作（技能 → 普攻 → 扣血 → 阵亡 → 顺移 → 回血），卡面 ♥ 与底部血条会同步变化。结算完会自动进入下一回合。',
+    '现在不用点任何按钮。看下方【🎓 战斗解说】区：每一条都对应屏幕上正在发生的动作（技能 → 普攻 → 扣血 → 阵亡 → 顺移 → 回血），卡面 ♥ 与卡面底部小血条会同步变化。结算完会自动进入下一回合。',
     '#tutorNarr');
   const roundInfo = `（第 ${g.turn} 回合，先手 ${shortOf(g.firstSide)}）`;
   const acting = currentSideNo();
@@ -2326,7 +2334,7 @@ function tutorInstruction(){
     `${roundInfo}你的卡已上场。点控制区【下一步】交给红方；电脑同样只从系统给它的 ${OFFER_SIZE} 张候选里挑 1 张，放到【P2 红方这一行】的最小空位。出牌顺序固定「蓝→红→红→蓝」循环。`,
     '#btnNext');
   if(acting === 2 && !g.deployed) return C(7, '第 7 步 · 等电脑出牌',
-    `${roundInfo}电脑正在从它的 ${OFFER_SIZE} 张候选里选卡（约半秒），不用点任何按钮；看上方【P2 红方这一行】会多出一张卡，它同样处于准备状态。`, '#tutorNarr');
+    `${roundInfo}电脑正在从它的 ${OFFER_SIZE} 张候选里选卡（约半秒），不用点任何按钮；看战场上排【P2 红方这一行】会多出一张卡，它同样处于准备状态。`, '#tutorNarr');
   return C(7, '第 7 步 · 进入同时结算',
     `${roundInfo}电脑已部署完。再点一次控制区【下一步】，进入「双方同时结算」：先把所有技能伤害和普攻伤害算完，再一起扣血，所以不会出现「谁先打死谁」。`,
     '#btnNext');
@@ -2364,7 +2372,7 @@ let gameState = 'mode-select';
 let draftPhase = 0;
 
 let p1Draft = [], p2Draft = [], tempDraft = [];
-let g = null;                   // { p1, p2, turn, turnPhase, deployed }
+let g = null;
 let logLines = [];
 let historyStack = [];
 const maxHistory = 50;
@@ -2452,15 +2460,10 @@ function applyDisplayFx(ev){
   }
 }
 
-/* 局部同步：只改血量文字 / 血条 / 状态 class，不重建 innerHTML，
+/* 局部同步：只改血量文字 / 血条 / 状态 class / 牌堆信息，不重建 innerHTML，
  * 避免冲掉 playEvent 挂的 fx-layer 与 paint 的高亮 class */
 function syncBoardDom(ev){
   const D = G(); if(!D) return;
-  /* 大本营血条：疲劳扣血 / 普攻打脸 / 回合末回血 都与特效同帧更新 */
-  if(ev.t === 'fatigue' || ev.t === 'basehit' || ev.t === 'baseregen'){
-    updateBar(D.p1.hp, 'p1Bar', 'p1Txt');
-    updateBar(D.p2.hp, 'p2Bar', 'p2Txt');
-  }
   const ctx1 = makeCtx(D.p1.board, D.p2.board), ctx2 = makeCtx(D.p2.board, D.p1.board);
   for(const [side, ctx] of [[D.p1, ctx1], [D.p2, ctx2]]){
     for(const c of side.board){
@@ -2514,15 +2517,16 @@ function syncBoardDom(ev){
       cell.classList.toggle('wait', !!c.alive && !c.ready);
     }
   }
+  /* 血条含疲劳 / 打脸 / 回血，一律与特效同帧更新；存活数取显示态，逐帧跟随动画 */
   updateBar(D.p1.hp, 'p1Bar', 'p1Txt');
   updateBar(D.p2.hp, 'p2Bar', 'p2Txt');
+  refreshBaseAlarm();
   const a1 = D.p1.board.filter(c => c && c.alive).length;
   const a2 = D.p2.board.filter(c => c && c.alive).length;
-  /* 牌堆变化（招魂 / 回魂 / 逐退）不做逐帧动画，直接读真实状态，避免播放期数字偏旧 */
+  /* 牌堆变化（招魂 / 回魂 / 逐退）不做逐帧动画，读真实态避免播放期数字偏旧 */
   const q1 = g ? g.p1.queue.length : D.p1.queue.length;
   const q2 = g ? g.p2.queue.length : D.p2.queue.length;
-  $('deckInfo').textContent = `P1 牌堆 ${q1}／存活 ${a1}　｜　P2 牌堆 ${q2}／存活 ${a2}`;
-  refreshBaseAlarm();
+  $('deckInfo').textContent = deckInfoText(q1, a1, q2, a2);
 }
 
 /* ---------- 模式选择 ---------- */
@@ -3186,6 +3190,11 @@ function updateBar(hp, barId, txtId){
   t.className = 'base-hp-text' + (isBaseLow(hp) ? ' danger' : '');
 }
 
+/* 牌堆 / 存活数统一格式：两处渲染共用，避免分隔符漂移 */
+function deckInfoText(q1, a1, q2, a2){
+  return `P1 牌堆 ${q1} · 存活 ${a1}　｜　P2 牌堆 ${q2} · 存活 ${a2}`;
+}
+
 function renderBattle(){
   updateTutorTip();
   $('turnNum').textContent = g.turn;
@@ -3205,7 +3214,7 @@ function renderBattle(){
   updateBar(D.p2.hp, 'p2Bar', 'p2Txt');
   const a1 = D.p1.board.filter(c => c && c.alive).length;
   const a2 = D.p2.board.filter(c => c && c.alive).length;
-  $('deckInfo').textContent = `P1 牌堆 ${g.p1.queue.length} · 存活 ${a1}　｜　P2 牌堆 ${g.p2.queue.length} · 存活 ${a2}`;
+  $('deckInfo').textContent = deckInfoText(g.p1.queue.length, a1, g.p2.queue.length, a2);
   const _offN = offerCards(currentSideNo()).length;
   $('handTitle').textContent = isTutorial()
     ? (currentSideNo() === 1 ? `你的候选 ${_offN} 张 · ${OFFER_SIZE} 选 1` : `电脑的候选 ${_offN} 张 · 电脑回合`)
@@ -3879,7 +3888,7 @@ function aiTurn(advance){
  * 数学上等价于「从牌堆均匀随机选 1 张」：每张牌入候选概率 3/n，入候选后被选中概率 1/3。 */
 function autoDeployFor(sideNo){
   const m = sideOf(sideNo), f = sideOf(other(sideNo));
-  const offers = offerCards(sideNo);       // 从 3 张候选里等概率选 1 张；边际分布仍是全牌堆均匀
+  const offers = offerCards(sideNo);
   if(!offers.length) return false;
   const pos = nextFreePos(m.board);
   if(pos < 0) return false;
