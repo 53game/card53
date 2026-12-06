@@ -1,13 +1,14 @@
 {
   "name": "53-auto-card-online",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "《53自走牌》联机版：静态页面 + WebSocket 房间中继",
+  "description": "《53自走牌》P9 平衡版 · 单文件游戏 + WebSocket 双人联机中继",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node -e \"require('fs').accessSync('game.html'); console.log('OK: server.js 语法与 game.html 齐全')\""
+    "check": "node --check server.js && node scripts/check.js",
+    "test": "npm run check"
   },
   "engines": {
     "node": ">=18"
