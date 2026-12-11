@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 15;
+const SERVICE_VERSION = 16;
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
 const ROOM_LEN    = 4;
@@ -77,7 +77,7 @@ const isSpecRole = role => role === 'spec1' || role === 'spec2';
 const peerOf = (room, ws) => ws.netRole === 'host' ? (room.guest || room.guest2) : (ws.netRole === 'guest' || ws.netRole === 'guest2') ? room.host : null;
 const isOpen = ws => !!(ws && ws.readyState === WebSocket.OPEN);
 const roleOf = (room, ws) => ROLE_LIST.find(r => room && room[r] === ws) || null;
-const roleName = role => role === 'host' ? '房主' : role === 'guest' ? '蓝红对局席一' : role === 'guest2' ? '蓝红对局席二' : role === 'spec1' ? '观战一' : role === 'spec2' ? '观战二' : String(role);
+const roleName = role => role === 'host' ? '房主' : role === 'guest' ? '对局席一' : role === 'guest2' ? '对局席二' : role === 'spec1' ? '观战一' : role === 'spec2' ? '观战二' : String(role);
 const connsOf = room => ROLE_LIST.map(r => room[r]).filter(isOpen);
 const specSeatOf = role => role === 'spec1' ? 1 : role === 'spec2' ? 2 : 0;
 function roomRoster(room){
@@ -321,11 +321,12 @@ function handle(ws, raw) {
       if (room.snapshot)
         return send(ws, { t: 'error', code: 'ROLE_LOCKED', msg: '对局已经开始，身份已锁定' });
       let target = null;
+      const specPool = room.hostSpectator ? ['spec1'] : SPEC_ROLES;
       if (m.role === 'guest') target = 'guest';
       else if (m.role === 'guest2' && room.hostSpectator) target = 'guest2';
       else if (m.role === 'spec' || m.role === 'spectate')
-        target = SPEC_ROLES.find(r => !isOpen(room[r]) || room[r] === ws) || null;
-      else if (SPEC_ROLES.includes(m.role)) target = m.role;
+        target = specPool.find(r => !isOpen(room[r]) || room[r] === ws) || null;
+      else if (specPool.includes(m.role)) target = m.role;
       if (!target)
         return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '这个位置刚被占用了，请选择其他身份' });
       if (target !== ws.netRole && isOpen(room[target]))

@@ -3298,7 +3298,7 @@ function closeWxGuide(){
     </div>
     <div class="rp-body" id="ruleBody">
       <div class="rp-lead">
-        <b>术语：</b>卡面「攻」指攻击力，「♥」指生命；「普攻」即普通攻击；「部署」是把卡放到战场，「登场」是卡进入战场时。<br><br>
+        <b>术语：</b>卡面「攻」指攻击力，「♥」指生命；「普攻」即普通攻击；「部署」是把卡放到战场，「登场」是卡进入战场时。P1 固定为蓝方，P2 固定为红方，P1/P2 只是席位编号，不改变任何规则。<br><br>
         <b>目标：</b>标准对局双方各带 10 张卡。先把对方大本营打到 0，或让对手场上全灭且牌堆为空，即可获胜；双方同时全灭且牌堆都为空则进入疲劳阶段。
       </div>
 
@@ -3319,7 +3319,7 @@ function closeWxGuide(){
           <li><b>同时行动：</b>相同位置的双方卡牌同时进入行动窗口；技能、普攻、控制与伤害先收集，双方都行动完再统一应用，不会出现「谁先出手谁先打死对方」。</li>
           <li>战场已满或牌堆为空时，该方本回合自动跳过部署；另一方正常选牌并锁定后直接揭晓。</li>
         </ol>
-        <div class="rp-note">🆕 新卡在登场回合处于<b>准备状态</b>：不能放主动技能、不能普攻，但仍可被攻击；「登场时」技能照常触发。下一回合起才能正常行动。带「突袭」的卡例外，会在自己所在位置立即行动一次。</div>
+        <div class="rp-note">卡牌在登场回合处于<b>准备状态</b>：不能放主动技能、不能普攻，但仍可被攻击；「登场时」技能照常触发。下一回合起才能正常行动。带「突袭」的卡例外，会在自己所在位置立即行动一次。</div>
       </section>
 
       <section class="rp-sec">
@@ -3331,7 +3331,7 @@ function closeWxGuide(){
           <li><b>同位置结算：</b>同位置双方的伤害、控制、属性变化和亡语按上述统一批次结算，不因红蓝顺序先扣血；对敌方的控制与属性变化在双方行动后统一应用，己方技能注明「立即生效」的增益除外。阵亡卡先留空位，回合末统一向左补位。</li>
           <li><b>回合末：</b>处理逐退、向左补位；正常对局中，双方大本营各回复 5 点，上限 30。</li>
         </ol>
-        <div class="rp-note">这里的「同时」指同一位置双方先登记行动、后统一应用伤害与状态；不表示动画同时，也不保证随机结果完全镜像。己方技能写明「立即生效」的增益会在本次行动内生效。治疗先结算，但已经排定的伤害仍会照常扣除；治疗只能把生命补高，不能撤销这次伤害。</div>
+        <div class="rp-note">这里的「同时」指同一位置双方先登记行动、后统一应用伤害与状态；不表示动画同步。双方始终使用同一套批次与结算规则，不因红蓝阵营获得额外行动或结算次数。己方技能写明「立即生效」的增益会在本次行动内生效。治疗先结算，但已经排定的伤害仍会照常扣除；治疗只能把生命补高，不能撤销这次伤害。</div>
       </section>
 
       <section class="rp-sec">
@@ -3364,7 +3364,7 @@ function closeWxGuide(){
 
 
 <div id="netPanel" class="hide">
-  <h2>联机对战 · 四人房</h2>
+  <h2>联机对战 · 双人对局</h2>
   <div class="net-card">
     <div class="net-field" id="netServerRow">
       <label for="netServer">中继服务器</label>
@@ -3480,7 +3480,7 @@ function closeWxGuide(){
     <span class="hud-deck" id="deckInfo"></span>
   </div>
   <div id="turnInfo"></div>
-  <div id="actionTimeline" class="action-timeline hide" aria-label="本回合行动顺序"></div>
+  <div id="actionTimeline" class="action-timeline hide" aria-label="本回合行动批次"></div>
   </div>
   <div id="actionBanner" aria-live="polite"></div>
   <div id="actionIntro" aria-live="polite"></div>
@@ -3632,7 +3632,7 @@ const SKILL_DEFS = {
   S06:{ name:'汲血', trig:'ACT', short:'行动时：对正对面敌人造成 {L} 点技能伤害，当场回复等量生命', text:'行动时：对正对面敌人造成 {L} 点技能伤害，并按实际伤害当场回复自身生命；空位不触发。' },
   S26:{ name:'再生', trig:'ACT', short:'行动时：回复 {L} 点生命（不超过上限）', text:'行动时：回复 {L} 点生命；不超过生命上限。' },
   S27:{ name:'回魂', trig:'DEATH', short:'阵亡时：50% 概率以初始状态重新加入己方牌堆', text:'阵亡时：50% 概率以初始状态回到牌堆，可再次部署。' },
-  S13:{ name:'招魂', trig:'DEPLOY', short:'登场时：从己方墓地随机 {L} 张卡以初始状态加入牌堆', text:'登场时：从墓地随机选取至多 {L} 张阵亡卡，以初始状态加入牌堆；不足时取全部。' },
+  S13:{ name:'招魂', trig:'DEPLOY', short:'登场时：从己方墓地随机 {L} 张卡以初始状态加入牌堆', text:'登场时：从墓地随机选取至多 {L} 张阵亡卡，以初始状态加入牌堆，取出的卡从墓地移除；不足时取全部。' },
   S12:{ name:'甘霖', trig:'ACT', short:'行动时：我方全体各回复 {L} 点生命', text:'行动时：我方全体（含自身）各回复 {L} 点生命；治疗不触发法反和荆棘。' },
   S29:{ name:'反噬', trig:'ENDACT', short:'行动结束后：自身失去 1 点生命', text:'行动结束后：自身失去 1 点生命；该伤害属于技能伤害、无视减伤，不触发法反和荆棘。' },
 };
@@ -3686,7 +3686,7 @@ const SKILL_VFX = {
   S50:{icon:'☄️',tone:'#ff4a1a',burst:'blood',   note:196,wave:'sawtooth'},
 };
 
-const ARCHETYPES = [
+const SKILL_ARCHETYPES = [
   { id:'burst',   name:'爆发', icon:'🔥', color:'#ff8c42', desc:'直接伤害、群体压制与点杀，追求快速压低对方大本营。' },
   { id:'wall',    name:'铁壁', icon:'🛡', color:'#5aa9e6', desc:'减伤、免疫、闪避与反弹，靠站场拖到对方牌堆为空。' },
   { id:'control', name:'控制', icon:'💫', color:'#b388ff', desc:'眩晕、致盲与位移，打断对方的部署与出手节奏。' },
@@ -3697,7 +3697,7 @@ const ARCHETYPES = [
 ];
 
 const CARD_ARCHETYPES = [
-  ...ARCHETYPES.filter(a => a.id !== 'negative'),
+  ...SKILL_ARCHETYPES.filter(a => a.id !== 'negative'),
   { id:'blank', name:'白板', icon:'⬜', color:'#c9d2e0', desc:'无技能，用基础身材作为卡牌属性的标尺。' },
 ];
 
@@ -3756,17 +3756,17 @@ const TRIG_LABEL = {
   HURT:'被普攻命中时', DMG:'受到伤害时', DEATH:'阵亡时', AURA:'常驻 · 光环',
   DODGE:'被普攻命中判定时', PASSIVE:'常驻', COMBAT:'普攻命中/被命中时',
 };
-function archOf(id){ return CARD_ARCHETYPES.find(a => a.id === id) || ARCHETYPES.find(a => a.id === id) || ARCHETYPES[0]; }
-function archOfSkill(id){ return archOf(SKILL_ARCH[id]); }
+function archOf(id){ return CARD_ARCHETYPES.find(a => a.id === id) || CARD_ARCHETYPES[0]; }
+function archOfSkill(id){ return SKILL_ARCHETYPES.find(a => a.id === SKILL_ARCH[id]) || SKILL_ARCHETYPES[0]; }
 
 
 const CARD_POOL = [
 
-  { id:'c01', name:'神箭手', atk:2, hp:6, cost:3, skills:[{s:'S02',lv:3}] },
+  { id:'c01', name:'神箭手', atk:2, hp:5, cost:3, skills:[{s:'S02',lv:3}] },
   { id:'c02', name:'补刀手', atk:2, hp:6, cost:5, skills:[{s:'S07',lv:3}] },
   { id:'c03', name:'火法师', atk:2, hp:4, cost:5, skills:[{s:'S03',lv:2}] },
   { id:'c58', name:'厚皮怪', atk:3, hp:7, cost:3, skills:[{s:'S23',lv:1}] },
-  { id:'c59', name:'铁布衫', atk:4, hp:7, cost:3, skills:[{s:'S21',lv:1}] },
+  { id:'c59', name:'铁布衫', atk:3, hp:8, cost:3, skills:[{s:'S21',lv:1}] },
 
   { id:'c04', name:'不死鸟', atk:1, hp:3, cost:5, skills:[{s:'S28',lv:2}, {s:'S27',lv:1}] },
   { id:'c05', name:'炸药包', atk:2, hp:5, cost:3, skills:[{s:'S29',lv:1}, {s:'S28',lv:2}] },
@@ -3780,7 +3780,7 @@ const CARD_POOL = [
 
   { id:'c12', name:'铁金刚', atk:3, hp:6, cost:9, skills:[{s:'S23',lv:2}, {s:'S24',lv:2}] },
   { id:'c13', name:'免控将', atk:4, hp:9, cost:7, skills:[{s:'S21',lv:1}, {s:'S39',lv:2}] },
-  { id:'c14', name:'鬼火师', atk:1, hp:2, cost:9, skills:[{s:'S47',lv:1}, {s:'S03',lv:1}] },
+  { id:'c14', name:'鬼火师', atk:1, hp:3, cost:9, skills:[{s:'S47',lv:1}, {s:'S03',lv:1}] },
 
   { id:'c15', name:'迷糊雾', atk:3, hp:8, cost:3, skills:[{s:'S43',lv:1}] },
   { id:'c16', name:'破甲兵', atk:4, hp:8, cost:3, skills:[{s:'S18',lv:3}] },
@@ -3796,7 +3796,7 @@ const CARD_POOL = [
   { id:'c25', name:'换阵官', atk:3, hp:7, cost:7, skills:[{s:'S36',lv:1}, {s:'S16',lv:1}] },
   { id:'c26', name:'换毒师', atk:4, hp:12, cost:9, skills:[{s:'S36',lv:1}, {s:'S08',lv:3}] },
 
-  { id:'c27', name:'毒牙兵', atk:3, hp:9, cost:5, skills:[{s:'S08',lv:3}] },
+  { id:'c27', name:'毒牙兵', atk:4, hp:8, cost:5, skills:[{s:'S08',lv:3}] },
   { id:'c28', name:'毒气师', atk:3, hp:6, cost:7, skills:[{s:'S09',lv:2}] },
   { id:'c29', name:'憋大招', atk:3, hp:6, cost:3, skills:[{s:'S42',lv:3}] },
   { id:'c30', name:'卖血人', atk:4, hp:8, cost:3, skills:[{s:'S14',lv:2}] },
@@ -3936,6 +3936,19 @@ function resolveBattle(g, log, pendingActive){
   const boardOf = n => n === 1 ? A : B;
   const SN = n => n === 1 ? 'P1' : 'P2';
   const P = s => log.push(s);
+  const sides = [1, 2];
+  const boardPairs = () => {
+    const out = [];
+    for(let pos = 0; pos < BOARD_SIZE; pos++){
+      const pair = [];
+      for(const n of sides){
+        const c = boardOf(n).board[pos];
+        if(c) pair.push({ n, c, pos });
+      }
+      if(pair.length) out.push(pair);
+    }
+    return out;
+  };
 
   const snCheck = c => A.board.includes(c) ? 1 : 2;
   const mkPending = () => new Map();
@@ -4010,8 +4023,10 @@ function resolveBattle(g, log, pendingActive){
   };
   const markDeaths = () => {
     const dead = [];
-    for(const n of [1, 2]) for(const c of boardOf(n).board)
-      if(c && c.alive && c.hp <= 0){ c.alive = false; dead.push({ c, n }); }
+    for(const pair of boardPairs()){
+      for(const { n, c } of pair)
+        if(c && c.alive && c.hp <= 0){ c.alive = false; dead.push({ c, n }); }
+    }
     return dead;
   };
   const batchHeals = [];
@@ -4120,7 +4135,7 @@ function resolveBattle(g, log, pendingActive){
           P(`💥 殉爆：${d.c.name} 对敌方全体存活单位各造成 ${boom} 点技能伤害`);
           foe.board.forEach(t => {
             if(t && t.alive && !deadSet.has(t.instId)){
-              const dealt = hit(Pd, t, boom, 'skill', d.c);
+              const dealt = hit(Pd, t, boom, 'skill', d.c, '殉爆');
               fx.push({ t:'aoe', side:3-d.n, card:t.instId, src:d.c.instId, amount:dealt });
             }
           });
@@ -4234,9 +4249,8 @@ function resolveBattle(g, log, pendingActive){
 
   let pend = mkPending();
   const bounce = [];
-  const actOrder = [1, 2];
 
-  for(const n of actOrder) for(const c of boardOf(n).board){
+  for(const pair of boardPairs()) for(const { n, c } of pair){
     if(!c || !c.alive) continue;
     c.intercepted = false;
     if(c.justDeployed){
@@ -4252,8 +4266,8 @@ function resolveBattle(g, log, pendingActive){
 
   
 
-  for(const n of actOrder){
-    for(const c of boardOf(n).board){
+  for(const pair of boardPairs()){
+    for(const { n, c } of pair){
       if(!c || !c.alive) continue;
       if(c.blind > 0){
         c.blind--;
@@ -4267,7 +4281,7 @@ function resolveBattle(g, log, pendingActive){
   pend = mkPending();
 
   const deployList = [...(pendingActive || [])]
-    .sort((x, y) => (x.pos ?? 0) - (y.pos ?? 0) || (x.sideNo - y.sideNo));
+    .sort((x, y) => (x.pos ?? 0) - (y.pos ?? 0));
   for(const a of deployList){
     const mb = boardOf(a.sideNo).board;
     const card = mb.find(c => c && c.instId === a.iid && c.alive);
@@ -4290,7 +4304,11 @@ function resolveBattle(g, log, pendingActive){
               const idx = Math.floor(Math.random() * pool.length);
               picks.push(pool.splice(idx, 1)[0]);
             }
-            picks.forEach(id => boardOf(a.sideNo).queue.push(makeCard(id)));
+            picks.forEach(id => {
+              const gi = grave.indexOf(id);
+              if(gi >= 0) grave.splice(gi, 1);
+              boardOf(a.sideNo).queue.push(makeCard(id));
+            });
             fx.push({ t:'buff', card:card.instId, side:a.sideNo, icon:'🪦' });
             P(`🪦 招魂：${card.name} 从墓地随机取 ${picks.length} 张，以初始状态重新加入己方牌堆`);
           }
@@ -4312,7 +4330,7 @@ function resolveBattle(g, log, pendingActive){
   applyDeferred();
   fx._side = 1;
 
-  for(const n of [1, 2]) for(const f of boardOf(n).board)
+  for(const pair of boardPairs()) for(const { n, f } of pair)
     if(f && f.alive && hasSkill(f, 'S31'))
       fx.push({ t:'sktrigger', card:f.instId, side:n, sid:'S31', skill:'战旗' });
 
@@ -4522,9 +4540,8 @@ function resolveBattle(g, log, pendingActive){
   };
 
   const actionCards = [];
-  for(let pos = 0; pos < BOARD_SIZE; pos++){
-    for(const n of actOrder){
-      const c = boardOf(n).board[pos];
+  for(const pair of boardPairs()){
+    for(const { n, c } of pair){
       if(!c || !c.alive || c.intercepted) continue;
       if(c.ready || (c.justDeployed && hasSkill(c, 'S48') && !(c.stun > 0))){
         actionCards.push({ n, c });
@@ -4535,15 +4552,13 @@ function resolveBattle(g, log, pendingActive){
   }
 
   actionCards.sort((a, b) => {
-    const pa = boardOf(a.n).board.indexOf(a.c), pb = boardOf(b.n).board.indexOf(b.c);
-    return pa !== pb ? pa - pb : actOrder.indexOf(a.n) - actOrder.indexOf(b.n);
+    return boardOf(a.n).board.indexOf(a.c) - boardOf(b.n).board.indexOf(b.c);
   });
   for(const a of actionCards) swapIfNeeded(a.n, a.c);
 
   const groups = Array.from({ length:BOARD_SIZE }, () => []);
-  for(let pos = 0; pos < BOARD_SIZE; pos++){
-    for(const n of actOrder){
-      const c = boardOf(n).board[pos];
+  for(const pair of boardPairs()){
+    for(const { n, c, pos } of pair){
       if(!c || !c.alive || c.intercepted) continue;
       if(c.ready || (c.justDeployed && hasSkill(c, 'S48') && !(c.stun > 0)))
         groups[pos].push({ n, c });
@@ -4562,7 +4577,7 @@ function resolveBattle(g, log, pendingActive){
       P(`⚔️ 位置${pos+1}：${batch.map(a => `${shortOf(a.n)} ${a.c.name}`).join(' 与 ')} 同时行动`);
 
     batchHp.clear();
-    for(const n of [1, 2]) for(const c of boardOf(n).board)
+    for(const pair of boardPairs()) for(const { c } of pair)
       if(c && c.alive) batchHp.set(c.instId, c.hp);
     batchHeals.length = 0;
     batchBaseHits.length = 0;
@@ -4599,10 +4614,9 @@ function resolveBattle(g, log, pendingActive){
   if(bothAllDead){
     g.fatigueTurn = (g.fatigueTurn || 0) + 1;
     const raw = FATIGUE_BASE + (g.fatigueTurn - 1) * FATIGUE_STEP;
-    const lo  = Math.min(A.hp, B.hp);
-    const dmg = Math.max(1, Math.min(raw, lo - 1));
+    const dmg = raw;
     for(const [s, owner] of [[A,1],[B,2]]){
-      const from = s.hp, to = from - dmg;
+      const from = s.hp, to = Math.max(0, from - dmg);
       s.hp = to;
       fx.push({ t:'fatigue', owner, amount:dmg, from, to, round:g.fatigueTurn });
     }
@@ -5111,7 +5125,7 @@ const TUTORIAL_POOL_IDS  = ['c53','c01','c10','c02'];
 const TUTORIAL_AI_DECK_SIZE = 3;
 
 const TUTOR_TOTAL = 8;
-const TUTOR_FLOW  = '每回合双方各抽至多 3 张候选、各秘密锁定 1 张，双方锁定后同时揭晓；揭晓后先触发登场效果，再按位置 1→5 进入行动窗口：每个位置先结算双方中毒，再登记主动技能与普攻，随后统一应用治疗、控制、属性变化、伤害和亡语，最后逐退、补位并回复大本营。';
+const TUTOR_FLOW  = '每回合双方各抽至多 3 张候选、各秘密锁定 1 张，双方锁定后同时揭晓；揭晓后先触发登场效果，再按位置 1→5 进入行动窗口：每个位置先结算双方中毒，再登记主动技能与普攻，随后统一应用治疗、控制、属性变化、伤害和亡语，最后处理逐退与补位，并按正常规则回复大本营。';
 const TUTOR_CLICK = {
   '#draftPool .dc:not(.disabled)':'【卡池】里写着卡名的卡片（黄色高亮那张）',
   '#btnConfirmDraft':'页面最下方【确认卡组】',
@@ -5236,10 +5250,19 @@ function battleEventLine(ev){
     case 'attack':    return ev.target
       ? `⚔️ ${N(ev.card)} 普攻 ${N(ev.target)}（${ev.atk}）`
       : `⚔️ ${N(ev.card)} 普攻大本营（${ev.atk}）`;
-    case 'dmg':       return `↘ ${N(ev.card)} -${ev.amount}${ev.kind === 'skill' ? ' 技能' : ''}`;
+    case 'dmg':       return `↘ ${N(ev.card)} -${ev.amount}${ev.kind === 'skill' ? ' 技能' : ''}${ev.src ? `（${N(ev.src)}）` : ''}`;
     case 'heal':      return `💚 ${N(ev.card)} +${ev.amount}${ev.sid && SKILL_DEFS[ev.sid] ? '（' + SKILL_DEFS[ev.sid].name + '）' : ''}`;
-    case 'debuff':    return `${ev.icon || '💫'} ${N(ev.card)} 状态变化`;
-    case 'buff':      return `${ev.icon || '✦'} ${N(ev.card)} 获得增益`;
+    case 'debuff':
+    case 'buff': {
+      const patch = ev._p || {};
+      const bits = [];
+      if(patch.atkBonus != null) bits.push(`攻击${patch.atkBonus >= 0 ? '+' : ''}${patch.atkBonus}`);
+      if(patch.maxHp != null) bits.push(`生命上限${patch.maxHp >= 0 ? '+' : ''}${patch.maxHp}`);
+      if(patch.poison != null) bits.push(`中毒${patch.poison}回合`);
+      if(patch.blind != null) bits.push(`失明${patch.blind}回合`);
+      if(patch.stun != null) bits.push(`眩晕${patch.stun}回合`);
+      return `${ev.icon || (ev.t === 'buff' ? '✦' : '💫')} ${N(ev.card)} ${bits.length ? bits.join('、') : '状态变化'}`;
+    }
     case 'death':     return `💀 ${N(ev.card)} 阵亡`;
     case 'basehit':   return `🏰 ${shortOf(3 - ev.side)} 大本营 -${ev.amount}`;
     case 'baseregen': return `🏥 ${shortOf(ev.owner)} 大本营 +${ev.amount}`;
@@ -5867,7 +5890,7 @@ function closeCodex(){
 }
 function switchCodexTab(tab){
   codexTab = tab;
-  const list = codexTab === 'card' ? CARD_ARCHETYPES : ARCHETYPES;
+  const list = codexTab === 'card' ? CARD_ARCHETYPES : SKILL_ARCHETYPES;
   if(codexArch !== '全部' && !list.some(a => a.id === codexArch)) codexArch = '全部';
   renderCodex();
 }
@@ -5896,7 +5919,7 @@ function cardCodexGroups(){
 }
 function skillCodexGroups(){
   const out = [];
-  for(const a of ARCHETYPES){
+  for(const a of SKILL_ARCHETYPES){
     if(codexArch !== '全部' && codexArch !== a.id) continue;
     let items = Object.keys(SKILL_DEFS).filter(id => SKILL_ARCH[id] === a.id);
     items.sort();
@@ -6002,10 +6025,10 @@ function renderCodex(){
   $('codexSummary').innerHTML = codexTab === 'card'
     ? `<div class="cx-metrics"><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${Object.keys(SKILL_DEFS).length}</b> 条技能</span><span><b>${CARD_ARCHETYPES.length}</b> 卡牌分类</span></div>
        <div class="cx-note">按费用排序 · 点卡面看详情</div>`
-    : `<div class="cx-metrics"><span><b>${total}</b> 条技能</span><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${ARCHETYPES.length}</b> 大流派</span></div>
+    : `<div class="cx-metrics"><span><b>${total}</b> 条技能</span><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${SKILL_ARCHETYPES.length}</b> 大流派</span></div>
        <div class="cx-note">按编号排序 · 点技能试听</div>`;
 
-  const archList = codexTab === 'card' ? CARD_ARCHETYPES : ARCHETYPES;
+  const archList = codexTab === 'card' ? CARD_ARCHETYPES : SKILL_ARCHETYPES;
   const archItems = [['全部','全部'], ...archList.map(a => [a.id, `${a.icon} ${a.name}`])];
   $('codexFilter').innerHTML = archItems.map(([id, label]) =>
     `<button class="${codexArch === id ? 'on' : ''}" onclick="setCodexArch('${id}')">${label}</button>`).join('');
@@ -6263,8 +6286,7 @@ function beginRound(){
   g.revealInProgress = false;
   pendingIdx = null;
   viewSide = netIsOnline() ? netViewSide() : (isAI ? humanSide : 1);
-  rollOffer(1);
-  rollOffer(2);
+  for(const n of [1, 2]) rollOffer(n);
   for(const n of [1, 2]) if(!canDeploySide(n)) g.deployLocked[n] = true;
   if(isAI){
     const aiPick = chooseAiDeploy(aiSide);
@@ -7980,7 +8002,7 @@ function flyDeployCard(card, cell, from){
 async function playFxSequence(fx, token){
   const actors = fx.filter(e => e.t === 'skill' || e.t === 'attack' || e.t === 'sktrigger');
   if(isTutorial() && !actors.length) tutorNarrPush(
-    '⏳ 新卡本回合处于「准备状态」：不能普攻、不能放主动技能，但仍会被攻击；「登场时」技能照常触发。带「突袭」的卡例外，会在自己所在位置立即行动一次。', 'phase');
+    '⏳ 卡牌在本回合处于「准备状态」：不能普攻、不能放主动技能，但仍会被攻击；「登场时」技能照常触发。带「突袭」的卡例外，会在自己所在位置立即行动一次。', 'phase');
   if(!actors.length) pushLog({ t:'sys', s:'⏳ 本回合无人行动' });
   renderAll();
   renderActionTimeline(actors);
@@ -8108,7 +8130,7 @@ function checkEnd(){
   if(p2AllDead && !p1AllDead) return finish(1, 'P2 场上全灭且牌堆为空');
 
   if(g.turn >= 60 && g.turnPhase === 'resolve')
-    return finish(0, '第 60 回合结束，判平局（防卡死保险）');
+    return finish(0, '第 60 回合结束，判平局');
   return null;
 }
 function finish(winner, reason){
@@ -9586,7 +9608,7 @@ function renderBrandStats(){
   set('brandCards', CARD_POOL.length);
   set('brandSkills', Object.keys(SKILL_DEFS).length);
   set('brandCardTypes', CARD_ARCHETYPES.length);
-  set('brandSkillTypes', ARCHETYPES.length);
+  set('brandSkillTypes', SKILL_ARCHETYPES.length);
 }
 renderBrandStats();
 renderCodex();

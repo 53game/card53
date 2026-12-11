@@ -1,9 +1,9 @@
 {
   "name": "53-auto-card-online",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "《53自走牌》游戏页面 + WebSocket 四人房联机中继（双方同时秘密选牌；房主可选蓝 / 红 / 观战）",
+  "description": "《53自走牌》联机版：game.html 游戏页面 + WebSocket 双人对局中继；双方同时秘密选牌，同位置同时结算；房主可选蓝 / 红 / 观战，观战席按房主是否参战自动调整。",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
