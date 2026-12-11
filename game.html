@@ -3265,7 +3265,7 @@ function closeWxGuide(){
   <div class="mode-btns">
     <button class="btn-online btn-xl" onclick="openNetPanel()">
       <span class="mb-ico" aria-hidden="true">🌐</span>
-      <span class="mb-txt"><b>联机对战</b><small>2 对局席 · 2 观战席</small></span>
+      <span class="mb-txt"><b>联机对战</b><small>房主可选蓝 / 红 / 观战</small></span>
       <span class="mb-arrow" aria-hidden="true">›</span>
     </button>
     <button class="btn-single btn-xl" onclick="openSidePanel()">
@@ -3314,10 +3314,10 @@ function closeWxGuide(){
       <section class="rp-sec">
         <h3><span>02</span> 每回合流程</h3>
         <ol class="rp-ol">
-          <li><b>抽候选：</b>从己方牌堆随机抽至多 3 张，只能选 1 张；未选中的卡留在牌堆。</li>
-          <li><b>确认部署：</b>选中 1 张后确认，自动落到己方最左的空位。</li>
-          <li><b>先后手：</b>奇数回合蓝方 P1 先部署，偶数回合红方 P2 先部署（连起来即「蓝-红-红-蓝」循环）；先后手决定部署顺序，也决定本回合技能登记顺序；伤害不按部署先后扣除。随机概率对双方相同，但单局随机结果不保证完全镜像。双方各完成部署（无法部署则跳过）后进入结算。</li>
-          <li>战场已满或牌堆为空时，该方本回合自动跳过部署。</li>
+          <li><b>秘密选牌：</b>双方同时从各自牌堆随机抽至多 3 张候选，各选 1 张后点「秘密锁定」；锁定前可更改，锁定后不可更改，对方看不到你的选择。</li>
+          <li><b>同时揭晓：</b>双方都锁定后，双方锁定的卡同时落到各自最左的空位；不会因为谁先点而先出场，也不会提前暴露。</li>
+          <li><b>同时行动：</b>相同位置的双方卡牌同时进入行动窗口；技能、普攻、控制与伤害先收集，双方都行动完再统一应用，不会出现「谁先出手谁先打死对方」。</li>
+          <li>战场已满或牌堆为空时，该方本回合自动跳过部署；另一方正常选牌并锁定后直接揭晓。</li>
         </ol>
         <div class="rp-note">🆕 新卡在登场回合处于<b>准备状态</b>：不能放主动技能、不能普攻，但仍可被攻击；「登场时」技能照常触发。下一回合起才能正常行动。带「突袭」的卡例外，会在自己所在位置立即行动一次。</div>
       </section>
@@ -3372,14 +3372,15 @@ function closeWxGuide(){
       <div class="net-hint" id="netServerHint">本地文件打开时填服务器地址；用网站打开会自动连本站。</div>
     </div>
     <div class="net-side" id="netSidePick">
-      <span class="net-side-label">房主执方</span>
+      <span class="net-side-label">房主身份</span>
       <div class="net-side-btns">
         <button type="button" id="netSide1" class="on" onclick="setNetHostSide(1)">🔵 蓝方 P1</button>
         <button type="button" id="netSide2" onclick="setNetHostSide(2)">🔴 红方 P2</button>
+        <button type="button" id="netSide0" onclick="setNetHostSide(0)">👁 观战</button>
       </div>
-      <div class="net-side-hint" id="netSideHint">房主可选蓝方或红方；加入者进房后选择对侧或观战。奇数回合蓝方先部署，偶数回合红方先部署；同一位置双方先登记技能与普攻，再统一结算，登记顺序为本回合先手方 → 后手方。</div>
+      <div class="net-side-hint" id="netSideHint">房主可选蓝方、红方或观战。观战时房主让出对局席，由两名玩家分别执蓝、红；每回合双方同时秘密选牌，对方看不到你的选择，双方锁定后同位置同时结算。</div>
     </div>
-    <button class="btn-online net-create" id="netCreateBtn" onclick="netCreate()">创建房间<small>你当房主 · 生成 4 位房号</small></button>
+    <button class="btn-online net-create" id="netCreateBtn" onclick="netCreate()">创建房间<small>你当房主 · 可选蓝 / 红 / 观战 · 生成 4 位房号</small></button>
     <div class="net-join" id="netJoinRow">
       <input id="netRoomInput" type="text" inputmode="numeric" placeholder="输入 4 位房号">
       <button id="netJoinBtn" onclick="netJoin()">加入房间</button>
@@ -3398,10 +3399,10 @@ function closeWxGuide(){
         <div class="net-role-sub" id="netRoleSub">房主已选阵营，请选择你的身份。</div>
         <div class="net-role-actions">
           <button type="button" class="net-role-btn side-p1" id="netPickBlue" onclick="netPickSide(1)">
-            <span class="nr-ico" aria-hidden="true">🔵</span><b>蓝方</b><small>奇数回合先手</small>
+            <span class="nr-ico" aria-hidden="true">🔵</span><b>蓝方</b><small>秘密同时选牌</small>
           </button>
           <button type="button" class="net-role-btn side-p2" id="netPickRed" onclick="netPickSide(2)">
-            <span class="nr-ico" aria-hidden="true">🔴</span><b>红方</b><small>偶数回合先手</small>
+            <span class="nr-ico" aria-hidden="true">🔴</span><b>红方</b><small>秘密同时选牌</small>
           </button>
           <button type="button" class="net-role-btn spec" id="netPickSpec" onclick="netPickSpec()">
             <span class="nr-ico" aria-hidden="true">👁</span><b>观战</b><small>看对局 · 发表情</small>
@@ -3410,7 +3411,7 @@ function closeWxGuide(){
       </div>
       <div class="net-peer" id="netPeer">等待对方加入…</div>
     </div>
-    <div class="net-note">输入房号先进房间：每房最多 4 人，2 个对局席 + 2 个观战席。进房后再选择红蓝方或观战；房主负责结算（掉线超时后由在线玩家接管），观战可以看完整对局并发表情。</div>
+    <div class="net-note">输入房号先进房间：每房最多 4 人。房主执蓝 / 红时，另有 1 个对局席 + 2 个观战席；房主观战时，开放 2 个对局席 + 1 个观战席。房主负责结算（掉线超时后由在线玩家接管），观战可以看完整对局并发表情。</div>
     <button class="btn-back net-back" onclick="netBackToMode()">返回模式页</button>
   </div>
 </div>
@@ -3521,7 +3522,7 @@ function closeWxGuide(){
   <div id="log"><p class="sys">战斗记录会显示在这里</p></div>
   <div id="controls">
     <div class="ctrl-main">
-      <button id="btnConfirm" onclick="confirmDeploy()" disabled>确认部署</button>
+      <button id="btnConfirm" onclick="confirmDeploy()" disabled>秘密锁定</button>
       <button id="btnCancel" onclick="cancelDeploy()" class="hide">取消</button>
     </div>
     <div class="ctrl-sub">
@@ -3568,13 +3569,13 @@ function closeWxGuide(){
 <div id="sideMask" class="confirm-mask hide" onclick="onSideMaskClick(event)">
   <div class="confirm-box side-box">
     <div class="confirm-title">选择人机阵营</div>
-    <div class="confirm-desc">奇数回合蓝方先部署，偶数回合红方先部署。同一位置双方先登记技能与普攻，再统一结算；登记顺序为本回合先手方 → 后手方。选好后进入组牌。</div>
+    <div class="confirm-desc">双方每回合同时秘密选牌，各自锁定后一起揭晓；对方看不到你的选择。相同位置的卡牌同时行动、同时结算。选好人机阵营后进入组牌。</div>
     <div class="side-choices">
       <button type="button" class="side-choice p1" onclick="startSingle(1)">
-        <b>🔵 蓝方</b><span>P1 · 奇数回合先手</span>
+        <b>🔵 蓝方</b><span>P1 · 秘密同时选牌</span>
       </button>
       <button type="button" class="side-choice p2" onclick="startSingle(2)">
-        <b>🔴 红方</b><span>P2 · 偶数回合先手</span>
+        <b>🔴 红方</b><span>P2 · 秘密同时选牌</span>
       </button>
     </div>
     <div class="confirm-btns">
@@ -4233,7 +4234,7 @@ function resolveBattle(g, log, pendingActive){
 
   let pend = mkPending();
   const bounce = [];
-  const actOrder = [g.firstSide, 3 - g.firstSide];
+  const actOrder = [1, 2];
 
   for(const n of actOrder) for(const c of boardOf(n).board){
     if(!c || !c.alive) continue;
@@ -4266,7 +4267,7 @@ function resolveBattle(g, log, pendingActive){
   pend = mkPending();
 
   const deployList = [...(pendingActive || [])]
-    .sort((x, y) => actOrder.indexOf(x.sideNo) - actOrder.indexOf(y.sideNo));
+    .sort((x, y) => (x.pos ?? 0) - (y.pos ?? 0) || (x.sideNo - y.sideNo));
   for(const a of deployList){
     const mb = boardOf(a.sideNo).board;
     const card = mb.find(c => c && c.instId === a.iid && c.alive);
@@ -4557,6 +4558,8 @@ function resolveBattle(g, log, pendingActive){
       batch = batch.filter(a => a.c && a.c.alive);
     }
     if(!batch.length) continue;
+    if(batch.length > 1)
+      P(`⚔️ 位置${pos+1}：${batch.map(a => `${shortOf(a.n)} ${a.c.name}`).join(' 与 ')} 同时行动`);
 
     batchHp.clear();
     for(const n of [1, 2]) for(const c of boardOf(n).board)
@@ -5107,15 +5110,15 @@ const TUTORIAL_MAX_SAME  = 1;
 const TUTORIAL_POOL_IDS  = ['c53','c01','c10','c02'];
 const TUTORIAL_AI_DECK_SIZE = 3;
 
-const TUTOR_TOTAL = 9;
-const TUTOR_FLOW  = '结算顺序：回合开始时处理失明计时 → 登场技能 → 位置 1→5 依次进入行动窗口（同位置双方先结算各自中毒，再依次登记主动技能、登记普攻；治疗、控制、属性变化与对敌伤害先收集，双方行动完后统一应用、结算伤害与亡语）→ 回合末逐退、向左补位、正常回合大本营回 5。中毒在该卡行动时触发；硬甲对普攻与技能伤害均生效；同一减伤技能只取最高等级。';
+const TUTOR_TOTAL = 8;
+const TUTOR_FLOW  = '每回合双方各抽至多 3 张候选、各秘密锁定 1 张，双方锁定后同时揭晓；揭晓后先触发登场效果，再按位置 1→5 进入行动窗口：每个位置先结算双方中毒，再登记主动技能与普攻，随后统一应用治疗、控制、属性变化、伤害和亡语，最后逐退、补位并回复大本营。';
 const TUTOR_CLICK = {
   '#draftPool .dc:not(.disabled)':'【卡池】里写着卡名的卡片（黄色高亮那张）',
   '#btnConfirmDraft':'页面最下方【确认卡组】',
   '#btnDeckLock':'卡组确认框里的【🔒 锁定卡组】',
   '#btnDeckEdit':'卡组确认框里的【返回修改】',
   '#handCards .hc:not(.off)':'【本回合候选】里的一张卡（黄色高亮那张，卡面写着技能说明）',
-  '#btnConfirm':'控制区【确认：卡名 → 位置N】',
+  '#btnConfirm':'控制区【秘密锁定：卡名 → 位置N】',
   '#tutorNarr':'下方【🎓 战斗解说】区（不用点，看就行）',
   '#btnResultAgain':'结算面板上的【🏠 返回模式页】'
 };
@@ -5127,30 +5130,6 @@ let deckConfirmOpen = false;
 
 function isTutorial(){ return gameMode === 'tutorial'; }
 
-let skipTimer = null;
-function cancelAutoSkip(){ clearTimeout(skipTimer); skipTimer = null; }
-function maybeAutoSkip(){
-  if(gameState !== 'playing' || !g || animating || autoPlay) return;
-  if(netIsOnline() && NET.role !== 'host' && !NET.authority) return;
-  if(g.turnPhase === 'resolve' || g.deployed) return;
-  const sideNo = currentSideNo();
-  if(isAI && sideNo === aiSide) return;
-  if(sideOf(sideNo).board.some(c => c === null) && offerCards(sideNo).length) return;
-  cancelAutoSkip();
-  skipTimer = setTimeout(() => {
-    skipTimer = null;
-
-    if(gameState !== 'playing' || !g || animating || autoPlay) return;
-    if(netIsOnline() && NET.role !== 'host' && !NET.authority) return;
-    if(g.turnPhase === 'resolve' || g.deployed) return;
-    const cur = currentSideNo();
-    if(sideOf(cur).board.some(c => c === null) && offerCards(cur).length) return;
-    pushLog({ t:'sys', s:`⏭ ${shortOf(cur)} 本回合无法部署，系统自动跳过` });
-    if(isTutorial()) tutorNarrPush(
-      `⏭ ${shortOf(cur)} 战场已满或牌堆为空，本回合无需部署，系统自动跳过并继续；玩家只需「选候选 → 确认部署」。`, 'nav');
-    nextTurn();
-  }, window.__FAST ? 0 : 420);
-}
 function DS(){ return isTutorial() ? TUTORIAL_DECK_SIZE : DECK_SIZE; }
 function MC(){ return isTutorial() ? TUTORIAL_MAX_COST : MAX_COST; }
 function MSC(){ return isTutorial() ? TUTORIAL_MAX_SAME : MAX_SAME_CARD; }
@@ -5293,34 +5272,24 @@ function tutorInstruction(){
     return C(3, '第 3 步 · 再确认一次',
       '卡组齐了 → 点页面最下方【确认卡组】，会弹出一张清单让你最后核对一次（教学期间只放行高亮的按钮）。', '#btnConfirmDraft');
   }
-  if(gameState === 'ended') return C(9, '第 9 步 · 教学完成',
+  if(gameState === 'ended') return C(8, '第 8 步 · 教学完成',
     `这一局走完了。点结算面板上的【🏠 返回模式页】回到主界面，就能选「联机对战 / 人机对战 / 同屏双人」开始正式对局（${CARD_POOL.length} 张卡 · ${DECK_SIZE} 张 / ${MAX_COST} 费）。`,
     '#btnResultAgain');
   if(!g) return C(4, '教学准备中', '稍等，正在载入教学对局…', '');
-  if(animating || g.turnPhase === 'resolve') return C(8, '第 8 步 · 看懂结算',
+  if(animating || g.turnPhase === 'resolve') return C(7, '第 7 步 · 看懂结算',
     '现在不用点任何按钮。看下方【🎓 战斗解说】区：每条对应屏幕上的动作（技能 → 普攻 → 扣血 → 阵亡 → 补位 → 回血），卡面 ♥ 与小血条会同步变化。结算完自动进入下一回合。',
     '#tutorNarr');
-  const roundInfo = `（第 ${g.turn} 回合，先手 ${shortOf(g.firstSide)}）`;
-  const acting = currentSideNo();
-  if(acting === 1 && !g.deployed){
-    if(!me().board.some(c => c === null) || !offerCards(currentSideNo()).length)
-      return C(5, '第 5 步 · 本回合无需部署',
-        `${roundInfo}战场已满或牌堆为空，系统会自动跳过本回合部署，不用点任何按钮。`, '#tutorNarr');
-    if(pendingIdx === null) return C(5, '第 5 步 · 从 3 张候选里选一张',
-      `${roundInfo}系统每回合从你的牌堆随机抽 ${OFFER_SIZE} 张放到【本回合候选】（牌堆不足时有多少给多少），你只能从这几张里选 1 张。点其中一张（黄色高亮那张，卡面和战场上一样写着技能名、等级与效果），它会变成绿色高亮，下方按钮会变成「确认：卡名 → 位置N」。`,
-      '#handCards .hc:not(.off)');
-    return C(6, '第 6 步 · 确认部署',
-      `${roundInfo}点控制区【确认：卡名 → 位置N】。卡会落到战场【P1 蓝方这一行】的最左空位（位置 1、2、3…依次填）；卡框变虚线 = 准备状态：本回合不能出手，但照样会被对面打到，下一回合起才能攻击。点完会自动推进，不用再点别的按钮。`,
-      '#btnConfirm');
-  }
-  if(acting === 1 && g.deployed) return C(7, '第 7 步 · 自动推进中',
-    `${roundInfo}你的卡已部署，系统正在自动交给红方，不用点任何按钮。`, '#tutorNarr');
-  if(acting === 2 && !g.deployed) return C(7, '第 7 步 · 等电脑部署并自动结算',
-    `${roundInfo}电脑正在从它的 ${OFFER_SIZE} 张候选里选卡（约半秒），不用点任何按钮；看战场上排【P2 红方这一行】会多出一张卡，它同样处于准备状态。电脑部署完会自动进入「同位置结算」，不用再点任何按钮。`,
-    '#tutorNarr');
-  return C(7, '第 7 步 · 自动进入同位置结算',
-    `${roundInfo}电脑已部署完，系统正在自动进入「同位置结算」：按位置 1→5 依次进入行动窗口，同一位置双方先结算各自中毒，再依次登记技能与普攻；治疗、控制、属性变化与对敌伤害先收集，双方行动完后统一应用并扣血、处理亡语，再进行下一位置，所以不会出现「谁先打死谁」。现在不用点按钮，看下方解说即可。`,
-    '#tutorNarr');
+  const roundInfo = `（第 ${g.turn} 回合）`;
+  const offers = offerCards(humanSide);
+  const canPlace = sideOf(humanSide).board.some(c => c === null) && offers.length > 0;
+  if(!canPlace) return C(5, '第 5 步 · 本回合无需部署',
+    `${roundInfo}战场已满或牌堆为空，系统会自动跳过本回合部署，不用点任何按钮。`, '#tutorNarr');
+  if(pendingIdx === null) return C(5, '第 5 步 · 从候选里选一张',
+    `${roundInfo}双方每回合同时从各自牌堆随机抽至多 ${OFFER_SIZE} 张候选；你只能从自己的候选里选 1 张。点其中一张（黄色高亮那张，卡面和战场上一样写着技能名、等级与效果），它会变成绿色高亮，表示已选中。`,
+    '#handCards .hc:not(.off)');
+  return C(6, '第 6 步 · 秘密锁定',
+    `${roundInfo}点控制区【秘密锁定：卡名 → 位置N】。锁定后不可更改，对方看不到你的选择；双方都锁定后同时揭晓，双方锁定的卡同时落到各自最左空位，再进入同位置结算。`,
+    '#btnConfirm');
 }
 function updateTutorTip(){
   const tip = $('tutorTip'), dt = $('tutorDraftTip');
@@ -5790,6 +5759,7 @@ function requestTutorExit(){
 }
 function requestExit(){
   if(netIsOnline()){
+    if(NET.hostSpectator && gameState === 'ended'){ netRestartRoom(); return; }
     if(netIsSpec()){
       if(gameState === 'ended'){ netLeaveRoom(false); return; }
       if(exitConfirmOpen) return;
@@ -6249,11 +6219,11 @@ function commitDraft(){
     const deck = tempDraft.map(c => c.id);
     NET.myDeck = deck; NET.myDeckSent = true;
     $('btnConfirmDraft').disabled = true;
-    if(NET.role === 'guest'){
+    if(NET.role === 'guest' || NET.role === 'guest2'){
       netToPeer({ type:'deck', deck });
       netSetStatus('卡组已锁定并提交 · 等房主确认卡组后开局', 'ok');
       toast('卡组已锁定并提交，等房主开局');
-    } else {
+    } else if(NET.role === 'host' && !NET.hostSpectator){
       if(NET.mySide === 1) p1Draft = deck; else p2Draft = deck;
       if(NET.guestDeck) netStartOnlineBattle();
       else {
@@ -6282,33 +6252,41 @@ function commitDraft(){
 function newSide(ids, sideNo){
   return { side:sideNo, queue: ids.map(makeCard), board: [null,null,null,null,null], hp: BASE_MAX_HP };
 }
-function phaseOf(n){ return n === 1 ? 'P1' : 'P2'; }
-function firstSideOfTurn(turn){ return turn % 2 === 1 ? 1 : 2; }
 function beginRound(){
-  g.firstSide = firstSideOfTurn(g.turn);
-  g.turnPhase = phaseOf(g.firstSide);
-  g.deployed = false;
-  g.autoPreResolve = false;
+  g.turnPhase = 'deploy';
   g.autoPreDeploy = false;
   g.pendingActive = [];
+  g.offers = { 1:[], 2:[] };
+  g.deployPicks = { 1:null, 2:null };
+  g.deployLocked = { 1:false, 2:false };
+  g.simLocalSide = 1;
+  g.revealInProgress = false;
   pendingIdx = null;
-  viewSide = netIsOnline() ? netViewSide() : g.firstSide;
-  rollOffer(g.firstSide);
-
-  if(isAI && g.firstSide === aiSide && !autoPlay) aiTurn(true);
+  viewSide = netIsOnline() ? netViewSide() : (isAI ? humanSide : 1);
+  rollOffer(1);
+  rollOffer(2);
+  for(const n of [1, 2]) if(!canDeploySide(n)) g.deployLocked[n] = true;
+  if(isAI){
+    const aiPick = chooseAiDeploy(aiSide);
+    if(aiPick){ g.deployPicks[aiSide] = { iid:aiPick.instId }; g.deployLocked[aiSide] = true; }
+    else g.deployLocked[aiSide] = true;
+  }
+  if(gameMode === 'local-pvp' && g.deployLocked[1] && !g.deployLocked[2]){
+    g.simLocalSide = 2;
+    viewSide = 2;
+  }
   renderAll();
   netBroadcast();
-  maybeAutoSkip();
+  if(allSimLocked()) revealSimDeploy();
 }
 function startBattle(){
   resolveToken++;
   clearTimeout(aiTimer); aiTimer = null;
   displayG = null;
   clearFxLayers();
-  const firstSide = firstSideOfTurn(1);
-  g = { p1:newSide(p1Draft,1), p2:newSide(p2Draft,2), turn:1, turnPhase: phaseOf(firstSide), deployed:false,
-        firstSide,
-        offer:[], offerSide:0,
+  g = { p1:newSide(p1Draft,1), p2:newSide(p2Draft,2), turn:1,
+        turnPhase:'deploy',
+        offers:{ 1:[], 2:[] }, deployPicks:{ 1:null, 2:null }, deployLocked:{ 1:false, 2:false },
         pendingActive:[], grave:{ 1:[], 2:[] } };
   logLines = [];
   historyStack = [];
@@ -6318,7 +6296,7 @@ function startBattle(){
   $('draftPanel').classList.add('hide');
   $('battlePanel').classList.remove('hide');
   beginRound();
-  if(isTutorial()) toast('🎓 教学局：请手动操作，跟着上方青色提示走完一局');
+  if(isTutorial()) toast('🎓 教学局：请手动操作，跟着页面上的青色提示走完一局');
   else if(isAI) toast(`你的卡组已就绪，你执 P${humanSide} · P${aiSide} 由电脑操控`);
 }
 
@@ -6337,7 +6315,6 @@ function undoStep(){
   if(!historyStack.length) return;
   closeExitConfirm();
   resolveToken++;
-  cancelAutoSkip();
   clearTimeout(aiTimer); aiTimer = null;
   displayG = null;
   const s = JSON.parse(historyStack.pop());
@@ -6345,6 +6322,13 @@ function undoStep(){
   if(typeof s.viewSide === 'number') viewSide = s.viewSide;
   if(Array.isArray(s.tutorLog)) tutorLog = s.tutorLog;
   if(typeof s.tutorStep === 'number') tutorStep = s.tutorStep;
+  if(g && g.turnPhase === 'deploy'){
+    g.deployPicks = { 1:null, 2:null };
+    g.deployLocked = { 1:false, 2:false };
+    g.revealInProgress = false;
+    pendingIdx = null;
+    if(gameMode === 'local-pvp'){ g.simLocalSide = 1; viewSide = 1; }
+  }
   gameState = 'playing';
   stopAutoPlay();
   animating = false;
@@ -6362,15 +6346,23 @@ function rollOffer(sideNo){
     const j = Math.floor(Math.random() * (i + 1));
     [idx[i], idx[j]] = [idx[j], idx[i]];
   }
-  g.offer = idx.slice(0, Math.min(OFFER_SIZE, q.length)).map(i => q[i].instId);
-  g.offerSide = sideNo;
+  const ids = idx.slice(0, Math.min(OFFER_SIZE, q.length)).map(i => q[i].instId);
+  if(g.offers) g.offers[sideNo] = ids;
 }
 function offerCards(sideNo){
-  if(!g || g.offerSide !== sideNo || !Array.isArray(g.offer)) return [];
+  if(!g || !g.offers || !Array.isArray(g.offers[sideNo])) return [];
   const q = sideOf(sideNo).queue;
-  return g.offer.map(iid => q.find(c => c.instId === iid)).filter(Boolean);
+  return g.offers[sideNo].map(iid => q.find(c => c.instId === iid)).filter(Boolean);
 }
-function clearOffer(){ g.offer = []; g.offerSide = 0; }
+function clearOffer(){
+  if(g && g.offers) g.offers = { 1:[], 2:[] };
+}
+function canDeploySide(sideNo){
+  return !!(g && sideOf(sideNo).board.some(c => c === null) && offerCards(sideNo).length);
+}
+function allSimLocked(){
+  return !!(g && g.turnPhase === 'deploy' && g.deployLocked && g.deployLocked[1] && g.deployLocked[2]);
+}
 
 function takeCard(side, iid){
   const i = side.queue.findIndex(c => c.instId === iid);
@@ -6379,39 +6371,124 @@ function takeCard(side, iid){
 
 
 function canManualDeploy(){
-  if(autoPlay || animating || gameState !== 'playing') return false;
-  if(netIsOnline() && !NET.authority && currentSideNo() !== NET.mySide) return false;
-  if(g.turnPhase === 'resolve') return false;
-
-  if(isAI && currentSideNo() !== humanSide) return false;
-  const own = sideOf(currentSideNo());
-  return !g.deployed && own.board.some(c => c === null) && offerCards(currentSideNo()).length > 0;
+  if(autoPlay || animating || gameState !== 'playing' || g.turnPhase !== 'deploy') return false;
+  if(netIsOnline() && (netIsSpec() || !NET.mySide)) return false;
+  const sideNo = currentSideNo();
+  if(!sideNo) return false;
+  if(netIsOnline() && sideNo !== NET.mySide) return false;
+  if(gameMode === 'local-pvp' && g.deployLocked && g.deployLocked[sideNo]) return false;
+  return !(g.deployLocked && g.deployLocked[sideNo]) && canDeploySide(sideNo);
 }
-function currentSideNo(){ return g.turnPhase === 'P2' ? 2 : 1; }
+function simInputSide(){
+  if(netIsOnline()) return netIsSpec() ? 0 : (NET.mySide || 0);
+  if(isAI) return humanSide;
+  if(gameMode === 'local-pvp') return (g && g.simLocalSide) || 1;
+  return 1;
+}
+function currentSideNo(){
+  return simInputSide() || 1;
+}
+function chooseAiDeploy(sideNo){
+  if(!g || !canDeploySide(sideNo)) return null;
+  const m = sideOf(sideNo), f = sideOf(other(sideNo));
+  const offers = offerCards(sideNo);
+  const pos = nextFreePos(m.board);
+  if(pos < 0) return null;
+  let best = null, bestScore = -1e9;
+  offers.forEach(c => {
+    let sc = c.atk * 2 + c.hp;
+    const t = f.board[pos];
+    if(t && t.alive){ if(c.atk >= t.hp) sc += 20; if(t.atk >= c.hp) sc -= 8; }
+    if(sc > bestScore){ bestScore = sc; best = c; }
+  });
+  return best;
+}
+function lockDeployLocal(sideNo, idx){
+  if(!g || g.turnPhase !== 'deploy' || g.deployLocked[sideNo]) return false;
+  const offers = offerCards(sideNo);
+  const chosen = Number.isInteger(idx) ? offers[idx] : null;
+  if(!chosen) return false;
+  g.deployPicks[sideNo] = { iid:chosen.instId };
+  g.deployLocked[sideNo] = true;
+  pendingIdx = null;
+  try{ SND.deploy(); }catch(_){}
+  if(allSimLocked()){ revealSimDeploy(); return true; }
+  if(gameMode === 'local-pvp'){
+    if(!g.deployLocked[1]){ g.simLocalSide = 1; viewSide = 1; }
+    else if(!g.deployLocked[2]){ g.simLocalSide = 2; viewSide = 2; toast('P1 已秘密锁定 · 请把设备交给 P2 选牌'); }
+  }
+  if(netIsOnline() && NET.role === 'host') netBroadcast();
+  renderAll();
+  return true;
+}
+function applyRemoteDeploy(sideNo, idx, iid){
+  if(!g || g.turnPhase !== 'deploy' || !sideNo || g.deployLocked[sideNo]) return false;
+  const offers = offerCards(sideNo);
+  let chosen = Number.isInteger(idx) ? offers[idx] : null;
+  if(!chosen && iid) chosen = offers.find(c => c.instId === iid) || null;
+  if(!chosen) return false;
+  g.deployPicks[sideNo] = { iid:chosen.instId };
+  g.deployLocked[sideNo] = true;
+  if(allSimLocked()){ revealSimDeploy(); return true; }
+  renderAll();
+  if(NET.role === 'host') netBroadcast();
+  return true;
+}
+function revealSimDeploy(){
+  if(!g || g.turnPhase !== 'deploy' || g.revealInProgress || !allSimLocked()) return;
+  snapshot();
+  g.revealInProgress = true;
+  for(const n of [1, 2]){
+    const pick = g.deployPicks && g.deployPicks[n];
+    const m = sideOf(n);
+    if(!pick || !pick.iid){ g.deployLocked[n] = true; continue; }
+    const pos = nextFreePos(m.board);
+    const card = pos < 0 ? null : takeCard(m, pick.iid);
+    if(!card){ g.deployLocked[n] = true; continue; }
+    card.side = n;
+    m.board[pos] = card;
+    pushLog({ t:'dep', s:`📥 ${shortOf(n)} 同时上阵 ${card.name}（位置${pos+1}）` });
+    if(card.skills.some(sk => sk.trig === 'DEPLOY'))
+      g.pendingActive.push({ iid:card.instId, pos, sideNo:n });
+    setDeployReady(card);
+    deployFx(card, pos);
+  }
+  try{ SND.deploy(); }catch(_){}
+  g.deployPicks = { 1:null, 2:null };
+  if(isTutorial()) tutorNarrPush(
+    '🔒 双方都已秘密锁定，同时揭晓：双方锁定的卡同时落到各自最左空位，接下来进入相同位置的同时行动与统一结算。', 'dep');
+  clearOffer();
+  renderAll();
+  if(netIsOnline() && NET.role === 'host') netBroadcast();
+  startResolve();
+}
 function viewNo(){ return (isAI || autoPlay) ? currentSideNo() : viewSide; }
 function me(){ return sideOf(viewNo()); }
 
 function renderHand(){
-  const sideNo = currentSideNo(), owner = sideOf(sideNo);
+  const sideNo = currentSideNo() || 1, owner = sideOf(sideNo);
   const offers = offerCards(sideNo);
   const cards = $('handCards');
   const ctx = makeCtx(owner.board, sideOf(other(sideNo)).board);
-  const off = !canManualDeploy();
+  const isSim = g.turnPhase === 'deploy';
+  const locked = !!(isSim && g.deployLocked && g.deployLocked[sideNo]);
+  const netWaiting = netIsOnline() && !netIsSpec() && !NET.mySide;
+  const off = locked || !canManualDeploy();
 
-  const netWaiting = netIsOnline() && currentSideNo() !== NET.mySide
-                     && !animating && gameState === 'playing';
-  const emptyTitle = netWaiting ? '等待对方部署…'
+  const emptyTitle = netWaiting ? '等待对方锁定…'
     : (animating || g.turnPhase === 'resolve') ? '结算中…'
-    : g.deployed ? '本回合已部署'
+    : isSim && locked ? '已秘密锁定'
+    : isSim && !owner.board.some(c => c === null) ? '战场已满'
     : (owner.queue.length ? '本回合暂无候选' : '牌堆为空');
   const emptyNote = netWaiting ? `房间 ${NET.room}`
-    : (animating || g.turnPhase === 'resolve') ? '结算中'
-    : g.deployed ? '即将结算'
+    : (animating || g.turnPhase === 'resolve') ? '双方同位置结算中'
+    : isSim && locked ? '等对方锁定后同时揭晓'
+    : isSim ? (owner.board.some(c => c === null) ? '选一张，锁定后不可更改' : '本回合跳过')
     : (!owner.queue.length ? '自动跳过'
       : (autoPlay ? '准备中…' : '候选即将刷新'));
   cards.innerHTML = netWaiting
-    ? `<div class="hc off empty-hint"><div class="nm">等待对方部署…</div><div class="st">房间 ${NET.room}</div></div>`
-    : offers.length
+    ? `<div class="hc off empty-hint"><div class="nm">等待对方锁定…</div><div class="st">房间 ${NET.room}</div></div>`
+    : offers.length && (!locked || isSim)
     ? offers.map((c, i) => {
       const skCls = c.active ? 'cskill act-skill' : 'cskill';
       const g2 = cardGlyph2(c);
@@ -6431,45 +6508,51 @@ function renderHand(){
     }).join('')
     : `<div class="hc off empty-hint"><div class="nm">${emptyTitle}</div><div class="st">${emptyNote}</div></div>`;
 
-  const pending = !netWaiting && (pendingIdx !== null && offers[pendingIdx]);
+  const pending = !netWaiting && !locked && (pendingIdx !== null && offers[pendingIdx]);
   $('btnConfirm').disabled = !pending;
-  $('btnConfirm').textContent = pending ? `确认：${offers[pendingIdx].name} → 位置${nextPos()}` : '确认部署';
+  $('btnConfirm').textContent = pending
+    ? `秘密锁定：${offers[pendingIdx].name} → 位置${nextPos()}`
+    : (locked ? '已锁定 · 等待对方' : '秘密锁定');
   $('btnCancel').classList.toggle('hide', !pending);
 
-  const ti = $('turnInfo');
-  if(isTutorial()){
-    ti.textContent = (animating || g.turnPhase === 'resolve')
-      ? '结算中：不用点按钮，看下方【🎓 战斗解说】逐条讲解'
-      : (currentSideNo() === 2 && !g.deployed)
-        ? '电脑正在部署，稍等片刻'
-        : '👉 现在点：' + (TUTOR_CLICK[tutorTargetSel] || '上方青色提示里写的位置');
+  const ti = $('turnInfo'), empty = owner.board.some(c => c === null);
+  if(animating || g.turnPhase === 'resolve'){
+    ti.textContent = autoPlay
+      ? `${autoStage || '同位置同时结算中'} · 可随时停止接管`
+      : '同位置同时结算中…';
   }
-  const empty = owner.board.some(c => c === null);
-  if(isTutorial()){   }
-  else if(animating) ti.textContent = autoPlay
-      ? `${autoStage || '结算动画逐项播放中'} · 可随时停止接管`
-      : '结算动画播放中…';
-  else if(netIsSpec()) ti.textContent = (animating || g.turnPhase === 'resolve')
-      ? '观战中 · 正在结算'
-      : `观战中 · 等待 P${currentSideNo()} 部署`;
-  else if(netIsOnline() && currentSideNo() !== NET.mySide) ti.textContent = '等待对方部署…';
-  else if(autoPlay && !g.deployed) ti.textContent = offers.length
+  else if(netIsSpec()){
+    ti.textContent = '👁 双方秘密选牌中 · 等两名玩家锁定';
+  }
+  else if(locked){
+    ti.textContent = netIsOnline() ? '已秘密锁定 · 等对方锁定后同时揭晓' : (gameMode === 'local-pvp' ? '已锁定 · 等另一方选牌' : '已秘密锁定 · 等对手');
+  }
+  else if(isSim){
+    ti.textContent = netIsOnline()
+      ? '秘密选 1 张：对方看不到你的选择，双方锁定后同时揭晓'
+      : (isAI ? '秘密选 1 张：电脑已同时选好，锁定后一起揭晓' : '秘密选 1 张：请对方回避屏幕，双方锁定后一起揭晓');
+  }
+  else if(autoPlay){
+    ti.textContent = offers.length
       ? `自动演示中 · 从 ${offers.length} 张候选里随机选 1 张 · 可随时停止接管`
       : '自动演示中 · 本回合无候选，即将跳过';
-  else if(g.turnPhase === 'resolve') ti.textContent = '';
-  else if(g.deployed) ti.textContent = autoPlay ? '已部署，等待结算…' : '已部署，正在自动继续…';
+  }
   else if(!empty) ti.textContent = '战场已满，系统自动跳过本回合';
   else if(!owner.queue.length) ti.textContent = '牌堆为空，系统自动跳过本回合';
   else if(viewNo() !== sideNo) ti.textContent = `正在查看 ${labelOf(viewNo())} 的候选`;
-  else if(pending) ti.textContent = `已选 ${offers[pendingIdx].name}，确认放到位置${nextPos()}？`;
+  else if(pending) ti.textContent = `已选 ${offers[pendingIdx].name}，锁定后不可更改，确认秘密锁定到位置${nextPos()}？`;
   else ti.textContent = offers.length
-      ? `从 ${offers.length} 张候选里点一张，再确认部署`
-      : '本回合暂无候选，请稍候';
+    ? `从 ${offers.length} 张候选里点一张，再秘密锁定`
+    : '本回合暂无候选，请稍候';
 
-  if(isTutorial()){ updateTutorTip(); applyTutorTarget(); }
+  if(isTutorial()){
+    updateTutorTip(); applyTutorTarget();
+    ti.textContent = (animating || g.turnPhase === 'resolve')
+      ? '结算中：不用点按钮，看下方【🎓 战斗解说】逐条讲解'
+      : '👉 现在点：' + (TUTOR_CLICK[tutorTargetSel] || '页面青色提示里写的位置');
+  }
   if(pending) markDropTarget(); else clearDropTarget();
 }
-
 function clearDropTarget(){
   document.querySelectorAll('.cell.drop-target,.cell.preview-target').forEach(el => {
     el.classList.remove('drop-target','preview-target');
@@ -6511,56 +6594,31 @@ function selectFromHand(i){
   SND.select();
   buzz(6);
   renderHand();
-  if(NET.role === 'guest') netToPeer({ type:'intent', act:'select', i:pendingIdx });
 }
 function cancelDeploy(){
   pendingIdx = null; renderHand();
-  if(NET.role === 'guest') netToPeer({ type:'intent', act:'cancel' });
-  else netBroadcast();
+  if(netIsOnline() && NET.role === 'host') netBroadcast();
 }
 
 function confirmDeploy(){
-  if(NET.role === 'guest'){
-    if(pendingIdx === null || gameState !== 'playing' || animating) return;
-    if(currentSideNo() !== NET.mySide) return;
-    try{ SND.deploy(); }catch(_){}
-    netToPeer({ type:'intent', act:'confirm' });
-    toast('已提交，等待房主确认…');
-    return;
-  }
+  if(!g || g.turnPhase !== 'deploy') return;
   if(!canManualDeploy() || pendingIdx === null) return;
-
-  const sideNo = currentSideNo(), m = sideOf(sideNo);
-  const offers = offerCards(sideNo);
+  const sideNo = currentSideNo(), offers = offerCards(sideNo);
   const chosen = offers[pendingIdx];
   if(!chosen) return;
-  const pos = nextFreePos(m.board);
-  if(pos < 0) return;
-
-  const srcEl = document.querySelectorAll('#handCards .hc')[pendingIdx];
-  const srcRect = srcEl ? srcEl.getBoundingClientRect() : null;
-  snapshot();
-  const card = takeCard(m, chosen.instId);
-  if(!card) return;
-  card.side = sideNo;
-  m.board[pos] = card;
-  try{ SND.deploy(); }catch(_){}
-  pushLog({ t:'dep', s:`📥 ${shortOf(sideNo)} 部署 ${card.name} 到位置${pos+1}` });
-  if(isTutorial()) tutorNarrPush(
-    `📥 你点了绿色【确认部署】：从本回合候选里选了【${card.name}】，落到 P1 蓝方行位置${pos+1}（按部署顺序从最左空位排）。没选中的卡仍留在牌堆，下回合系统会重新随机抽 ${OFFER_SIZE} 张。卡框变虚线 = 准备状态：通常本回合不能出手，但照样会被对面打到；带「突袭」的卡会在自己所在位置立即行动一次。确认后会自动交给对方，不用再点别的按钮。`, 'dep');
-  if(card.skills.some(s => s.trig === 'DEPLOY')) g.pendingActive.push({ iid:card.instId, pos, sideNo });
-  setDeployReady(card);
-  deployFx(card, pos, srcRect);
-  buzz(12);
-  g.deployed = true;
-  pendingIdx = null;
-  clearOffer();
-  if(checkEnd()) return;
-  renderAll();
-
-  advanceAfterDeploy();
+  if(netIsSeatPlayer()){
+    if(!NET.mySide || sideNo !== NET.mySide) return;
+    netToPeer({ type:'deploy', i:pendingIdx, iid:chosen.instId });
+    g.deployPicks[sideNo] = { iid:chosen.instId };
+    g.deployLocked[sideNo] = true;
+    pendingIdx = null;
+    try{ SND.deploy(); }catch(_){}
+    renderAll();
+    toast('已秘密锁定 · 等对方锁定后同时揭晓');
+    return;
+  }
+  lockDeployLocal(sideNo, pendingIdx);
 }
-
 
 function barHtml(c, ctx, sideNo){
   if(!c) return '';
@@ -6638,11 +6696,11 @@ function renderBattle(){
   if(g.turnPhase === 'resolve'){
     b.className = 'turn-banner';
     b.style.background = ''; b.style.color = '';
-    b.textContent = autoPlay ? '同位置结算 · 自动逐项播放' : '同位置结算…';
+    b.textContent = autoPlay ? '同位置同时结算 · 自动逐项播放' : '同位置同时结算…';
   } else {
+    b.className = 'turn-banner';
     b.style.background = ''; b.style.color = '';
-    b.className = `turn-banner ${currentSideNo() === 1 ? 'p1' : 'p2'}`;
-    b.textContent = `第 ${g.turn} 回合 · ${labelOf(currentSideNo())}部署${autoPlay ? ' · 自动' : ''}`;
+    b.textContent = `第 ${g.turn} 回合 · 双方秘密选牌${autoPlay ? ' · 自动' : ''}`;
   }
 
   const bannerKey = g.turn + ':' + g.turnPhase;
@@ -6654,7 +6712,7 @@ function renderBattle(){
   }
   const arena = $('arena');
   if(arena){
-    arena.dataset.act = g.turnPhase === 'resolve' ? '0' : String(currentSideNo());
+    arena.dataset.act = '0';
     if(arena.dataset.k !== bannerKey){
       arena.dataset.k = bannerKey;
       arena.classList.remove('turn-flip');
@@ -6670,9 +6728,11 @@ function renderBattle(){
   const a2 = D.p2.board.filter(c => c && c.alive).length;
   $('deckInfo').textContent = deckInfoText(g.p1.queue.length, a1, g.p2.queue.length, a2);
   const _offN = offerCards(currentSideNo()).length;
-  $('handTitle').textContent = isTutorial()
-    ? (currentSideNo() === 1 ? `你的候选 ${_offN} 张 · ${OFFER_SIZE} 选 1` : `电脑的候选 ${_offN} 张 · 电脑回合`)
-    : `${labelOf(currentSideNo())} · 本回合候选 ${_offN} 张（${OFFER_SIZE} 选 1）`;
+  $('handTitle').textContent = g.turnPhase === 'resolve'
+    ? '同位置同时结算中'
+    : netIsSpec()
+      ? `👁 双方秘密选牌中 · 各 ${OFFER_SIZE} 选 1`
+      : `${labelOf(netIsOnline() ? (NET.mySide || currentSideNo()) : currentSideNo())} · 秘密选牌 ${_offN} 张（${OFFER_SIZE} 选 1）`;
 
   renderBoard();
 
@@ -7917,32 +7977,6 @@ function flyDeployCard(card, cell, from){
 }
 
 
-function advanceAfterDeploy(){
-  if(gameState !== 'playing' || animating || g.turnPhase === 'resolve') return;
-  const first = g.firstSide, second = 3 - first;
-  if(currentSideNo() === first){
-    if(isTutorial()) tutorNarrPush(
-      `👉 操作权自动交给 ${shortOf(second)}：本回合 ${shortOf(first)} 先手（先部署）；每回合双方各部署 1 张，确认部署后不用再点别的按钮。`, 'nav');
-    g.turnPhase = phaseOf(second); g.deployed = false; pendingIdx = null;
-    rollOffer(second);
-    if(!isAI && !netIsOnline()) viewSide = second;
-    renderAll();
-    if(isAI && second === aiSide){ clearTimeout(aiTimer); aiTimer = setTimeout(() => { aiTimer = null; aiTurn(false); }, 480); }
-  } else {
-    if(isTutorial()) tutorNarrPush(
-      '👉 双方都部署完了，自动进入「同位置结算」：按位置 1→5 依次进入行动窗口，同一位置双方先结算各自中毒，再依次登记技能与普攻；治疗、控制、属性变化与对敌伤害先收集，双方行动完后统一应用并扣血、处理亡语，再进行下一位置，所以不会出现「谁先打死谁」。', 'nav');
-    startResolve();
-  }
-  netBroadcast();
-  maybeAutoSkip();
-}
-
-function nextTurn(){
-  if(gameState !== 'playing' || autoPlay || animating) return;
-  if(g.turnPhase === 'resolve') return;
-  advanceAfterDeploy();
-}
-
 async function playFxSequence(fx, token){
   const actors = fx.filter(e => e.t === 'skill' || e.t === 'attack' || e.t === 'sktrigger');
   if(isTutorial() && !actors.length) tutorNarrPush(
@@ -7998,7 +8032,6 @@ async function playFxSequence(fx, token){
 
 
 async function startResolve(){
-  snapshot();
   netSaveSnapshot('stable');
   const token = ++resolveToken;
   g.turnPhase = 'resolve';
@@ -8043,16 +8076,15 @@ async function startResolve(){
 
   const prevTurn = g.turn;
   g.turn++;
-  const nextFirst = firstSideOfTurn(g.turn);
   if(isTutorial()) tutorNarrPush(
     (g.fatigueTurn ? `⏸ 第 ${prevTurn} 回合结束：双方场上全灭且牌堆为空，进入疲劳阶段（第 ${g.fatigueTurn} 回合）—— 大本营不再回血，改为同时扣血；先归零者负，同时归零则平局。`
-                  : `⏸ 第 ${prevTurn} 回合结束：阵亡卡已向左补位，大本营各回 ${BASE_REGEN} 点。第 ${g.turn} 回合由 ${shortOf(nextFirst)} 先手（先部署）；继续「选候选 → 确认部署」即可。`), 'phase');
+                  : `⏸ 第 ${prevTurn} 回合结束：阵亡卡已向左补位，大本营各回 ${BASE_REGEN} 点。第 ${g.turn} 回合开始：双方重新各抽至多 ${OFFER_SIZE} 张候选，秘密锁定后同时揭晓。`), 'phase');
   animating = false;
   const regenTxt = fx.filter(e => e.t === 'baseregen')
     .map(e => `${shortOf(e.owner)} +${e.amount}→${e.to}/${BASE_MAX_HP}`).join(' · ');
   const fatigueTxt = fx.filter(e => e.t === 'fatigue' && e.owner === 1)
     .map(e => `双方各 -${e.amount}（疲劳第 ${e.round} 回合，不再回血）`).join('');
-  if(autoPlay) autoStage = `⏸ 第 ${prevTurn} 回合结束 → 第 ${g.turn} 回合，${shortOf(nextFirst)} 先手`
+  if(autoPlay) autoStage = `⏸ 第 ${prevTurn} 回合结束 → 第 ${g.turn} 回合，双方同时秘密选牌`
     + (fatigueTxt ? ` ｜ 🔥 ${fatigueTxt}` : (regenTxt ? ` ｜ 🏥 大本营回复 ${regenTxt}` : ''))
     + `；看血条与存活数变化`;
   beginRound();
@@ -8080,7 +8112,6 @@ function checkEnd(){
   return null;
 }
 function finish(winner, reason){
-  cancelAutoSkip();
   closeExitConfirm();
   const tip = $('toast'); if(tip){ clearTimeout(toast._t); tip.classList.remove('show'); }
   closeDeckConfirm();
@@ -8137,7 +8168,8 @@ function finish(winner, reason){
       `<div class="rs-item"><b>${alive1}:${alive2}</b><span>场上存活</span></div>`;
     rt.appendChild(st);
   }
-  $('btnResultAgain').textContent = isTutorial() ? '🏠 返回模式页' : (netIsSpec() ? '退出观战' : '再来一局');
+  $('btnResultAgain').textContent = isTutorial() ? '🏠 返回模式页'
+    : (NET.hostSpectator ? '再来一局' : (netIsSpec() ? '退出观战' : '再来一局'));
   const undoBtn = $('btnResultUndo');
   if(undoBtn) undoBtn.classList.toggle('hide', netIsOnline() || isTutorial());
   const _rp = $('resultPanel');
@@ -8177,60 +8209,14 @@ function spawnConfetti(winner){
 }
 
 
-function aiTurn(advance){
-  if(gameState !== 'playing' || currentSideNo() !== aiSide) return;
-  const m = sideOf(aiSide), f = sideOf(humanSide);
-  const offers = offerCards(aiSide);
-  if(offers.length && m.board.some(c => c === null)){
-    const pos = nextFreePos(m.board);
-    if(pos >= 0){
-      let best = null, bestScore = -1e9;
-      offers.forEach(c => {
-        let sc = c.atk * 2 + c.hp;
-        const t = f.board[pos];
-        if(t && t.alive){ if(c.atk >= t.hp) sc += 20; if(t.atk >= c.hp) sc -= 8; }
-        if(sc > bestScore){ bestScore = sc; best = c; }
-      });
-      const card = takeCard(m, best.instId);
-      if(card){
-        card.side = aiSide;
-        m.board[pos] = card;
-        pushLog({ t:'dep', s:`📥 P${aiSide} 部署 ${card.name} 到位置${pos+1}` });
-        if(isTutorial()) tutorNarrPush(
-          `📥 电脑从它的 ${OFFER_SIZE} 张候选里挑了【${card.name}】，放到 ${labelOf(aiSide)} 行位置${pos+1}。它同样处于准备状态（虚框），本回合不能出手；双方都上完 1 张才进入结算。`, 'dep');
-        if(card.skills.some(s => s.trig === 'DEPLOY')) g.pendingActive.push({ iid:card.instId, pos, sideNo:aiSide });
-        setDeployReady(card);
-        deployFx(card, pos);
-      }
-    }
-  }
-  g.deployed = true;
-  clearOffer();
-  viewSide = humanSide;
-  if(advance){ g.turnPhase = phaseOf(humanSide); g.deployed = false; rollOffer(humanSide); }
-  renderAll();
-
-  if(!autoPlay && advance) toast(`电脑（P${aiSide}）本回合先手已部署，轮到你`);
-  if(!advance && !autoPlay && gameState === 'playing' && !animating) advanceAfterDeploy();
-}
-
-
-function autoDeployFor(sideNo){
-  const m = sideOf(sideNo);
+function autoPickFor(sideNo){
+  if(!g || g.deployLocked[sideNo]) return false;
+  if(!canDeploySide(sideNo)){ g.deployLocked[sideNo] = true; return false; }
   const offers = offerCards(sideNo);
-  if(!offers.length) return false;
-  const pos = nextFreePos(m.board);
-  if(pos < 0) return false;
-  const card = takeCard(m, offers[Math.floor(Math.random() * offers.length)].instId);
-  if(!card) return false;
-  card.side = sideNo;
-  m.board[pos] = card;
-  try{ SND.deploy(); }catch(_){}
-  pushLog({ t:'dep', s:`📥 ${shortOf(sideNo)} 部署 ${card.name} 到位置${pos+1}` });
-  if(card.skills.some(s => s.trig === 'DEPLOY')) g.pendingActive.push({ iid:card.instId, pos, sideNo });
-  setDeployReady(card);
-  deployFx(card, pos);
-  clearOffer();
+  const chosen = offers[Math.floor(Math.random() * offers.length)];
+  if(!chosen) return false;
+  g.deployPicks[sideNo] = { iid:chosen.instId };
+  g.deployLocked[sideNo] = true;
   return true;
 }
 function autoDelay(delay){ return delay == null ? AUTO_INTERVAL : delay; }
@@ -8243,50 +8229,22 @@ function fxSleep(ms, kind){ return sleep(ms); }
 
 function autoStep(){
   if(!autoPlay || gameState !== 'playing'){ stopAutoPlay(); return; }
-
   if(animating || g.turnPhase === 'resolve'){ scheduleAuto(1000); return; }
-
-  const m = me(), sideNo = currentSideNo();
-  if(!g.deployed){
-
+  if(g.turnPhase === 'deploy'){
     if(!g.autoPreDeploy){
       g.autoPreDeploy = true;
-      autoStage = `📥 第 ${g.turn} 回合 · ${labelOf(sideNo)} 正在选牌部署`;
+      autoStage = `📥 第 ${g.turn} 回合 · 双方同时秘密选牌`;
       renderAll();
       scheduleAuto(500);
       return;
     }
     g.autoPreDeploy = false;
-    if(m.board.some(c => c === null) && offerCards(sideNo).length) autoDeployFor(sideNo);
-    else pushLog({ t:'sys', s:`${shortOf(sideNo)} 无法部署，跳过` });
-    g.deployed = true;
-      if(checkEnd()){ renderAll(); return; }
-    autoStage = `✅ ${labelOf(sideNo)} 已部署，下一步交给对手`;
+    autoPickFor(1);
+    autoPickFor(2);
+    autoStage = '✅ 双方已秘密锁定 · 同时揭晓并进入同位置结算';
     renderAll();
-    scheduleAuto(550);
+    if(allSimLocked()) revealSimDeploy();
     return;
-  }
-
-  const first = g.firstSide, second = 3 - first;
-  if(sideNo === first){
-    g.turnPhase = phaseOf(second); g.deployed = false; pendingIdx = null;
-    rollOffer(second);
-    if(!isAI && !netIsOnline()) viewSide = second;
-    autoStage = `👉 轮到 ${labelOf(second)} 部署（本回合 ${shortOf(first)} 先手）`;
-    renderAll();
-    scheduleAuto(500);
-  } else {
-
-    if(!g.autoPreResolve){
-      g.autoPreResolve = true;
-      autoStage = `⚔️ 双方部署完成 · 即将按位置进入行动窗口、同位置按批次结算`;
-      renderAll();
-      scheduleAuto(650);
-      return;
-    }
-    g.autoPreResolve = false;
-    autoStage = '⚔️ 同位置结算中：按位置进入窗口、双方登记后统一应用 → 每个位置立即结算 → 回合末阵亡补位';
-    startResolve();
   }
 }
 function startAutoPlay(){
@@ -8295,7 +8253,6 @@ function startAutoPlay(){
   autoPlay = false; clearTimeout(autoTimer); autoTimer = null;
   autoPlay = true;
   autoStage = '';
-  g.autoPreResolve = false;
   g.autoPreDeploy = false;
   pendingIdx = null;
   renderAll();
@@ -8306,15 +8263,14 @@ function stopAutoPlay(resume = false){
   clearTimeout(autoTimer);
   autoTimer = null;
   autoStage = '';
-  if(typeof g !== 'undefined' && g){ g.autoPreResolve = false; g.autoPreDeploy = false; }
+  if(typeof g !== 'undefined' && g){ g.autoPreDeploy = false; }
   syncAutoBtn();
 
   if(typeof g !== 'undefined' && g && gameState === 'playing'){
     renderAll();
 
-    if(resume && !animating && g.turnPhase !== 'resolve' && g.deployed){
-      if(currentSideNo() === g.firstSide) advanceAfterDeploy();
-      else startResolve();
+    if(resume && !animating && g.turnPhase === 'deploy' && allSimLocked()){
+      revealSimDeploy();
     }
   }
 }
@@ -8330,14 +8286,15 @@ let netHostSide = 1;
 const NET = {
   role:null,
   mySide:0,
+  hostSpectator:false,
   specSeat:0,
   awaitingRole:false,
   hadGuest:false,
-  roster:{ players:{host:false,guest:false}, specs:{spec1:false,spec2:false}, sides:{host:1,guest:2} },
+  roster:{ players:{host:false,guest:false,guest2:false}, specs:{spec1:false,spec2:false}, sides:{host:1,guest:2,guest2:0} },
   specCount:0,
   room:'', token:'', ws:null,
   connected:false, peerReady:false,
-  guestDeck:null, myDeck:null, myDeckSent:false,
+  guestDeck:null, guest2Deck:null, myDeck:null, myDeckSent:false,
   retry:0, retryTimer:null, intentionalClose:false,
   fxBusy:false,
   authority:false,
@@ -8353,7 +8310,7 @@ function netSaveSession(){
   if(!NET.role || !NET.room) return;
   try{ sessionStorage.setItem(NET_SESSION_KEY, JSON.stringify({
     room:NET.room, token:NET.token, role:NET.role, side:NET.mySide, seat:NET.specSeat,
-    awaiting:!!NET.awaitingRole, at:Date.now()
+    hostSpectator:!!NET.hostSpectator, awaiting:!!NET.awaitingRole, at:Date.now()
   })); }catch(_){}
 }
 function netStripRoomParam(){
@@ -8374,7 +8331,8 @@ function netReadSession(){
 }
 function netClearSession(){ try{ sessionStorage.removeItem(NET_SESSION_KEY); }catch(_){} }
 function netIsOnline(){ return NET.role !== null && gameMode === 'online'; }
-function netIsSpec(){ return NET.role === 'spec1' || NET.role === 'spec2'; }
+function netIsSpec(){ return NET.hostSpectator || NET.role === 'spec1' || NET.role === 'spec2'; }
+function netIsSeatPlayer(){ return NET.role === 'guest' || NET.role === 'guest2'; }
 function netViewSide(){ return netIsSpec() ? 1 : (NET.mySide || 1); }
 
 
@@ -8420,57 +8378,83 @@ function netSetStatus(msg, tone){
 
 function netPeerStatusText(){
   if(NET.awaitingRole) return '● 已进入房间 · 请先选择红蓝方或观战';
+  if(NET.hostSpectator){
+    if(gameState === 'playing') return '👁 房主观战 · 对局进行中';
+    if(gameState === 'ended')   return '👁 房主观战 · 对局已结束';
+    return '👁 房主观战 · 等待两名玩家';
+  }
   if(netIsSpec()){
     if(gameState === 'playing') return '👁 观战中 · 对局进行中';
     if(gameState === 'ended')   return '👁 观战中 · 对局已结束';
     return '👁 观战中 · 等待房主开局';
   }
-  if(gameState === 'playing') return NET.role === 'guest' ? '房主已连上 · 可以继续对局' : '对方已连上 · 可以继续对局';
-  if(gameState === 'ended')   return NET.role === 'guest' ? '房主已连上 · 可以再来一局' : '对方已连上 · 可以再来一局';
+  if(gameState === 'playing') return netIsSeatPlayer() ? '房主已连上 · 可以继续对局' : '对方已连上 · 可以继续对局';
+  if(gameState === 'ended')   return netIsSeatPlayer() ? '房主已连上 · 可以再来一局' : '对方已连上 · 可以再来一局';
 
   if(gameState === 'mode-select' && NET.room) return '正在同步对局…';
   return '双方已连上 · 各自选好卡组后点「确认卡组」';
 }
 function netPeerBadgeText(){
   if(NET.awaitingRole) return '● 已进入房间 · 请选择红蓝方或观战';
+  if(NET.hostSpectator){
+    const seats = (NET.roster.players.guest ? 1 : 0) + (NET.roster.players.guest2 ? 1 : 0);
+    if(gameState === 'playing') return `👁 房主观战 · 对局席 ${seats}/2 · 对局进行中`;
+    if(gameState === 'ended')   return `👁 房主观战 · 对局席 ${seats}/2 · 对局已结束`;
+    return `👁 房主观战 · 对局席 ${seats}/2 · 等待玩家`;
+  }
   if(netIsSpec()){
     if(gameState === 'playing') return `👁 观战席 ${NET.specSeat || 1} · 对局进行中`;
     if(gameState === 'ended')   return `👁 观战席 ${NET.specSeat || 1} · 对局已结束`;
     return `👁 观战席 ${NET.specSeat || 1} · 等待开局`;
   }
   if(!NET.peerReady){
-    if(NET.peerGone) return NET.role === 'guest'
+    if(NET.peerGone) return netIsSeatPlayer()
       ? '○ 房主已离开房间 · 可退出后重开'
       : '○ 另一位玩家已离开房间 · 可退出后重开';
     if(NET.peerReconnecting) return '○ 房主正在重连…';
-    if(NET.role === 'guest'){
-      const hostInRoom = !!(NET.roster.players && NET.roster.players.host);
+    if(netIsSeatPlayer()){
+      const hostInRoom = !!(NET.roster.players && (NET.roster.players.host || NET.roster.hostSpectator));
       return hostInRoom ? '○ 等待房主…' : '○ 房主不在线 · 可退出重开';
     }
     const guestInRoom = !!(NET.roster.players && NET.roster.players.guest);
-    if(guestInRoom) return '● 加入者已进房 · 等待选择身份';
+    const guest2InRoom = !!(NET.roster.players && NET.roster.players.guest2);
+    if(guestInRoom || guest2InRoom) return '● 对局席已有玩家 · 等待另一位玩家';
     const specN = NET.specCount || 0;
     if(NET.hadGuest && !specN) return '○ 另一位玩家掉线，等待重连…';
     return specN ? `○ 等待对方加入… · 观战 ${specN}/2` : '○ 等待对方加入…';
   }
-  if(gameState === 'playing') return NET.role === 'guest' ? '● 房主在线 · 对局进行中' : '● 对方在线 · 对局进行中';
-  if(gameState === 'ended')   return NET.role === 'guest' ? '● 房主在线 · 可再来一局' : '● 对方在线 · 可再来一局';
-  return NET.role === 'guest' ? '● 房主已进房，可以开始选牌' : '● 对方已进房，可以开始选牌';
+  if(gameState === 'playing') return netIsSeatPlayer() ? '● 房主在线 · 对局进行中' : '● 对方在线 · 对局进行中';
+  if(gameState === 'ended')   return netIsSeatPlayer() ? '● 房主在线 · 可再来一局' : '● 对方在线 · 可再来一局';
+  return netIsSeatPlayer() ? '● 房主已进房，可以开始选牌' : '● 对方已进房，可以开始选牌';
 }
 function netUpdateSeats(){
   const r = NET.roster || {};
   const p = r.players || {};
   const sp = r.specs || {};
   const sides = r.sides || { host:1, guest:2 };
-  const full = [
-    ['host', `房主 P${sides.host || 1}`, !!p.host],
-    ['guest', `加入方 P${sides.guest || 2}`, !!p.guest],
+  const hs = !!r.hostSpectator || NET.hostSpectator;
+  const hostLabel = hs ? '房主 · 观战' : `房主 P${sides.host || 1}`;
+  const guestLabel = `${sides.guest ? 'P' + sides.guest : '对局席'} · 加入`;
+  const guest2Label = `${sides.guest2 ? 'P' + sides.guest2 : '对局席二'} · 加入`;
+  const full = hs ? [
+    ['host', hostLabel, true],
+    ['guest', guestLabel, !!p.guest],
+    ['guest2', guest2Label, !!p.guest2],
+    ['spec1', '观战一', !!sp.spec1]
+  ] : [
+    ['host', hostLabel, !!p.host],
+    ['guest', guestLabel, !!p.guest],
     ['spec1', '观战一', !!sp.spec1],
     ['spec2', '观战二', !!sp.spec2]
   ];
-  const mini = [
+  const mini = hs ? [
+    ['host', '房主观战', true],
+    ['guest', `P${sides.guest || 1} 加入`, !!p.guest],
+    ['guest2', `P${sides.guest2 || 2} 加入二`, !!p.guest2],
+    ['spec1', '观1', !!sp.spec1]
+  ] : [
     ['host', `P${sides.host || 1} 房主`, !!p.host],
-    ['guest', `P${sides.guest || 2} 加入`, !!p.guest],
+    ['guest', `P${sides.guest || 1} 加入`, !!p.guest],
     ['spec1', '观1', !!sp.spec1],
     ['spec2', '观2', !!sp.spec2]
   ];
@@ -8543,8 +8527,8 @@ function netRenderRolePick(){
   red.classList.toggle('on', isGuest && guestSide === 2);
   spec.classList.toggle('on', isSpec);
   const blueSmall = blue.querySelector('small'), redSmall = red.querySelector('small'), specSmall = spec.querySelector('small');
-  if(blueSmall) blueSmall.textContent = hostSide === 1 ? '奇回合 · 房主' : (isGuest && guestSide === 1 ? '奇回合 · 预分配' : '奇回合 · 可加入');
-  if(redSmall) redSmall.textContent = hostSide === 2 ? '偶回合 · 房主' : (isGuest && guestSide === 2 ? '偶回合 · 预分配' : '偶回合 · 可加入');
+  if(blueSmall) blueSmall.textContent = hostSide === 1 ? '房主 · 秘密选牌' : (isGuest && guestSide === 1 ? '预分配 · 秘密选牌' : '可加入 · 秘密选牌');
+  if(redSmall) redSmall.textContent = hostSide === 2 ? '房主 · 秘密选牌' : (isGuest && guestSide === 2 ? '预分配 · 秘密选牌' : '可加入 · 秘密选牌');
   if(specSmall) specSmall.textContent = isSpec ? `观战席 ${NET.specSeat || 1} · 已选` : '看对局 · 发表情';
   let hint;
   if(isGuest) hint = `当前预分配为${netSideLabel(guestSide)} · 确认后进入选牌，或改为观战。`;
@@ -8561,13 +8545,18 @@ function netUpdateBadge(){
   if(bar){
     bar.classList.toggle('hide', !online);
     if(online){
-      const who  = netIsSpec() ? `观战席 ${NET.specSeat || 1}` : `P${NET.mySide} ${NET.role === 'host' ? '房主' : '加入方'}`;
+      const who  = NET.hostSpectator ? '房主 · 观战'
+        : netIsSpec() ? `观战席 ${NET.specSeat || 1}`
+        : `P${NET.mySide} ${NET.role === 'host' ? '房主' : '加入方'}`;
       const link = NET.connected ? '● 已连接' : '○ 重连中';
-      const peerWord = NET.role === 'guest' ? '房主' : '对方';
-      const peer = netIsSpec()
-        ? `观战 ${NET.specCount || 0}/2`
-        : (NET.peerReady ? `${peerWord}在线`
-          : (NET.specCount ? `等待${peerWord} · 观战 ${NET.specCount}/2` : `等待${peerWord}`));
+      const peerWord = (NET.role === 'guest' || NET.role === 'guest2') ? '房主' : '对方';
+      const seatPlayers = (NET.roster.players.guest ? 1 : 0) + (NET.roster.players.guest2 ? 1 : 0);
+      const peer = NET.hostSpectator
+        ? `对局席 ${seatPlayers}/2 · 观战 ${NET.specCount || 0}/1`
+        : netIsSpec()
+          ? `观战 ${NET.specCount || 0}/2`
+          : (NET.peerReady ? `${peerWord}在线`
+            : (NET.specCount ? `等待${peerWord} · 观战 ${NET.specCount}/2` : `等待${peerWord}`));
       bar.classList.toggle('off', !NET.connected || (!netIsSpec() && !NET.peerReady));
       bar.innerHTML = `🌐 房间 <b>${NET.room}</b> · 你是 <b>${who}</b> · ${link} · ${peer}`;
     }
@@ -8700,18 +8689,21 @@ function netPickSpec(){
   if(!netSend({ t:'role', role:'spec' })) toast('网络未连接 · 无法选择身份');
 }
 function setNetHostSide(side){
-  if(netIsOnline()){ toast('房间已创建 · 阵营不可再改'); return; }
-  netHostSide = side === 2 ? 2 : 1;
+  if(netIsOnline()){ toast('房间已创建 · 身份不可再改'); return; }
+  netHostSide = side === 2 ? 2 : (side === 0 ? 0 : 1);
   netRenderSidePick();
 }
 function netRenderSidePick(){
-  const a = $('netSide1'), b = $('netSide2'), hint = $('netSideHint');
+  const a = $('netSide1'), b = $('netSide2'), c = $('netSide0'), hint = $('netSideHint');
   if(!a || !b) return;
   a.classList.toggle('on', netHostSide === 1);
   b.classList.toggle('on', netHostSide === 2);
+  if(c) c.classList.toggle('on', netHostSide === 0);
   if(hint) hint.textContent = netHostSide === 1
-    ? '房主执蓝；加入者进房后可选择红方或观战。奇数回合蓝方先部署，偶数回合红方先部署；同位置先登记、后统一结算。'
-    : '房主执红；加入者进房后可选择蓝方或观战。奇数回合蓝方先部署，偶数回合红方先部署；同位置先登记、后统一结算。';
+    ? '房主执蓝，加入者补红方，另可坐观战席。每回合双方同时秘密选牌，对方看不到你的选择；双方锁定后同位置同时结算。'
+    : netHostSide === 2
+      ? '房主执红，加入者补蓝方，另可坐观战席。每回合双方同时秘密选牌，对方看不到你的选择；双方锁定后同位置同时结算。'
+      : '房主观战，不占对局席。两名玩家分别执蓝、红，房主保留结算权限并可发表情。每回合双方同时秘密选牌，再同位置同时结算。';
 }
 function netCheckServerInput(){
   const inp = $('netServer');
@@ -8725,13 +8717,16 @@ function netCheckServerInput(){
 function netOnMessage(m){
   switch(m.t){
     case 'created': case 'joined': case 'resumed': {
-      const isSpec = m.role === 'spec1' || m.role === 'spec2';
+      const isSpecRoleMsg = m.role === 'spec1' || m.role === 'spec2';
+      NET.hostSpectator = m.role === 'host' && (!!m.spectator || !!m.hostSpectator || m.side === 0);
       NET.role = m.role;
-      NET.mySide = isSpec ? 0 : (m.side || (m.role === 'host' ? 1 : 2));
-      NET.specSeat = isSpec ? (m.seat || (m.role === 'spec1' ? 1 : 2)) : 0;
+      NET.mySide = isSpecRoleMsg || NET.hostSpectator
+        ? 0 : (m.side || (m.role === 'host' ? 1 : 2));
+      NET.specSeat = isSpecRoleMsg ? (m.seat || (m.role === 'spec1' ? 1 : 2)) : 0;
       NET.room = m.room; NET.token = m.token; NET.retry = 0;
-      if(m.sides) NET.roster.sides = { host: m.sides.host || 1, guest: m.sides.guest || 2 };
-      if(m.players) NET.roster.players = { host: !!m.players.host, guest: !!m.players.guest };
+      if(m.sides) NET.roster.sides = { host: m.sides.host || 0, guest: m.sides.guest || 0, guest2: m.sides.guest2 || 0 };
+      NET.roster.hostSpectator = !!m.hostSpectator || (m.role === 'host' && !!NET.hostSpectator);
+      if(m.players) NET.roster.players = { host: !!m.players.host, guest: !!m.players.guest, guest2: !!m.players.guest2 };
       if(m.specs) NET.roster.specs = { spec1: !!m.specs.spec1, spec2: !!m.specs.spec2 };
       NET.specCount = (NET.roster.specs.spec1 ? 1 : 0) + (NET.roster.specs.spec2 ? 1 : 0);
       NET.peerReconnecting = false; NET.peerGone = false;
@@ -8744,7 +8739,9 @@ function netOnMessage(m){
       if(m.t === 'created'){
         NET.awaitingRole = false; NET.hadGuest = false;
         netSaveSession();
-        netShowLobby(`房间 ${m.room} 已创建 · 你执 P${NET.mySide} · 等待加入者选择红蓝方或观战`);
+        netShowLobby(NET.hostSpectator
+          ? `房间 ${m.room} 已创建 · 你以房主观战，两个对局席等待玩家加入`
+          : `房间 ${m.room} 已创建 · 你执 P${NET.mySide} · 等待加入者选择红蓝方或观战`);
         break;
       }
       if(m.t === 'joined'){
@@ -8760,9 +8757,9 @@ function netOnMessage(m){
         NET.awaitingRole = !!m.awaitingRole;
         netSaveSession();
         if(NET.awaitingRole){
-          netShowLobby(`已进入房间 ${m.room} · 请选择${isSpec ? '继续观战或对局席' : '对局席或观战'}`);
-        } else if(isSpec){
-          netSpectatorWait(`观战席 ${NET.specSeat} · 等待房主开局`);
+          netShowLobby(`已进入房间 ${m.room} · 请选择${isSpecRoleMsg ? '继续观战或对局席' : '对局席或观战'}`);
+        } else if(isSpecRoleMsg){
+          netSpectatorWait(`观战席 ${NET.specSeat || 1} · 等待房主开局`);
         } else {
           netEnterDraft();
         }
@@ -8772,17 +8769,18 @@ function netOnMessage(m){
       const resumedInGame = !!(m.snapshot || (m.view && m.view.view)) ||
                             gameState === 'playing' || gameState === 'ended';
       if(!resumedInGame && NET.awaitingRole && NET.role !== 'host'){
-        netShowLobby(`已恢复房间 ${m.room} · 请选择${isSpec ? '继续观战或对局席' : '红蓝方或观战'}`);
+        netShowLobby(`已恢复房间 ${m.room} · 请选择${isSpecRoleMsg ? '继续观战或对局席' : '红蓝方或观战'}`);
         break;
       }
       NET.awaitingRole = false;
       netSaveSession();
-      if(NET.role === 'host' && !resumedInGame &&
-         (!NET.roster.players.guest || !!m.guestAwaiting)){
-        netShowLobby(`房间 ${m.room} 已恢复 · 等待加入者选择红蓝方或观战`);
+      if(NET.role === 'host' && !resumedInGame){
+        netShowLobby(NET.hostSpectator
+          ? `房间 ${m.room} 已恢复 · 你以房主观战，等待两名玩家加入`
+          : `房间 ${m.room} 已恢复 · 等待加入者选择红蓝方或观战`);
         break;
       }
-      if(isSpec){
+      if(isSpecRoleMsg){
         netSetStatus(`观战连接已恢复 · 观战席 ${NET.specSeat}`, 'ok');
         if(m.view) netRestoreView(m.view);
         else netSpectatorWait(`观战席 ${NET.specSeat} · 等待房主开局`);
@@ -8810,12 +8808,14 @@ function netOnMessage(m){
     }
     case 'role': {
       const isSpec = m.role === 'spec1' || m.role === 'spec2';
+      NET.hostSpectator = !!m.hostSpectator && m.role === 'host';
       NET.role = m.role;
-      NET.mySide = isSpec ? 0 : (m.side || 2);
+      NET.mySide = isSpec || NET.hostSpectator ? 0 : (m.side || 2);
       NET.specSeat = isSpec ? (m.seat || 1) : 0;
       NET.room = m.room || NET.room;
       NET.token = m.token || NET.token;
-      if(m.sides) NET.roster.sides = { host: m.sides.host || 1, guest: m.sides.guest || 2 };
+      if(m.sides) NET.roster.sides = { host: m.sides.host || 0, guest: m.sides.guest || 0, guest2: m.sides.guest2 || 0 };
+      NET.roster.hostSpectator = !!m.hostSpectator;
       NET.awaitingRole = false;
       NET.peerReconnecting = false; NET.peerGone = false;
       netSaveSession();
@@ -8827,7 +8827,7 @@ function netOnMessage(m){
       } else {
 
         NET.peerReady = true;
-        toast(`已选择 P${NET.mySide} · 房主执另一侧`);
+        toast(`已选择 P${NET.mySide} · ${NET.role === 'guest2' ? '另一名玩家已占另一侧' : '房主执另一侧'}`);
         netEnterDraft();
       }
       break;
@@ -8856,10 +8856,10 @@ function netOnMessage(m){
       if(NET.peerReady){
         netSetStatus(netPeerStatusText(), 'ok');
         if(NET.role === 'host' && g) netBroadcast();
-        if(NET.role === 'guest' && NET.myDeckSent && NET.myDeck && gameState === 'draft')
+        if((NET.role === 'guest' || NET.role === 'guest2') && NET.myDeckSent && NET.myDeck && gameState === 'draft')
           netToPeer({ type:'deck', deck:NET.myDeck });
 
-        if(NET.role === 'host' && !['draft','playing','ended'].includes(gameState)) netEnterDraft();
+        if(NET.role === 'host' && !NET.hostSpectator && !['draft','playing','ended'].includes(gameState)) netEnterDraft();
       } else if(m.roleChanged){
         netSetStatus('加入者已转为观战 · 等待新的对局席', 'warn');
         toast('对方选择了观战，房间继续等待下一位加入者');
@@ -8867,7 +8867,7 @@ function netOnMessage(m){
 
         netSetStatus('对方已离开房间 · 请退出后重新创建 / 加入新房号', 'warn');
         toast('对方已离开房间，建议重新开一局');
-      } else if(m.reconnecting && NET.role === 'guest'){
+      } else if(m.reconnecting && (NET.role === 'guest' || NET.role === 'guest2')){
 
         if(gameState === 'draft'){
           netSetStatus('房主正在重连… · 若仍未返回，可退出房间后重新创建 / 加入', 'warn');
@@ -8882,7 +8882,7 @@ function netOnMessage(m){
       }
       break;
     }
-    case 'msg': netOnData(m.data); break;
+    case 'msg': netOnData(m.data, m.from); break;
     case 'error':
       netSetStatus('服务器：' + (m.msg || '连接被拒绝'), 'bad');
       if(m.code === 'ROOM_EXPIRED'){ netAbandon('房间已过期 · 请重新创建 / 加入'); break; }
@@ -8919,17 +8919,26 @@ function netOnMessage(m){
       break;
     case 'room': {
       NET.roster = {
-        players:{ host:!!(m.players && m.players.host), guest:!!(m.players && m.players.guest) },
+        players:{ host:!!(m.players && m.players.host), guest:!!(m.players && m.players.guest),
+                  guest2:!!(m.players && m.players.guest2) },
         specs:{ spec1:!!(m.specs && m.specs.spec1), spec2:!!(m.specs && m.specs.spec2) },
-        sides:{ host:(m.sides && m.sides.host) || 1, guest:(m.sides && m.sides.guest) || 2 }
+        sides:{ host:(m.sides && m.sides.host) || 0, guest:(m.sides && m.sides.guest) || 0,
+                guest2:(m.sides && m.sides.guest2) || 0 },
+        hostSpectator:!!m.hostSpectator
       };
+      NET.hostSpectator = !!m.hostSpectator && NET.role === 'host' ? true : NET.hostSpectator;
       NET.specCount = (NET.roster.specs.spec1 ? 1 : 0) + (NET.roster.specs.spec2 ? 1 : 0);
-      if(NET.role === 'host' && NET.roster.players.guest) NET.hadGuest = true;
+      if(NET.role === 'host' && (NET.roster.players.guest || NET.roster.players.guest2)) NET.hadGuest = true;
       netUpdateBadge();
 
       if(NET.role === 'host' && gameState === 'mode-select'){
-        if(NET.roster.players.guest) netSetStatus(`房间 ${NET.room} · 把房号发给对方，等他选择身份`, 'ok');
-        else if(NET.specCount) netSetStatus(`房间 ${NET.room} · 观战 ${NET.specCount}/2 · 等一位加入者选择对局席`, 'ok');
+        const seatPlayers = (NET.roster.players.guest ? 1 : 0) + (NET.roster.players.guest2 ? 1 : 0);
+        if(NET.hostSpectator && seatPlayers < 2)
+          netSetStatus(`房间 ${NET.room} · 你以房主观战 · 对局席 ${seatPlayers}/2`, 'ok');
+        else if(!NET.hostSpectator && NET.roster.players.guest)
+          netSetStatus(`房间 ${NET.room} · 把房号发给对方，等他选择身份`, 'ok');
+        else if(NET.specCount)
+          netSetStatus(`房间 ${NET.room} · 观战 ${NET.specCount}/${NET.hostSpectator ? 1 : 2} · 等一位加入者选择对局席`, 'ok');
       }
 
       if(NET.role === 'host' && g) netBroadcast();
@@ -8942,9 +8951,58 @@ function netOnMessage(m){
     default: break;
   }
 }
-function netOnData(d){
+function netOnData(d, from){
   if(!d || typeof d !== 'object') return;
   if(d.type === 'emoji'){ showEmojiBubble(d); return; }
+  if(NET.role === 'host'){
+    if(d.type === 'deck'){
+      if(gameState !== 'draft' && !NET.hostSpectator) return;
+      if(!netValidDeck(d.deck)){ netToPeer({ type:'notice', msg:'对方卡组不合法，请重新选牌' }); return; }
+      if(NET.hostSpectator){
+        const who = from === 'guest2' ? 'P2' : 'P1';
+        if(from === 'guest2') NET.guest2Deck = d.deck.slice();
+        else NET.guestDeck = d.deck.slice();
+        if(NET.guestDeck && NET.guest2Deck) netStartOnlineBattle();
+        else netSetStatus(`已收到 ${who} 的卡组 · 等另一名玩家提交`, 'ok');
+      } else {
+        NET.guestDeck = d.deck.slice();
+        if((NET.mySide === 1 ? p1Draft : p2Draft).length) netStartOnlineBattle();
+        else { netSetStatus('对方已提交卡组 · 你确认卡组后开局', 'ok'); toast('对方已锁定卡组 · 等你确认'); }
+      }
+      return;
+    }
+    if(d.type === 'deploy'){
+      if((!NET.peerReady && !NET.hostSpectator) || !g || gameState !== 'playing' || animating || NET.fxBusy) return;
+      let sideNo = 0;
+      if(NET.hostSpectator){
+        if(from === 'guest') sideNo = NET.roster.sides.guest || 1;
+        else if(from === 'guest2') sideNo = NET.roster.sides.guest2 || 2;
+      } else if(from === 'guest'){
+        sideNo = 3 - NET.mySide;
+      }
+      if(!sideNo || sideNo === NET.mySide) return;
+      applyRemoteDeploy(sideNo, d.i, d.iid);
+      return;
+    }
+
+    if(d.type === 'deck-reset'){
+      if(NET.hostSpectator){
+        if(from === 'guest2') NET.guest2Deck = null;
+        else NET.guestDeck = null;
+        if(gameState === 'draft') netSetStatus('一名玩家刷新了页面 · 等其重新选牌', 'ok');
+      } else {
+        NET.guestDeck = null;
+        if(gameState === 'draft'){
+          netSetStatus('对方刷新了页面 · 正在重新选牌，等你确认卡组', 'ok');
+          toast('对方重新选牌了，等你确认卡组后开局');
+        }
+      }
+      return;
+    }
+    if(d.type === 'bye'){ netPeerLeft(); return; }
+    if(d.type === 'restart-ask'){ if(gameState === 'ended') netRestartRoom(); return; }
+    return;
+  }
   if(netIsSpec()){
     switch(d.type){
       case 'state':  netApplyState(d); break;
@@ -8956,45 +9014,7 @@ function netOnData(d){
     }
     return;
   }
-  if(NET.role === 'host'){
-    if(d.type === 'deck'){
-      if(gameState !== 'draft') return;
-      if(!netValidDeck(d.deck)){ netToPeer({ type:'notice', msg:'对方卡组不合法，请重新选牌' }); return; }
-      NET.guestDeck = d.deck.slice();
-      if((NET.mySide === 1 ? p1Draft : p2Draft).length) netStartOnlineBattle();
-      else { netSetStatus('对方已提交卡组 · 你确认卡组后开局', 'ok'); toast('对方已锁定卡组 · 等你确认'); }
-      return;
-    }
-    if(d.type === 'intent'){
-      if(!NET.peerReady || !g || gameState !== 'playing' || animating || NET.fxBusy) return;
-      if(currentSideNo() === NET.mySide) return;
-      NET.authority = true;
-      try{
-        switch(d.act){
-          case 'select':
-            if(d.i === null){ pendingIdx = null; renderHand(); }
-            else if(Number.isInteger(d.i)) selectFromHand(d.i);
-            break;
-          case 'confirm': confirmDeploy(); break;
-          case 'cancel':  cancelDeploy(); break;
-        }
-      } finally { NET.authority = false; }
-      return;
-    }
-
-    if(d.type === 'deck-reset'){
-      NET.guestDeck = null;
-      if(gameState === 'draft'){
-        netSetStatus('对方刷新了页面 · 正在重新选牌，等你确认卡组', 'ok');
-        toast('对方重新选牌了，等你确认卡组后开局');
-      }
-      return;
-    }
-    if(d.type === 'bye'){ netPeerLeft(); return; }
-    if(d.type === 'restart-ask'){ if(gameState === 'ended') netRestartRoom(); return; }
-    return;
-  }
-  if(NET.role === 'guest'){
+  if(NET.role === 'guest' || NET.role === 'guest2'){
     switch(d.type){
       case 'state': netApplyState(d); break;
       case 'fx':    netPlayFx(d); break;
@@ -9014,10 +9034,9 @@ function netOnData(d){
 
 function netEnterDraft(){
 
-  if(NET.role === 'host' && NET.connected) netSend({ t:'snapshot', data:null });
-  cancelAutoSkip();
+  if(NET.role === 'host' && !NET.hostSpectator && NET.connected) netSend({ t:'snapshot', data:null });
   gameMode = 'online'; isAI = false;
-  NET.guestDeck = null; NET.myDeck = null; NET.myDeckSent = false;
+  NET.guestDeck = null; NET.guest2Deck = null; NET.myDeck = null; NET.myDeckSent = false;
   NET.fxBusy = false; NET.authority = false;
   NET.lastResult = null; NET.resultShown = false; NET.pendingState = null;
   NET.peerGone = false; NET.awaitingRole = false;
@@ -9028,10 +9047,9 @@ function netEnterDraft(){
 
   beginDraft();
   netUpdateBadge();
-  toast(`联机 · 你是 P${NET.mySide} ${NET.role === 'host' ? '房主' : '加入方'}，房间 ${NET.room}`);
+  toast(`联机 · 你是 P${NET.mySide} ${NET.role === 'host' ? '房主' : NET.role === 'guest2' ? '第二位玩家' : '玩家'}，房间 ${NET.room}`);
 }
 function netSpectatorWait(msg){
-  cancelAutoSkip();
   gameMode = 'online'; isAI = false;
   g = null; displayG = null; logLines = []; historyStack = []; pendingIdx = null;
   animating = false; resolveToken++;
@@ -9073,9 +9091,24 @@ function netValidDeck(deck){
   return cost <= MAX_COST;
 }
 function netStartOnlineBattle(){
-  if(gameState !== 'draft') return;
-  if(NET.role !== 'host' || !NET.guestDeck) return;
+  if(gameState !== 'draft' && !NET.hostSpectator) return;
+  if(NET.role !== 'host') return;
 
+  if(NET.hostSpectator){
+    if(!NET.guestDeck || !NET.guest2Deck) return;
+    p1Draft = NET.guestDeck.slice();
+    p2Draft = NET.guest2Deck.slice();
+    viewSide = 1;
+    $('netPanel').classList.add('hide');
+    $('modePanel').classList.add('hide');
+    $('draftPanel').classList.add('hide');
+    netSetStatus('对局开始 · 你以房主观战 · 双方卡组已锁定', 'ok');
+    netUpdateBadge();
+    startBattle();
+    return;
+  }
+
+  if(!NET.guestDeck) return;
   if(!(NET.mySide === 1 ? p1Draft : p2Draft).length) return;
   if(NET.mySide === 1) p2Draft = NET.guestDeck.slice();
   else p1Draft = NET.guestDeck.slice();
@@ -9092,14 +9125,15 @@ function netScrub(src, sideNo){
   const otherKey = 'p' + (3 - sideNo);
   if(v[otherKey] && Array.isArray(v[otherKey].queue))
     v[otherKey].queue = new Array(v[otherKey].queue.length).fill(null);
-  if(v.offerSide !== sideNo){ v.offer = []; v.offerSide = 0; }
+  if(v.offers && Array.isArray(v.offers[sideNo])) v.offers[3 - sideNo] = [];
+  if(v.deployPicks) v.deployPicks[3 - sideNo] = null;
   return v;
 }
 
 function netMakeSnapshot(phase){
   return { phase, g:JSON.parse(JSON.stringify(g)), log:logLines,
            state:gameState, result:NET.lastResult, turn:g.turn,
-           view:netScrub(g, 3 - NET.mySide) };
+           view:netScrub(g, NET.hostSpectator ? 1 : 3 - NET.mySide) };
 }
 function netSaveSnapshot(phase){
   if(NET.role === 'host' && g && NET.connected)
@@ -9116,7 +9150,9 @@ function netRestoreView(d){
 
 function netRestoreSnapshot(snap){
   if(!snap || !snap.g) return false;
-  g = snap.g;
+  g = (NET.role === 'host')
+    ? snap.g
+    : netScrub(snap.g, netIsSpec() ? 1 : (NET.mySide || 1));
   syncCardSeq(g);
   logLines = Array.isArray(snap.log) ? snap.log : [];
   gameState = snap.state || 'playing';
@@ -9124,7 +9160,7 @@ function netRestoreSnapshot(snap){
   NET.resultShown = false;
   displayG = null; animating = false; pendingIdx = null;
   NET.fxBusy = false; NET.pendingState = null; NET.authority = false;
-  g.autoPreResolve = false; g.autoPreDeploy = false;
+  g.autoPreDeploy = false;
   viewSide = netViewSide();
   clearFxLayers();
   netEnterBattleView();
@@ -9141,10 +9177,8 @@ function netRestoreSnapshot(snap){
       finish(NET.lastResult.winner, NET.lastResult.reason);
     } else {
       netBroadcast();
-      maybeAutoSkip();
-
-      if(snap.phase === 'stable' && g.deployed && g.turnPhase !== 'resolve' && gameState === 'playing')
-        advanceAfterDeploy();
+      if(snap.phase === 'stable' && g.turnPhase === 'deploy' && allSimLocked() && NET.role === 'host')
+        revealSimDeploy();
     }
   }
   netUpdateBadge();
@@ -9153,7 +9187,25 @@ function netRestoreSnapshot(snap){
 function netBroadcast(extra){
 
   if(g && g.turnPhase !== 'resolve') netSaveSnapshot('stable');
-  if(NET.role !== 'host' || (!NET.peerReady && !NET.specCount) || !g) return;
+  const hasSeatPlayer = !!(NET.roster.players.guest || NET.roster.players.guest2);
+  if(NET.role !== 'host' || ((!NET.peerReady && !hasSeatPlayer) && !NET.specCount) || !g) return;
+
+  if(NET.hostSpectator){
+    const targets = [
+      ['guest', NET.roster.sides.guest || 1],
+      ['guest2', NET.roster.sides.guest2 || 2],
+      ['spec1', 1],
+      ['spec2', 1]
+    ];
+    for(const [role, side] of targets){
+      const data = Object.assign({ type:'state', view:netScrub(g, side), log:logLines,
+                                   state:gameState, to:role }, extra || {});
+      if(gameState === 'ended' && NET.lastResult) data.result = NET.lastResult;
+      netSend({ t:'msg', data });
+    }
+    return;
+  }
+
   const base = { type:'state', view:netScrub(g, 3 - NET.mySide), log:logLines, state:gameState };
 
   if(gameState === 'ended' && NET.lastResult) base.result = NET.lastResult;
@@ -9173,11 +9225,15 @@ function netApplyState(d){
   if(!d.view) return;
 
   if(NET.fxBusy){ NET.pendingState = d; return; }
+  const prevTurn = g ? g.turn : 0;
+  const prevPending = pendingIdx;
   g = d.view;
   logLines = Array.isArray(d.log) ? d.log : [];
   gameState = d.state || 'playing';
   if(d.result) NET.lastResult = d.result;
-  displayG = null; animating = false; pendingIdx = null;
+  displayG = null; animating = false;
+  pendingIdx = (g.turnPhase === 'deploy' && !(g.deployLocked && g.deployLocked[NET.mySide]) &&
+                prevTurn === g.turn && Number.isInteger(prevPending)) ? prevPending : null;
   viewSide = netViewSide();
   netEnterBattleView();
   renderAll();
@@ -9240,10 +9296,20 @@ async function netPlayFx(d){
 
 function netRestartRoom(){
   if(!netIsOnline() || gameState !== 'ended') return;
-  if(netIsSpec()){ toast('观战席不能发起新局 · 等房主开下一局'); return; }
   if(NET.role !== 'host'){
+    if(netIsSpec()){ toast('观战席不能发起新局 · 等房主开下一局'); return; }
     netToPeer({ type:'restart-ask' });
     toast('已请求再来一局，等房主确认');
+    return;
+  }
+  if(NET.hostSpectator){
+    NET.guestDeck = null; NET.guest2Deck = null;
+    NET.lastResult = null; NET.resultShown = false;
+    gameState = 'draft';
+    if(NET.connected) netSend({ t:'snapshot', data:null });
+    netToPeer({ type:'restart' });
+    netShowLobby('房主观战 · 新一局已开始，等两名玩家重新选牌');
+    toast('新一局 · 等两名玩家重新选牌');
     return;
   }
   netToPeer({ type:'restart' });
@@ -9253,13 +9319,12 @@ function netRestartRoom(){
 
 
 function netResetToMode(){
-  cancelAutoSkip();
   netClearPeerGone(); netClearSession(); NET.peerReconnecting = false; NET.peerGone = false;
-  NET.role = null; NET.mySide = 0; NET.specSeat = 0; NET.specCount = 0; NET.awaitingRole = false;
+  NET.role = null; NET.mySide = 0; NET.hostSpectator = false; NET.specSeat = 0; NET.specCount = 0; NET.awaitingRole = false;
   NET.hadGuest = false; NET.connected = false; NET.peerReady = false;
-  NET.roster = { players:{host:false,guest:false}, specs:{spec1:false,spec2:false}, sides:{host:1,guest:2} };
+  NET.roster = { players:{host:false,guest:false,guest2:false}, specs:{spec1:false,spec2:false}, sides:{host:1,guest:2,guest2:0} };
   NET.room = ''; NET.token = '';
-  NET.guestDeck = null; NET.myDeck = null; NET.myDeckSent = false;
+  NET.guestDeck = null; NET.guest2Deck = null; NET.myDeck = null; NET.myDeckSent = false;
   NET.fxBusy = false; NET.authority = false;
   NET.lastResult = null; NET.resultShown = false; NET.pendingState = null;
   backToMode();

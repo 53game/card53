@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "《53自走牌》游戏页面 + WebSocket 四人房联机中继（2 个对局席 + 2 个观战席）",
+  "description": "《53自走牌》游戏页面 + WebSocket 四人房联机中继（双方同时秘密选牌；房主可选蓝 / 红 / 观战）",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
