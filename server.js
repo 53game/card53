@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 16;
+const SERVICE_VERSION = 20;
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
 const ROOM_LEN    = 4;
@@ -77,7 +77,8 @@ const isSpecRole = role => role === 'spec1' || role === 'spec2';
 const peerOf = (room, ws) => ws.netRole === 'host' ? (room.guest || room.guest2) : (ws.netRole === 'guest' || ws.netRole === 'guest2') ? room.host : null;
 const isOpen = ws => !!(ws && ws.readyState === WebSocket.OPEN);
 const roleOf = (room, ws) => ROLE_LIST.find(r => room && room[r] === ws) || null;
-const roleName = role => role === 'host' ? '房主' : role === 'guest' ? '对局席一' : role === 'guest2' ? '对局席二' : role === 'spec1' ? '观战一' : role === 'spec2' ? '观战二' : String(role);
+const roleName = role => role === 'host' ? '房主' : role === 'guest' ? '对局席 1' : role === 'guest2' ? '对局席 2' : role === 'spec1' ? '观战 1' : role === 'spec2' ? '观战 2' : String(role);
+const sideName = side => side === 1 ? '蓝方' : side === 2 ? '红方' : '观战';
 const connsOf = room => ROLE_LIST.map(r => room[r]).filter(isOpen);
 const specSeatOf = role => role === 'spec1' ? 1 : role === 'spec2' ? 2 : 0;
 function roomRoster(room){
@@ -146,7 +147,7 @@ function scheduleHostAbsence(room) {
     send(heir, { t: 'promoted', room: code, role: 'host', side: newHostSide,
                   token: tk, snapshot: r.snapshot });
     broadcastRoom(r);
-    console.log(`[room ${code}] 房主未返回，房主权限已转给 P${newHostSide}`);
+    console.log(`[room ${code}] 房主未返回，房主权限已转给${sideName(newHostSide)}`);
   }, PROMOTE_GRACE);
   if (room.absenceTimer.unref) room.absenceTimer.unref();
 }
@@ -235,7 +236,7 @@ function handle(ws, raw) {
       send(ws, { t: 'created', room: code, role: 'host', side: hostSide,
                 spectator: hostSpectator, sides, token: ws.netToken });
       broadcastRoom(room);
-      console.log(`[room ${code}] 创建 · ${hostSpectator ? '房主观战' : '房主 P' + hostSide} · ${hostSpectator ? '2 个对局席开放' : '观战席 2'}`);
+      console.log(`[room ${code}] 创建 · ${hostSpectator ? '房主观战' : '房主 · ' + sideName(hostSide)} · ${hostSpectator ? '2 个对局席开放' : '观战席 2'}`);
       break;
     }
     case 'join': {
