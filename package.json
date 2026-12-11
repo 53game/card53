@@ -1,9 +1,9 @@
 {
   "name": "53-auto-card-online",
-  "version": "1.7.0",
+  "version": "2.0.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "《53自走牌》单文件游戏 + WebSocket 四人房联机中继（2 对局席 + 2 观战席）",
+  "description": "《53自走牌》游戏页面 + WebSocket 四人房联机中继（2 个对局席 + 2 个观战席）",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
