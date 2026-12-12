@@ -79,6 +79,7 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 #modePanel .btn-md .mb-ico { font-size:18px; }
 #modePanel .btn-mini { grid-column:span 2; min-height:46px; font-size:12px;
   color:var(--muted); background:var(--surface); border-color:var(--line); }
+#modePanel .btn-half { grid-column:span 3; }
 #modePanel button:hover { border-color:var(--line-strong); }
 #modePanel .btn-online:hover { box-shadow:0 10px 30px rgba(147,220,228,.25), inset 0 1px 0 rgba(255,255,255,.12); }
 #modePanel .btn-single:hover { box-shadow:0 10px 30px rgba(121,173,245,.36), inset 0 1px 0 rgba(255,255,255,.42); }
@@ -147,12 +148,10 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .dc .skl::-webkit-scrollbar-thumb { background:var(--line-strong); border-radius:2px; }
 .dc .dsk-row { margin-bottom:5px; }
 .dc .dsk-row b { color:var(--warm); font-weight:700; }
-.dc .skl-hint { font-size:8.5px; color:var(--faint); margin-top:3px; letter-spacing:.2px; }
 .dc.locked { opacity:.55; cursor:default; }
 .dc.locked:not(.disabled):hover { transform:none; border-color:var(--line); box-shadow:var(--sh-1); }
 .dc .cs { font-size:10px; color:var(--warm); margin-top:2px; }
 .dc .tag { position:absolute; top:3px; right:5px; font-size:9px; color:var(--faint); }
-.dc-has-skill { border-color:var(--line-strong); }
 .draft-slots { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-bottom:14px; }
 .dslot { width:80px; height:66px; border:1px dashed var(--line); border-radius:9px; display:flex;
   align-items:center; justify-content:center; font-size:10px; color:var(--faint);
@@ -376,6 +375,7 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 .cpos { position:absolute; top:-3px; left:-3px; color:#0d1016; font-size:9px; width:14px; height:14px;
   border-radius:50%; line-height:14px; text-align:center; font-weight:700; z-index:3; }
 .cell.p1 .cpos{background:var(--blue)} .cell.p2 .cpos{background:var(--bad)}
+.ci-cost{position:absolute;top:3px;right:3px;z-index:4;min-width:17px;height:17px;padding:0 3px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(160deg,#f6d59a,#d9a45c);color:#2a1a05;font-size:9.5px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6);}
 .cnote { font-size:9px; color:var(--warm); margin-top:3px; line-height:1.25; }
 .cbuff { font-size:9px; color:var(--green); margin-top:2px; }
 
@@ -694,6 +694,7 @@ button:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
   box-shadow:0 6px 20px rgba(121,173,245,.22); }
 #resultPanel button+button { background:transparent; color:var(--muted);
   border-color:var(--line); font-weight:400; box-shadow:none; }
+#resultPanel button:disabled { opacity:.35; cursor:not-allowed; }
 #resultPanel .result-reason{ display:inline-block; margin-top:10px; font-size:13px; font-weight:400;
   color:var(--muted); letter-spacing:0; line-height:1.6; }
 #toast { position:fixed; left:50%; top:12px; transform:translateX(-50%) translateY(-14px) scale(.96);
@@ -996,7 +997,6 @@ body::after{
 .dc-art::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 7px,rgba(255,255,255,.05) 7px 8px);}
 .dc-glyph{position:absolute;right:3px;bottom:-6px;font-size:27px;line-height:1;z-index:1;filter:drop-shadow(0 0 8px var(--tone));opacity:.95;}
 .dc-cost{position:absolute;left:5px;top:5px;z-index:2;min-width:18px;height:18px;padding:0 3px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(160deg,#f6d59a,#d9a45c);color:#2a1a05;font-size:10px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6);}
-.dc-kind{position:absolute;right:5px;top:5px;z-index:2;font-size:8px;color:rgba(240,248,255,.78);background:rgba(6,10,16,.38);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:1px 4px;}
 .dc .tag{display:none;}
 .dc .nm{font-size:11.5px;font-weight:700;padding:6px 6px 1px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;}
 .dc .nm em{font-style:normal;font-size:9px;color:var(--ui-gold);margin-left:2px;}
@@ -1007,7 +1007,6 @@ body::after{
   -webkit-mask-image:linear-gradient(#000 76%,transparent);mask-image:linear-gradient(#000 76%,transparent);}
 .dc .skl .dsk-row{margin-bottom:3px;}
 .dc .skl b{color:#ffcf8e;font-weight:700;}
-.dc .skl-hint{font-size:7.5px;letter-spacing:.02em;color:rgba(140,158,185,.55);padding:3px 6px 0;margin:0;}
 .dc .cs{display:none;}
 .draft-slots{gap:6px;margin-bottom:12px;}
 .dslot{width:calc(20% - 5px);height:62px;border-radius:10px;font-size:9px;background:rgba(255,255,255,.02);border-color:rgba(150,175,215,.16);position:relative;overflow:hidden;padding:3px 2px;}
@@ -1115,7 +1114,6 @@ body::after{
 .hc-glyph{position:absolute;right:2px;bottom:-6px;font-size:28px;line-height:1;z-index:1;filter:drop-shadow(0 0 8px var(--tone));}
 .hc-glyph2{position:absolute;left:24px;bottom:-2px;font-size:14px;line-height:1;z-index:1;opacity:.55;filter:drop-shadow(0 0 6px var(--tone));}
 .hc-cost{position:absolute;left:4px;top:4px;z-index:2;min-width:17px;height:17px;padding:0 3px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(160deg,#f6d59a,#d9a45c);color:#2a1a05;font-size:9.5px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6);}
-.hc-kind{position:absolute;right:4px;top:5px;z-index:2;font-size:8px;letter-spacing:.01em;color:rgba(235,245,255,.8);background:rgba(6,10,16,.42);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:1px 5px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}
 .hc .nm{font-size:11.5px;font-weight:700;padding:5px 6px 2px;text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;}
 .hc .st{display:flex;justify-content:center;gap:4px;font-size:9px;padding:0 4px;margin:0;}
 .hc .st .a,.hc .st .h{padding:1px 4px;border-radius:5px;}
@@ -1434,7 +1432,6 @@ body::after{
   .dc .nm{font-size:12.5px}
   .dc .st{font-size:10.5px}
   .dc .skl{font-size:9px;max-height:58px}
-  .dc .skl-hint{font-size:8px}
   #log{font-size:13px;max-height:150px}
   .draft-slots{gap:8px}
   .dslot{height:70px}
@@ -1544,10 +1541,6 @@ body::after{
 .codex-hero::after{content:'';position:absolute;right:-42px;top:-58px;width:180px;height:180px;
   border:1px solid rgba(138,185,255,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(138,185,255,.035),0 0 0 44px rgba(238,192,129,.025);
   pointer-events:none;}
-.codex-kicker{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:8px;letter-spacing:.22em;color:var(--faint);font-weight:700;}
-.codex-kicker span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:16px;
-  border-radius:5px;background:linear-gradient(135deg,var(--blue),var(--warm));color:#10151e;font-size:8px;letter-spacing:0;}
 #codexPanel .codex-hero h2{position:relative;z-index:1;text-align:center;font-size:23px;line-height:1.15;letter-spacing:5px;
   margin:6px 0 0;font-weight:700;
   background:linear-gradient(100deg,#fff 12%,#b8d3ff 58%,#f0cf9d 100%);
@@ -1614,8 +1607,6 @@ body::after{
 .cx-cost{position:absolute;left:6px;top:6px;z-index:4;display:flex;align-items:center;justify-content:center;
   width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#ffe1a1,#d6a657);color:#30210a;
   font-size:11px;font-weight:800;box-shadow:0 2px 7px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.55);}
-.cx-kind{position:absolute;left:6px;bottom:6px;z-index:4;padding:2px 5px;border-radius:4px;
-  background:rgba(6,9,14,.62);border:1px solid rgba(255,255,255,.12);color:#dbe3f0;font-size:8px;line-height:1.3;letter-spacing:.4px;}
 .cx-body{min-width:0;display:flex;flex-direction:column;gap:4px;padding:9px 10px 8px;}
 .cx-title{display:flex;align-items:baseline;gap:6px;min-width:0;}
 .cx-name{font-size:14px;line-height:1.2;font-weight:700;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1652,7 +1643,6 @@ body::after{
 .cx-skill .cx-glyph{font-size:33px;transform:rotate(0);}
 .cx-id{position:absolute;right:5px;top:5px;z-index:4;padding:1px 4px;border-radius:4px;
   background:rgba(6,9,14,.58);border:1px solid rgba(255,255,255,.1);color:var(--faint);font-size:8px;font-family:ui-monospace,monospace;}
-.cx-status{flex:0 0 auto;margin-left:auto;font-size:8.5px;color:var(--blue);white-space:nowrap;}
 .cx-trigger{font-size:8.5px;color:var(--faint);}
 .cx-users{margin-top:1px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.09);font-size:9px;line-height:1.5;color:var(--faint);
   overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
@@ -1820,8 +1810,7 @@ body::after{
   .hc-glyph{font-size:22px;right:1px;bottom:-4px;}
   .hc-glyph2{font-size:11px;left:20px;bottom:-1px;}
   .hc-cost{min-width:15px;height:15px;font-size:8px;left:3px;top:3px;}
-  .hc-kind{font-size:7px;padding:0 4px;right:3px;top:3px;}
-  .hc .nm{font-size:10px;padding:3px 4px 1px;}
+    .hc .nm{font-size:10px;padding:3px 4px 1px;}
   .hc .st{font-size:8px;gap:2px;}
   .hc .cskill{margin:3px 4px 0;padding-top:2px;max-height:24px;overflow:hidden;}
   .hc .cskill-b{font-size:7.5px;line-height:1.35;max-height:24px;}
@@ -1882,7 +1871,7 @@ body::after{
 .menu-fan i b{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:1;
   font-size:24px;line-height:1;color:#fff;opacity:.58;filter:drop-shadow(0 0 10px var(--tone));}
 .menu-deck-copy{position:relative;z-index:2;text-align:center;padding:0 12px;}
-.menu-deck-copy strong{display:block;color:#dce9fb;font-size:12.5px;letter-spacing:.08em;line-height:1.5;}
+.menu-deck-copy strong{display:block;color:#dce9fb;font-size:12.5px;letter-spacing:.08em;line-height:1.5;text-wrap:balance;}
 .menu-deck-copy small{display:block;margin-top:4px;color:rgba(150,170,198,.62);font-size:9px;letter-spacing:.05em;line-height:1.5;}
 
 @media (min-width:720px){
@@ -2196,8 +2185,7 @@ button:focus-visible, input:focus-visible{ outline:2px solid rgba(147,220,228,.7
   .hc-art{height:30px;flex-basis:30px;}
   .hc-glyph{font-size:22px;}
   .hc-cost{min-width:15px;height:15px;font-size:8.5px;}
-  .hc-kind{font-size:7px;padding:1px 4px;}
-  .hc .nm{font-size:10.5px;padding:3px 4px 1px;}
+    .hc .nm{font-size:10.5px;padding:3px 4px 1px;}
   .hc .st{font-size:8px;gap:3px;}
   .hc .st .a,.hc .st .h{padding:1px 3px;}
   .hc .cskill{margin:2px 4px 0;padding-top:2px;}
@@ -2842,7 +2830,6 @@ body::after{
   #draftPanel .dc-art{height:27px;}
   #draftPanel .dc-glyph{font-size:20px;bottom:-4px;}
   #draftPanel .dc-cost{min-width:14px;height:14px;font-size:8px;left:3px;top:3px;}
-  #draftPanel .dc-kind{font-size:6.5px;padding:0 3px;right:3px;top:3px;}
   #draftPanel .dc .nm{font-size:9px;padding:3px 4px 0;}
   #draftPanel .dc .st{font-size:7.5px;gap:3px;padding:0 4px;}
   #draftPanel .dc .st .a,#draftPanel .dc .st .h{padding:0 3px;}
@@ -2851,7 +2838,6 @@ body::after{
     -webkit-mask-image:none; mask-image:none;
   }
   #draftPanel .dc .skl .dsk-row{margin-bottom:1px;}
-  #draftPanel .dc .skl-hint{display:none;}
   #draftPanel .draft-slots{
     flex:0 0 auto; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
     justify-content:flex-start; gap:4px; margin:0 0 3px; padding:0;
@@ -2918,7 +2904,6 @@ body::after{
   #battlePanel .hc-glyph{font-size:19px;bottom:-4px;}
   #battlePanel .hc-glyph2{font-size:10px;left:18px;bottom:0;}
   #battlePanel .hc-cost{min-width:14px;height:14px;font-size:8px;left:3px;top:3px;}
-  #battlePanel .hc-kind{display:none;}
   #battlePanel .hc .nm{font-size:9px;padding:3px 3px 1px;margin:0;}
   #battlePanel .hc .st{font-size:7.5px;gap:2px;}
   #battlePanel .hc .cskill{margin:2px 3px 0;padding-top:2px;}
@@ -3173,7 +3158,6 @@ body::after{
   transform:translateY(-1px);
 }
 .action-timeline .at-chip.on .at-pos{background:var(--at-tone,#ffe0a3); color:#1b1408;}
-.action-timeline .at-empty{color:#7f93aa; font-size:9px;}
 
 @media (min-width:900px){
   #actionBanner[data-place="dock"]{width:min(380px,34vw) !important;}
@@ -3212,12 +3196,59 @@ body::after{
   #actionBanner .ab-effect{font-size:8.5px; max-height:3.2em;}
 }
 
+#handArea.training .hand-cards{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(94px,1fr));
+  gap:5px; max-height:248px; overflow-y:auto; padding:2px 3px 6px;
+  align-content:start; overscroll-behavior:contain;
+}
+#handArea.training .hc{max-width:none;width:100%;}
+#handArea.training .hc .cskill-b{max-height:36px;overflow:hidden;}
+#handArea.training .hc .cs{display:none;}
+@media (max-width:540px){
+  #handArea.training .hand-cards{grid-template-columns:repeat(3,minmax(0,1fr));max-height:238px;}
+}
+
+#pilePanel{position:fixed;inset:0;z-index:10006;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,10,.78);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);}
+.pile-box{width:min(92vw,560px);max-height:82vh;display:flex;flex-direction:column;border-radius:18px;background:linear-gradient(180deg,rgba(31,42,58,.99),rgba(11,16,24,.99));border:1px solid rgba(160,188,232,.26);box-shadow:0 30px 80px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden;}
+.pile-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px 11px;border-bottom:1px solid rgba(155,180,220,.15);}
+.pile-head b{font-size:15px;letter-spacing:.04em;color:#eef5ff;}
+.pile-close{width:28px;height:28px;padding:0;border-radius:50%;border:1px solid rgba(155,180,220,.22);background:rgba(255,255,255,.04);color:#d7e2f2;font-size:13px;cursor:pointer;}
+.pile-close:hover{background:rgba(255,255,255,.09);}
+.pile-body{padding:12px 14px 15px;overflow-y:auto;overscroll-behavior:contain;}
+.pile-sec{padding:9px 10px 10px;border:1px solid rgba(155,180,220,.13);border-radius:12px;background:rgba(255,255,255,.025);margin-bottom:9px;}
+.pile-sec:last-child{margin-bottom:0;}
+.pile-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11.5px;font-weight:800;color:#dce9fb;}
+.pile-sec-head small{font-size:9.5px;font-weight:500;color:#8798ae;}
+.pile-list{display:flex;flex-wrap:wrap;gap:4px;max-height:150px;overflow-y:auto;padding-right:2px;}
+.pile-card{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 4px;border-radius:7px;border:1px solid rgba(155,180,220,.16);background:rgba(255,255,255,.035);font-size:10px;color:#dce8f7;line-height:1.3;}
+.pile-card b{display:grid;place-items:center;min-width:15px;height:15px;padding:0 2px;border-radius:4px;background:linear-gradient(160deg,#f6d59a,#d9a45c);color:#2a1a05;font-size:8.5px;}
+.pile-card small{color:#8fa2b9;font-size:8.5px;}
+.pile-empty,.pile-note{font-size:10px;line-height:1.5;color:#8496ab;}
+@media (max-width:430px){
+  #pilePanel{padding:10px;}
+  .pile-box{width:100%;max-height:88vh;}
+  .pile-body{padding:9px 9px 12px;}
+  .pile-sec{padding:7px 8px 8px;}
+  #battlePanel .ci-cost{font-size:8px;min-width:14px;height:14px;top:2px;right:2px;}
+}
+
+#battlePanel .ci>.ci-cost{position:absolute;top:3px;right:3px;z-index:4;}
+@media (max-width:430px){#battlePanel .ci>.ci-cost{top:2px;right:2px;}}
+#modePanel .btn-md.btn-training{
+  border-color:rgba(242,200,121,.30); color:#f0d39a;
+  background:linear-gradient(180deg,rgba(242,200,121,.10),rgba(16,22,31,.92));
+}
+#modePanel .btn-md.btn-training:hover{
+  border-color:rgba(242,200,121,.52);
+  background:linear-gradient(180deg,rgba(242,200,121,.15),rgba(16,22,31,.96));
+}
+
 </style>
 <div id="wxGuide" class="hide">
   <div class="box">
     <div class="brand">53自走牌</div>
     <h2>建议用浏览器打开</h2>
-    <p>微信内可能拦截本地文件、屏蔽音效。点右上角「···」→「在浏览器打开」，或长按文件用浏览器打开。首次点按后开启音效。</p>
+    <p>微信内可能拦截本地文件、屏蔽音效。点右上角「···」→「在浏览器打开」，或长按文件用浏览器打开；若浏览器拦截声音，首次点按页面后播放背景音乐。</p>
     <div class="step">
       ① 右上角 <b>···</b><br>
       ② 选「在浏览器打开」<br>
@@ -3228,8 +3259,8 @@ body::after{
     <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机最稳的是让对方打开同一个网页链接。</small>
   </div>
 </div>
-<audio id="bgmMenu" src="./audio/menu.mp3?v=2.4.1" loop preload="auto" hidden></audio>
-<audio id="bgmBattle" src="./audio/battle.mp3?v=2.4.1" loop preload="auto" hidden></audio>
+<audio id="bgmMenu" src="./audio/menu.mp3?v=2.5.2" loop preload="auto" hidden></audio>
+<audio id="bgmBattle" src="./audio/battle.mp3?v=2.5.2" loop preload="auto" hidden></audio>
 <script>
 (function(){
   try{
@@ -3249,7 +3280,7 @@ function closeWxGuide(){
   <div class="brand">
     <span class="brand-ring" aria-hidden="true"></span>
     <h1>53自走牌</h1>
-    <div class="brand-sub">联机 · 人机 · 同屏</div>
+    <div class="brand-sub">联机 · 人机 · 同屏 · 训练</div>
     <div class="brand-chips" aria-label="卡池信息">
       <span><b id="brandCards">53</b> 张卡</span>
       <span><b id="brandSkills">45</b> 条技能</span>
@@ -3270,16 +3301,17 @@ function closeWxGuide(){
     </button>
     <button class="btn-md" onclick="openCodex('card')"><span class="mb-ico" aria-hidden="true">🃏</span><b>卡牌图鉴</b></button>
     <button class="btn-md" onclick="openCodex('skill')"><span class="mb-ico" aria-hidden="true">✨</span><b>技能图鉴</b></button>
-    <button class="btn-mini" onclick="startLocalPvP()"><span class="mb-mini-ico" aria-hidden="true">👥</span><span>同屏双人</span></button>
-    <button class="btn-mini btn-tutorial" onclick="startTutorial()"><span class="mb-mini-ico" aria-hidden="true">🎓</span><span>新手教学</span></button>
-    <button class="btn-mini" onclick="openRules()"><span class="mb-mini-ico" aria-hidden="true">📖</span><span>游戏规则</span></button>
+    <button class="btn-md" onclick="startLocalPvP()"><span class="mb-ico" aria-hidden="true">👥</span><b>同屏双人</b></button>
+    <button class="btn-md btn-training" onclick="startTraining()" title="同一设备控制红蓝双方，每回合从全卡池选 1 张"><span class="mb-ico" aria-hidden="true">🏕️</span><b>训练营</b></button>
+    <button class="btn-mini btn-half btn-tutorial" onclick="startTutorial()"><span class="mb-mini-ico" aria-hidden="true">🎓</span><span>新手教学</span></button>
+    <button class="btn-mini btn-half" onclick="openRules()"><span class="mb-mini-ico" aria-hidden="true">📖</span><span>游戏规则</span></button>
   </div>
   <div class="menu-lower">
     <div class="menu-fan" aria-hidden="true">
       <i><b>⚔</b></i><i><b>🛡</b></i><i><b>✦</b></i><i><b>☠</b></i><i><b>🔥</b></i>
     </div>
     <div class="menu-deck-copy">
-      <strong>每回合最多 3 张候选 · 选 1 张 · 1–10 张卡组</strong>
+      <strong>常规对局：每回合至多 3 张候选 · 选 1 张 · 1–10 张卡组</strong>
     </div>
   </div>
 </div>
@@ -3347,6 +3379,16 @@ function closeWxGuide(){
           <li>一方场上全灭且牌堆为空，该方判负。</li>
           <li>双方场上全灭且牌堆都为空，进入<b>疲劳阶段</b>：双方大本营每回合同时扣血且伤害逐回合增加，先归零者负；同时归零则平局。</li>
           <li>第 60 回合结束仍未分胜负，判平局。</li>
+        </ul>
+      </section>
+
+      <section class="rp-sec">
+        <h3><span>06</span> 训练营</h3>
+        <ul>
+          <li>同一设备控制红蓝双方，不需组牌；每回合双方各从全卡池选 1 张部署。</li>
+          <li>顶部会累计双方已用费用，方便对比练习。</li>
+          <li>训练营不因牌堆耗尽判负，也没有疲劳；只有大本营归零才结束。</li>
+          <li>战斗中可点【牌堆/墓地】查看我方牌堆和双方墓地；战场卡牌右上角显示费用。</li>
         </ul>
       </section>
     </div>
@@ -3517,8 +3559,9 @@ function closeWxGuide(){
       <button id="btnCancel" onclick="cancelDeploy()" class="hide">取消</button>
     </div>
     <div class="ctrl-sub">
+      <button id="btnPiles" onclick="openPilePanel()" title="查看我方牌堆和双方墓地">牌堆/墓地</button>
       <button id="btnAuto" onclick="toggleAutoPlay()" title="自动演示：节奏较慢，可随时停止">自动演示</button>
-      <button id="btnUndo" onclick="undoStep()">回退</button>
+      <button id="btnUndo" onclick="requestUndo()">回退</button>
       <button id="btnRestart" onclick="requestExit()">重开</button>
     </div>
   </div>
@@ -3526,11 +3569,34 @@ function closeWxGuide(){
   </div>
 </div>
 
+<div id="pilePanel" class="hide" onclick="onPileMaskClick(event)">
+  <div class="pile-box" onclick="event.stopPropagation()">
+    <div class="pile-head">
+      <b>牌堆与墓地</b>
+      <button class="pile-close" onclick="closePilePanel()" aria-label="关闭">✕</button>
+    </div>
+    <div class="pile-body">
+      <section class="pile-sec">
+        <div class="pile-sec-head"><span id="pileDeckTitle">我方牌堆</span><small id="pileDeckCount"></small></div>
+        <div class="pile-list" id="pileDeck"></div>
+      </section>
+      <section class="pile-sec">
+        <div class="pile-sec-head"><span>🔵 蓝方墓地</span><small id="pileGraveCount1"></small></div>
+        <div class="pile-list" id="pileGrave1"></div>
+      </section>
+      <section class="pile-sec">
+        <div class="pile-sec-head"><span>🔴 红方墓地</span><small id="pileGraveCount2"></small></div>
+        <div class="pile-list" id="pileGrave2"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
 <div id="resultPanel" class="hide">
   <div id="resConfetti" class="hide" aria-hidden="true"></div>
   <h1 id="resultText"></h1>
   <button id="btnResultAgain" onclick="requestExit()">再来一局</button>
-  <button id="btnResultUndo" onclick="undoStep();document.getElementById('resultPanel').classList.add('hide')">回退一步</button>
+  <button id="btnResultUndo" onclick="requestUndo()">回退一步</button>
 </div>
 
 <div id="toast"></div>
@@ -3554,6 +3620,16 @@ function closeWxGuide(){
     <div class="confirm-btns">
       <button class="confirm-cancel" id="btnDeckEdit" onclick="closeDeckConfirm()">返回修改</button>
       <button class="confirm-ok" id="btnDeckLock" onclick="lockDraft()">🔒 锁定卡组</button>
+    </div>
+  </div>
+</div>
+<div id="undoConfirmMask" class="confirm-mask hide" onclick="onUndoMaskClick(event)">
+  <div class="confirm-box">
+    <div class="confirm-title">⚠️ 再次确认回退？</div>
+    <div class="confirm-desc" id="undoConfirmDesc">回退会撤销最近一次双方部署，并恢复到该回合重新选牌；已累计的费用、墓地和战斗记录也会一并恢复。</div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeUndoConfirm()">继续对局</button>
+      <button class="confirm-ok" onclick="confirmUndo()">再次确认回退</button>
     </div>
   </div>
 </div>
@@ -4603,7 +4679,7 @@ function resolveBattle(g, log, pendingActive){
 
   const bothAllDead = A.board.every(c => !c || !c.alive) && B.board.every(c => !c || !c.alive)
                    && !A.queue.length && !B.queue.length;
-  if(bothAllDead){
+  if(bothAllDead && gameMode !== 'training'){
     g.fatigueTurn = (g.fatigueTurn || 0) + 1;
     const raw = FATIGUE_BASE + (g.fatigueTurn - 1) * FATIGUE_STEP;
     const dmg = raw;
@@ -5243,6 +5319,7 @@ let tutorLog = [];
 let tutorTargetSel = '';
 let draftLocked = false;
 let deckConfirmOpen = false;
+let undoConfirmOpen = false;
 
 function isTutorial(){ return gameMode === 'tutorial'; }
 
@@ -5858,6 +5935,13 @@ function openSidePanel(){
 function closeSidePanel(){ const m = $('sideMask'); if(m) m.classList.add('hide'); }
 function onSideMaskClick(e){ if(e.target === $('sideMask')) closeSidePanel(); }
 function startLocalPvP(){ closeSidePanel(); humanSide = 1; aiSide = 2; gameMode = 'local-pvp'; isAI = false; tutorStep = 1; beginDraft(); }
+function startTraining(){
+  closeSidePanel();
+  humanSide = 1; aiSide = 2;
+  gameMode = 'training'; isAI = false; tutorStep = 1;
+  p1Draft = []; p2Draft = [];
+  startBattle();
+}
 function startSingle(side){
   closeSidePanel();
   humanSide = side === 2 ? 2 : 1;
@@ -5877,15 +5961,17 @@ let exitConfirmMode = '';
 function openExitConfirm(mode){
   const net = mode === 'net';
   const tut = mode === 'tutorial';
+  const training = !net && !tut && gameMode === 'training';
   exitConfirmMode = tut ? 'tutorial' : (net ? 'net' : 'battle');
   exitConfirmOpen = true;
   clearTimeout(autoTimer); autoTimer = null;
-  $('confirmTitle').textContent = net ? '确认退出房间？' : tut ? '退出教学？' : '确认退出本局？';
+  $('confirmTitle').textContent = net ? '确认退出房间？' : tut ? '退出教学？' : training ? '退出训练营？' : '确认退出本局？';
   $('confirmDesc').textContent = net
     ? '退出后本局立即结束，你会离开房间，对方会收到离开提示；想再玩需要重新创建或加入房间。'
     : tut ? '教学进度不会保存，回到模式页后可重新选择「新手教学」。点「继续教学」则原地接着学。'
+      : training ? '退出后本局不保存，会回到模式页；想继续训练可重新进入训练营。点「继续对局」则留在本局。'
           : '当前对局进度不会保存，返回后会回到模式页重新选牌。自动演示会暂时停下，点「继续对局」即恢复。';
-  $('confirmOk').textContent = net ? '退出房间' : tut ? '确认退出教学' : '确认退出';
+  $('confirmOk').textContent = net ? '退出房间' : tut ? '确认退出教学' : training ? '退出训练营' : '确认退出';
 
   if(tut){ const ex = $('btnTutorExit'); if(ex) ex.classList.add('hide'); }
   const m = $('confirmMask'); if(m) m.classList.remove('hide');
@@ -5916,6 +6002,7 @@ function requestExit(){
   if(gameState === 'ended'){
     if(gameMode === 'single'){ startSingle(humanSide); return; }
     if(gameMode === 'local-pvp'){ startLocalPvP(); return; }
+    if(gameMode === 'training'){ startTraining(); return; }
     if(gameMode === 'tutorial'){ backToMode(); return; }
   }
   backToMode();
@@ -5940,6 +6027,8 @@ function onConfirmMaskClick(e){ if(e.target === $('confirmMask')) closeExitConfi
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
 
+  if(undoConfirmOpen){ closeUndoConfirm(); e.stopImmediatePropagation(); return; }
+  if(pileOpen){ closePilePanel(); e.stopImmediatePropagation(); return; }
   if(deckConfirmOpen){ closeDeckConfirm(); e.stopImmediatePropagation(); return; }
   if(exitConfirmOpen){ closeExitConfirm(true); e.stopImmediatePropagation(); }
 });
@@ -5960,6 +6049,8 @@ function backToMode(){
   const _toast = $('toast');
   if(_toast){ _toast.textContent = ''; _toast.classList.remove('show'); }
   clearFxLayers();
+  closeUndoConfirm();
+  closePilePanel();
   displayG = null;
   stopAutoPlay();
   animating = false;
@@ -6445,7 +6536,7 @@ function beginRound(){
     if(aiPick){ g.deployPicks[aiSide] = { iid:aiPick.instId }; g.deployLocked[aiSide] = true; }
     else g.deployLocked[aiSide] = true;
   }
-  if(gameMode === 'local-pvp' && g.deployLocked[1] && !g.deployLocked[2]){
+  if((gameMode === 'local-pvp' || gameMode === 'training') && g.deployLocked[1] && !g.deployLocked[2]){
     g.simLocalSide = 2;
     viewSide = 2;
   }
@@ -6454,30 +6545,36 @@ function beginRound(){
   if(allSimLocked()) revealSimDeploy();
 }
 function startBattle(){
-  if(!Array.isArray(p1Draft) || !Array.isArray(p2Draft) ||
+  if(gameMode !== 'training' && (!Array.isArray(p1Draft) || !Array.isArray(p2Draft) ||
      p1Draft.length < 1 || p1Draft.length > DS() ||
-     p2Draft.length < 1 || p2Draft.length > DS()){
+     p2Draft.length < 1 || p2Draft.length > DS())){
     toast(`双方卡组都需要 1–${DS()} 张`);
     return;
   }
   resolveToken++;
   clearTimeout(aiTimer); aiTimer = null;
   displayG = null;
+  closeUndoConfirm();
+  closePilePanel();
   clearFxLayers();
   g = { p1:newSide(p1Draft,1), p2:newSide(p2Draft,2), turn:1,
         turnPhase:'deploy',
         offers:{ 1:[], 2:[] }, deployPicks:{ 1:null, 2:null }, deployLocked:{ 1:false, 2:false },
-        pendingActive:[], grave:{ 1:[], 2:[] } };
+        pendingActive:[], grave:{ 1:[], 2:[] },
+        trainingCost:{ 1:0, 2:0 }, trainingOffers:{ 1:[], 2:[] } };
   logLines = [];
   historyStack = [];
   if(isTutorial()) tutorNarrReset();
   gameState = 'playing';
   BGM.sync();
   animating = false;
+  $('modePanel').classList.add('hide');
   $('draftPanel').classList.add('hide');
+  $('resultPanel').classList.add('hide');
   $('battlePanel').classList.remove('hide');
   beginRound();
   if(isTutorial()) toast('🎓 教学局：请手动操作，跟着页面上的青色提示走完一局');
+  else if(gameMode === 'training') toast('🏕 训练营：双方都由你操作，每回合从全卡池选 1 张');
   else if(NET.hostSpectator) toast('对局开始');
   else if(isAI) toast(`你的卡组已就绪，你执${sideName(humanSide)} · ${sideName(aiSide)}由电脑随机选牌`);
 }
@@ -6491,26 +6588,99 @@ function snapshot(){
   historyStack.push(JSON.stringify({ g, logLines, pendingIdx, viewSide, tutorStep, tutorLog }));
   if(historyStack.length > maxHistory) historyStack.shift();
 }
+function currentRoundHasInput(){
+  if(!g || g.turnPhase !== 'deploy') return false;
+  if(pendingIdx !== null) return true;
+  if(gameMode === 'local-pvp' || gameMode === 'training')
+    return !!(g.deployPicks && (g.deployPicks[1] || g.deployPicks[2]));
+  if(isAI) return !!(g.deployPicks && g.deployPicks[humanSide || 1]);
+  return false;
+}
+function syncUndoButton(){
+  const b = $('btnUndo'); if(!b) return;
+  const has = historyStack.length > 0;
+  const blocked = !has || autoPlay || animating || netIsOnline() || isTutorial()
+    || (gameState === 'playing' && currentRoundHasInput());
+  b.textContent = `回退 ${historyStack.length}`;
+  b.disabled = blocked;
+  b.title = !has
+    ? '没有可回退的步骤'
+    : blocked
+      ? '本回合已开始选牌，完成本回合后才能回退'
+      : '回退上一回合部署（需再次确认）';
+}
+function closeUndoConfirm(){
+  undoConfirmOpen = false;
+  const m = $('undoConfirmMask'); if(m) m.classList.add('hide');
+}
+function onUndoMaskClick(e){
+  if(e.target === $('undoConfirmMask')) closeUndoConfirm();
+}
+function requestUndo(){
+  if(netIsOnline() || isTutorial()) return;
+  if(gameState !== 'playing' && gameState !== 'ended') return;
+  if(!historyStack.length){ toast('没有可回退的步骤'); return; }
+  if(autoPlay || animating){ toast('当前正在结算，稍后再回退'); return; }
+  if(gameState === 'playing' && currentRoundHasInput()){
+    toast('本回合已开始选牌，请先完成本回合');
+    return;
+  }
+  if(undoConfirmOpen) return;
+  undoConfirmOpen = true;
+  $('undoConfirmDesc').textContent =
+    '回退会撤销最近一次双方部署，回到该回合重新选牌；大本营、卡牌、费用、墓地和战斗记录会恢复到回退前。回退后不能前进到原来的结果。';
+  $('undoConfirmMask').classList.remove('hide');
+}
+function restoreDeployStateAfterUndo(priorPicks){
+  if(!g || g.turnPhase !== 'deploy') return;
+  const picks = { 1:null, 2:null };
+  const locked = { 1:false, 2:false };
+  for(const n of [1, 2]){
+    if(!canDeploySide(n)){ locked[n] = true; continue; }
+    if(isAI && n === aiSide){
+      let chosen = null;
+      const old = priorPicks && priorPicks[n];
+      if(old && old.iid) chosen = offerCards(n).find(c => c.instId === old.iid) || null;
+      if(!chosen) chosen = chooseAiDeploy(n);
+      if(chosen){ picks[n] = { iid:chosen.instId }; locked[n] = true; }
+      else locked[n] = true;
+    }
+  }
+  g.deployPicks = picks;
+  g.deployLocked = locked;
+  g.revealInProgress = false;
+  pendingIdx = null;
+  if(gameMode === 'local-pvp' || gameMode === 'training'){
+    g.simLocalSide = locked[1] && !locked[2] ? 2 : 1;
+    viewSide = g.simLocalSide;
+  } else if(isAI){
+    g.simLocalSide = humanSide;
+    viewSide = humanSide;
+  } else {
+    g.simLocalSide = 1;
+  }
+  if(allSimLocked()) setTimeout(() => {
+    if(g && g.turnPhase === 'deploy' && !animating && allSimLocked()) revealSimDeploy();
+  }, 0);
+}
 function undoStep(){
-  if(netIsOnline()) return;
+  if(netIsOnline()) return false;
   closeDeckConfirm();
-  if(!historyStack.length) return;
+  closeUndoConfirm();
+  if(!historyStack.length) return false;
+  if(gameState === 'playing' && currentRoundHasInput()) return false;
   closeExitConfirm();
+  closePilePanel();
   resolveToken++;
   clearTimeout(aiTimer); aiTimer = null;
   displayG = null;
   const s = JSON.parse(historyStack.pop());
+  const priorPicks = s.g && s.g.deployPicks ? JSON.parse(JSON.stringify(s.g.deployPicks)) : null;
   g = s.g; logLines = s.logLines; pendingIdx = s.pendingIdx;
   if(typeof s.viewSide === 'number') viewSide = s.viewSide;
   if(Array.isArray(s.tutorLog)) tutorLog = s.tutorLog;
   if(typeof s.tutorStep === 'number') tutorStep = s.tutorStep;
-  if(g && g.turnPhase === 'deploy'){
-    g.deployPicks = { 1:null, 2:null };
-    g.deployLocked = { 1:false, 2:false };
-    g.revealInProgress = false;
-    pendingIdx = null;
-    if(gameMode === 'local-pvp'){ g.simLocalSide = 1; viewSide = 1; }
-  }
+  if(g && g.turnPhase === 'deploy') restoreDeployStateAfterUndo(priorPicks);
   gameState = 'playing';
   BGM.sync();
   stopAutoPlay();
@@ -6518,11 +6688,25 @@ function undoStep(){
   clearFxLayers();
   $('resultPanel').classList.add('hide');
   renderAll();
+  return true;
+}
+function confirmUndo(){
+  if(!undoConfirmOpen) return;
+  closeUndoConfirm();
+  if(!undoStep()){ toast('没有可回退的步骤'); return; }
+  toast('已回退 · 请重新选牌');
 }
 
 
 function rollOffer(sideNo){
   if(!g) return;
+  if(gameMode === 'training'){
+    const cards = CARD_POOL.map(c => makeCard(c.id));
+    if(!g.trainingOffers) g.trainingOffers = { 1:[], 2:[] };
+    g.trainingOffers[sideNo] = cards;
+    if(g.offers) g.offers[sideNo] = cards.map(c => c.instId);
+    return;
+  }
   const q = sideOf(sideNo).queue;
   const idx = q.map((_, i) => i);
   for(let i = idx.length - 1; i > 0; i--){
@@ -6534,6 +6718,10 @@ function rollOffer(sideNo){
 }
 function offerCards(sideNo){
   if(!g || !g.offers || !Array.isArray(g.offers[sideNo])) return [];
+  if(gameMode === 'training'){
+    const list = (g.trainingOffers && g.trainingOffers[sideNo]) || [];
+    return g.offers[sideNo].map(iid => list.find(c => c.instId === iid)).filter(Boolean);
+  }
   const q = sideOf(sideNo).queue;
   return g.offers[sideNo].map(iid => q.find(c => c.instId === iid)).filter(Boolean);
 }
@@ -6548,6 +6736,10 @@ function allSimLocked(){
 }
 
 function takeCard(side, iid){
+  if(gameMode === 'training'){
+    const list = (g && g.trainingOffers && g.trainingOffers[side.side]) || [];
+    return list.find(c => c.instId === iid) || null;
+  }
   const i = side.queue.findIndex(c => c.instId === iid);
   return i < 0 ? null : side.queue.splice(i, 1)[0];
 }
@@ -6559,13 +6751,13 @@ function canManualDeploy(){
   const sideNo = currentSideNo();
   if(!sideNo) return false;
   if(netIsOnline() && sideNo !== NET.mySide) return false;
-  if(gameMode === 'local-pvp' && g.deployLocked && g.deployLocked[sideNo]) return false;
+  if((gameMode === 'local-pvp' || gameMode === 'training') && g.deployLocked && g.deployLocked[sideNo]) return false;
   return !(g.deployLocked && g.deployLocked[sideNo]) && canDeploySide(sideNo);
 }
 function simInputSide(){
   if(netIsOnline()) return netIsSpec() ? 0 : (NET.mySide || 0);
   if(isAI) return humanSide;
-  if(gameMode === 'local-pvp') return (g && g.simLocalSide) || 1;
+  if(gameMode === 'local-pvp' || gameMode === 'training') return (g && g.simLocalSide) || 1;
   return 1;
 }
 function currentSideNo(){
@@ -6586,9 +6778,12 @@ function lockDeployLocal(sideNo, idx){
   pendingIdx = null;
   try{ SND.deploy(); }catch(_){}
   if(allSimLocked()){ revealSimDeploy(); return true; }
-  if(gameMode === 'local-pvp'){
+  if(gameMode === 'local-pvp' || gameMode === 'training'){
     if(!g.deployLocked[1]){ g.simLocalSide = 1; viewSide = 1; }
-    else if(!g.deployLocked[2]){ g.simLocalSide = 2; viewSide = 2; toast('蓝方已秘密锁定 · 请把设备交给红方选牌'); }
+    else if(!g.deployLocked[2]){
+      g.simLocalSide = 2; viewSide = 2;
+      toast(gameMode === 'training' ? '蓝方已锁定 · 现在为红方选牌' : '蓝方已秘密锁定 · 请把设备交给红方选牌');
+    }
   }
   if(netIsOnline() && NET.role === 'host') netBroadcast();
   renderAll();
@@ -6620,6 +6815,7 @@ function revealSimDeploy(){
     if(!card){ g.deployLocked[n] = true; continue; }
     card.side = n;
     m.board[pos] = card;
+    if(gameMode === 'training' && g.trainingCost) g.trainingCost[n] += card.cost;
     pushLog({ t:'dep', s:`📥 ${shortOf(n)}同时部署【${card.name}】（位置${pos+1}）` });
     if(card.skills.some(sk => sk.trig === 'DEPLOY'))
       g.pendingActive.push({ iid:card.instId, pos, sideNo:n });
@@ -6640,6 +6836,8 @@ function me(){ return sideOf(viewNo()); }
 
 function renderHand(){
   const sideNo = currentSideNo() || 1, owner = sideOf(sideNo);
+  const handArea = $('handArea');
+  if(handArea) handArea.classList.toggle('training', gameMode === 'training');
   const spectating = netIsOnline() && netIsSpec();
   const offers = spectating ? [] : offerCards(sideNo);
   const cards = $('handCards');
@@ -6728,8 +6926,10 @@ function renderHand(){
   const pending = !netWaiting && !locked && (pendingIdx !== null && offers[pendingIdx]);
   $('btnConfirm').disabled = !pending;
   $('btnConfirm').textContent = pending
-    ? `秘密锁定：${offers[pendingIdx].name} → 位置${nextPos()}`
-    : (locked ? '已锁定 · 等待对方' : '秘密锁定');
+    ? (gameMode === 'training'
+      ? `部署到位置${nextPos()}：${offers[pendingIdx].name}`
+      : `秘密锁定：${offers[pendingIdx].name} → 位置${nextPos()}`)
+    : (locked ? (gameMode === 'training' ? (g.deployLocked[1] ? '蓝方已部署 · 请红方选牌' : '红方已部署 · 即将揭晓') : '已锁定 · 等待对方') : (gameMode === 'training' ? '选中后部署' : '秘密锁定'));
   $('btnCancel').classList.toggle('hide', !pending);
 
   const ti = $('turnInfo'), empty = owner.board.some(c => c === null);
@@ -6739,12 +6939,16 @@ function renderHand(){
       : '同位置同时结算中…';
   }
   else if(locked){
-    ti.textContent = netIsOnline() ? '已秘密锁定 · 等对方锁定后同时揭晓' : (gameMode === 'local-pvp' ? '已锁定 · 等另一方选牌' : '已秘密锁定 · 等对手');
+    ti.textContent = gameMode === 'training'
+      ? (g.deployLocked[1] && !g.deployLocked[2] ? '蓝方已选 · 现在为红方选牌' : '双方已选 · 同时揭晓中')
+      : (netIsOnline() ? '已秘密锁定 · 等对方锁定后同时揭晓' : (gameMode === 'local-pvp' ? '已锁定 · 等另一方选牌' : '已秘密锁定 · 等对手'));
   }
   else if(isSim){
-    ti.textContent = netIsOnline()
-      ? '秘密选 1 张：对方看不到你的选择，双方锁定后同时揭晓'
-      : (isAI ? '秘密选 1 张：电脑已随机选好，锁定后一起揭晓' : '秘密选 1 张：请对方回避屏幕，双方锁定后一起揭晓');
+    ti.textContent = gameMode === 'training'
+      ? `为${sideName(sideNo)}从全卡池选 1 张，部署后轮到另一方`
+      : (netIsOnline()
+        ? '秘密选 1 张：对方看不到你的选择，双方锁定后同时揭晓'
+        : (isAI ? '秘密选 1 张：电脑已随机选好，锁定后一起揭晓' : '秘密选 1 张：请对方回避屏幕，双方锁定后一起揭晓'));
   }
   else if(autoPlay){
     ti.textContent = offers.length
@@ -6765,6 +6969,7 @@ function renderHand(){
       ? '结算中：不用点按钮，看下方【🎓 战斗解说】逐条讲解'
       : '👉 现在点：' + (TUTOR_CLICK[tutorTargetSel] || '页面青色提示里写的位置');
   }
+  syncUndoButton();
   if(pending) markDropTarget(); else clearDropTarget();
 }
 function clearDropTarget(){
@@ -6865,6 +7070,7 @@ function barHtml(c, ctx){
   const skTags = (c.skills || []).map(sk =>
     `<span class="csk-tag${sk.trig === 'ACT' ? ' act' : ''}">${esc(sk.name)}<i>${sk.lv}</i></span>`).join('');
   return `<div class="${cls.join(' ')}" data-iid="${c.instId}" data-card-id="${c.id}" style="--tone:${cardTone(c)}" title="${esc(c.desc || '')}">
+    <span class="ci-cost">${c.cost}</span>
     <i class="ci-glyph" aria-hidden="true">${cardGlyph(c)}</i>
     <div class="cart"><span class="glyph">${cardGlyph(c)}</span>${g2 ? `<span class="glyph2">${g2}</span>` : ''}</div>
     <div class="cn">${c.name}</div>
@@ -6905,8 +7111,63 @@ function updateBar(hp, barId, txtId){
 }
 
 function deckInfoText(q1, a1, q2, a2){
+  if(gameMode === 'training'){
+    const spent = (g && g.trainingCost) || { 1:0, 2:0 };
+    return `🏕 训练营 · 蓝方已用 ${spent[1]} 费 ｜ 红方已用 ${spent[2]} 费`;
+  }
   return `${sideName(1)}牌堆 ${q1} · 存活 ${a1}　｜　${sideName(2)}牌堆 ${q2} · 存活 ${a2}`;
 }
+
+let pileOpen = false;
+function pileGroupsFromCards(cards){
+  const map = new Map();
+  for(const c of cards || []){
+    if(!c) continue;
+    const item = map.get(c.id) || { id:c.id, name:c.name, cost:c.cost, count:0 };
+    item.count++;
+    map.set(c.id, item);
+  }
+  return Array.from(map.values()).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, 'zh'));
+}
+function pileGroupsFromIds(ids){
+  return pileGroupsFromCards((ids || []).map(id => CARD_POOL.find(c => c.id === id)).filter(Boolean));
+}
+function pileChip(item){
+  return `<span class="pile-card"><b>${item.cost}</b>${esc(item.name)}${item.count > 1 ? `<small>×${item.count}</small>` : ''}</span>`;
+}
+function pileListHtml(groups, empty){
+  return groups.length ? groups.map(pileChip).join('') : `<span class="pile-empty">${empty}</span>`;
+}
+function renderPilePanel(){
+  if(!pileOpen || !g) return;
+  const sideNo = currentSideNo() || 1;
+  const own = sideOf(sideNo);
+  const isTraining = gameMode === 'training';
+  const deckGroups = isTraining ? pileGroupsFromCards(CARD_POOL) : pileGroupsFromCards(own.queue);
+  const deckCount = isTraining ? CARD_POOL.length : own.queue.length;
+  $('pileDeckTitle').textContent = isTraining ? '训练营全卡池' : `${sideName(sideNo)}牌堆`;
+  $('pileDeckCount').textContent = isTraining ? `${deckCount} 张 · 每回合选 1 张` : `${deckCount} 张`;
+  $('pileDeck').innerHTML = isTraining
+    ? `<div class="pile-note">训练营不消耗牌堆，每回合可从下列 ${CARD_POOL.length} 张卡中任选 1 张部署。</div>` + pileListHtml(deckGroups, '暂无卡牌')
+    : pileListHtml(deckGroups, '我方牌堆已空');
+  const grave1 = (g.grave && g.grave[1]) || [];
+  const grave2 = (g.grave && g.grave[2]) || [];
+  $('pileGraveCount1').textContent = `${grave1.length} 张`;
+  $('pileGraveCount2').textContent = `${grave2.length} 张`;
+  $('pileGrave1').innerHTML = pileListHtml(pileGroupsFromIds(grave1), '暂无阵亡卡');
+  $('pileGrave2').innerHTML = pileListHtml(pileGroupsFromIds(grave2), '暂无阵亡卡');
+}
+function openPilePanel(){
+  if(!g || gameState !== 'playing') return;
+  pileOpen = true;
+  $('pilePanel').classList.remove('hide');
+  renderPilePanel();
+}
+function closePilePanel(){
+  pileOpen = false;
+  const p = $('pilePanel'); if(p) p.classList.add('hide');
+}
+function onPileMaskClick(e){ if(e.target === $('pilePanel')) closePilePanel(); }
 
 function renderBattle(){
   updateTutorTip();
@@ -6919,7 +7180,7 @@ function renderBattle(){
   } else {
     b.className = 'turn-banner';
     b.style.background = ''; b.style.color = '';
-    b.textContent = `第 ${g.turn} 回合 · 双方秘密选牌${autoPlay ? ' · 自动' : ''}`;
+    b.textContent = `第 ${g.turn} 回合 · ${gameMode === 'training' ? '双方依次选牌' : '双方秘密选牌'}${autoPlay ? ' · 自动' : ''}`;
   }
 
   const bannerKey = g.turn + ':' + g.turnPhase;
@@ -6951,19 +7212,20 @@ function renderBattle(){
     ? '同位置同时结算中'
     : netIsSpec()
       ? '👁 观战 · 双方手牌'
-      : `${sideName(netIsOnline() ? (NET.mySide || currentSideNo()) : currentSideNo())} · 本回合候选 ${_offN} 张`;
+      : gameMode === 'training'
+        ? `🏕 训练营 · ${sideName(currentSideNo())}全卡池 ${_offN} 张`
+        : `${sideName(netIsOnline() ? (NET.mySide || currentSideNo()) : currentSideNo())} · 本回合候选 ${_offN} 张`;
 
   renderBoard();
 
   renderLogView();
 
-  $('btnUndo').textContent = `回退 ${historyStack.length}`;
-  $('btnUndo').disabled = !historyStack.length || autoPlay || animating;
+  syncUndoButton();
   const _online = netIsOnline();
 
-  ['btnAuto','btnUndo'].forEach(id => {
-    const e = $(id); if(e) e.classList.toggle('hide', _online || isTutorial());
-  });
+  if($('btnAuto')) $('btnAuto').classList.toggle('hide', _online || isTutorial() || gameMode === 'training');
+  if($('btnUndo')) $('btnUndo').classList.toggle('hide', _online || isTutorial());
+  if($('btnPiles')) $('btnPiles').classList.toggle('hide', netIsOnline() && netIsSpec());
   if($('btnRestart')){
     $('btnRestart').classList.toggle('hide', isTutorial());
     $('btnRestart').textContent = _online ? '退出房间' : '重开';
@@ -6977,6 +7239,7 @@ function renderBattle(){
   if($('btnRestart')) $('btnRestart').classList.toggle('hide', spec ? false : isTutorial());
   refreshBaseAlarm();
   syncAutoBtn();
+  syncUndoButton();
 }
 function renderLogView(){
   const logEl = $('log'); if(!logEl) return;
@@ -6999,7 +7262,7 @@ function renderLogView(){
   }).join('');
   if(logStick) logEl.scrollTop = logEl.scrollHeight;
 }
-function renderAll(){ if(!g){ $('handCards').innerHTML=''; return; } renderBattle(); renderHand(); }
+function renderAll(){ if(!g){ $('handCards').innerHTML=''; return; } renderBattle(); renderHand(); renderPilePanel(); }
 
 
 const TEMP_CELL_CLASSES = ['skv','act','charging','deployed','slide-in','cjolt','action-zoom',
@@ -8325,6 +8588,7 @@ function checkEnd(){
     return finish(0, fatigue ? '双方卡牌战死后疲劳结算，大本营同时归零' : '双方大本营同时被毁');
   if(g.p1.hp <= 0) return finish(2, fatigue ? '双方卡牌战死后疲劳结算，蓝方大本营先归零' : '蓝方大本营被摧毁');
   if(g.p2.hp <= 0) return finish(1, fatigue ? '双方卡牌战死后疲劳结算，红方大本营先归零' : '红方大本营被摧毁');
+  if(gameMode === 'training') return null;
   const p1AllDead = a1 === 0 && !g.p1.queue.length;
   const p2AllDead = a2 === 0 && !g.p2.queue.length;
   if(p1AllDead && !p2AllDead) return finish(2, '蓝方场上全灭且牌堆为空');
@@ -8336,6 +8600,8 @@ function checkEnd(){
 }
 function finish(winner, reason){
   closeExitConfirm();
+  closeUndoConfirm();
+  closePilePanel();
   const tip = $('toast'); if(tip){ clearTimeout(toast._t); tip.classList.remove('show'); }
   closeDeckConfirm();
   NET.lastResult = { winner, reason };
@@ -8389,13 +8655,17 @@ function finish(winner, reason){
       `<div class="rs-item"><b>${g.turn}</b><span>总回合</span></div>` +
       `<div class="rs-item p1"><b>${Math.max(0, D.p1.hp)}</b><span>蓝方大本营</span></div>` +
       `<div class="rs-item p2"><b>${Math.max(0, D.p2.hp)}</b><span>红方大本营</span></div>` +
-      `<div class="rs-item"><b>${alive1}:${alive2}</b><span>场上存活</span></div>`;
+      `<div class="rs-item"><b>${alive1}:${alive2}</b><span>存活（蓝:红）</span></div>`;
     rt.appendChild(st);
   }
   $('btnResultAgain').textContent = isTutorial() ? '🏠 返回模式页'
     : (NET.hostSpectator ? '再来一局' : (netIsSpec() ? '退出观战' : '再来一局'));
   const undoBtn = $('btnResultUndo');
-  if(undoBtn) undoBtn.classList.toggle('hide', netIsOnline() || isTutorial());
+  if(undoBtn){
+    undoBtn.classList.toggle('hide', netIsOnline() || isTutorial());
+    undoBtn.disabled = !historyStack.length;
+    undoBtn.title = historyStack.length ? '回退上一回合部署（需再次确认）' : '没有可回退的步骤';
+  }
   const _rp = $('resultPanel');
   _rp.classList.remove('res-win','res-lose','res-draw');
 
