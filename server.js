@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 
 'use strict';
+
 const http = require('http');
 const fs   = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 20;
+const SERVICE_VERSION = 29;
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
 const ROOM_LEN    = 4;
@@ -25,6 +26,10 @@ const SPEC_ROLES = ['spec1', 'spec2'];
 const ALLOWED_EMOJI = new Set(['😀','👍','🔥','😮','👏','🤔','😭','🎉']);
 
 const HTML = path.join(__dirname, 'game.html');
+const AUDIO = new Map([
+  ['/audio/menu.mp3',   { file: path.join(__dirname, 'audio', 'menu.mp3'),   type: 'audio/mpeg' }],
+  ['/audio/battle.mp3', { file: path.join(__dirname, 'audio', 'battle.mp3'), type: 'audio/mpeg' }]
+]);
 const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, 'http://localhost'); }
@@ -42,7 +47,25 @@ const server = http.createServer((req, res) => {
 
   if (url.pathname === '/ws') {
     res.writeHead(426, { 'Content-Type': 'text/plain; charset=utf-8' });
-    return res.end('这里是 WebSocket 通道，请回到游戏页面创建 / 加入房间');
+    return res.end('这里是 WebSocket 通道，请回到游戏页面创建或加入房间');
+  }
+  const audio = AUDIO.get(url.pathname);
+  if (audio) {
+    fs.readFile(audio.file, (err, buf) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('404');
+      }
+      res.writeHead(200, {
+        'Content-Type': audio.type,
+        'Cache-Control': 'public, max-age=86400',
+        'Accept-Ranges': 'none',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Length': buf.length
+      });
+      res.end(buf);
+    });
+    return;
   }
   if (url.pathname === '/' || url.pathname === '/game.html' || url.pathname === '/index.html') {
     fs.readFile(HTML, (err, buf) => {
@@ -108,11 +131,51 @@ const clearAbsence = room => {
   if (room && room.absenceTimer) { clearTimeout(room.absenceTimer); room.absenceTimer = null; }
 };
 
-const viewOf = room => {
+function sideOfRole(room, role){
+  if(!room || !role) return 0;
+  if(role === 'host') return room.hostSpectator ? 0 : (room.sides.host || 0);
+  if(role === 'guest') return room.sides.guest || 0;
+  if(role === 'guest2') return room.sides.guest2 || 0;
+  return 0;
+}
+function scrubSide(view, side){
+  if(!view || typeof view !== 'object') return view;
+  const out = Object.assign({}, view);
+  if(side === 0) return out;
+  for(let i = 1; i <= 2; i++){
+    if(i === side) continue;
+    const key = 'p' + i, v = out[key];
+    if(!v || typeof v !== 'object') continue;
+    out[key] = Object.assign({}, v, {
+      queue: Array.isArray(v.queue) ? v.queue.map(() => null) : v.queue,
+      offers: Array.isArray(v.offers) ? v.offers.map(() => []) : v.offers,
+      deployPicks: null
+    });
+  }
+  if(out.deployPicks && typeof out.deployPicks === 'object'){
+    const picks = Object.assign({}, out.deployPicks);
+    for(let i = 1; i <= 2; i++) if(i !== side) picks[i] = null;
+    out.deployPicks = picks;
+  }
+  return out;
+}
+function snapshotFor(room, role){
   const s = room && room.snapshot;
-  return s && s.view
-    ? { view: s.view, log: s.log || [], state: s.state || 'playing', result: s.result || null }
-    : null;
+  if(!s) return null;
+  if(role === 'host') return s;
+  const side = sideOfRole(room, role);
+  const out = Object.assign({}, s);
+  out.g = scrubSide(s.g, side);
+  out.view = scrubSide(s.view, side);
+  return out;
+}
+const viewOf = (room, role) => {
+  const s = room && room.snapshot;
+  if(!s) return null;
+  const side = sideOfRole(room, role);
+  const view = side === 0 && s.g ? s.g : s.view;
+  if(!view) return null;
+  return { view:scrubSide(view, side), log:s.log || [], state:s.state || 'playing', result:s.result || null };
 };
 
 function scheduleHostAbsence(room) {
@@ -168,8 +231,14 @@ function detach(ws) {
   if (role === 'guest') old.guestAwaiting = false;
   else if (role === 'guest2') old.guest2Awaiting = false;
   else if (isSpecRole(role) && old.specAwaiting) old.specAwaiting[role] = false;
-  if (peer && peer.readyState === WebSocket.OPEN)
+  if (role === 'host') {
+    for (const seat of ['guest', 'guest2']) {
+      const target = old[seat];
+      if (isOpen(target)) send(target, { t: 'peer', on: false, gone: true });
+    }
+  } else if (peer && isOpen(peer)) {
     send(peer, { t: 'peer', on: false, gone: true });
+  }
   broadcastRoom(old);
   const live = connsOf(old).length;
   if (!live) rooms.delete(old.code);
@@ -209,7 +278,6 @@ function handle(ws, raw) {
 
   switch (m.t) {
     case 'create': {
-
       const own = rooms.get(ws.netRoom);
       const otherLive = own && connsOf(own).some(x => x !== ws);
       const selfOnly = own && own[ws.netRole] === ws && !otherLive;
@@ -261,7 +329,9 @@ function handle(ws, raw) {
             : (isSpecRole(existing) && !!room.specAwaiting[existing]);
         send(ws, { t: 'joined', room: code, role: existing, seat: specSeatOf(existing), side,
                   sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
-                  inGame: !!room.snapshot, view: viewOf(room), token: ws.netToken, already: true,
+                  inGame: !!room.snapshot, view: viewOf(room, existing),
+                  snapshot: isPlayerRole(existing) ? snapshotFor(room, existing) : null,
+                  token: ws.netToken, already: true,
                   hostSpectator: !!room.hostSpectator, awaitingRole });
         if (existing === 'guest' || existing === 'guest2') {
           const hp = isOpen(room.host);
@@ -298,7 +368,7 @@ function handle(ws, raw) {
                  : role === 'guest2' ? room.sides.guest2 : 0;
       send(ws, { t: 'joined', room: code, role, seat: specSeatOf(role), side,
                   sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
-                  inGame: !!room.snapshot, view: viewOf(room), token: ws.netToken,
+                  inGame: !!room.snapshot, view: viewOf(room, role), token: ws.netToken,
                   hostSpectator: !!room.hostSpectator,
                   awaitingRole, movedToSpec: !m.spectate && role !== 'guest' && role !== 'guest2' });
 
@@ -309,16 +379,15 @@ function handle(ws, raw) {
       }
       broadcastRoom(room);
       console.log(`[room ${code}] ${role === 'guest' || role === 'guest2'
-        ? '对局席进房' : '观战席 ' + specSeatOf(role) + ' 进房'}`);
+        ? `对局席 ${role === 'guest' ? 1 : 2} 进房` : '观战席 ' + specSeatOf(role) + ' 进房'}`);
       break;
     }
     case 'role': {
-
       if (!ws.netRoom || !ws.netRole) return;
       const room = rooms.get(ws.netRoom);
       if (!room || room[ws.netRole] !== ws) return;
       if (ws.netRole === 'host')
-        return send(ws, { t: 'error', code: 'HOST_ROLE_LOCKED', msg: '房主阵营已在创建时确定' });
+        return send(ws, { t: 'error', code: 'HOST_ROLE_LOCKED', msg: '房主身份已在创建时确定' });
       if (room.snapshot)
         return send(ws, { t: 'error', code: 'ROLE_LOCKED', msg: '对局已经开始，身份已锁定' });
       let target = null;
@@ -355,17 +424,17 @@ function handle(ws, raw) {
       send(ws, { t: 'role', room: room.code, role: target, side, seat: specSeatOf(target),
                  sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
                  hostSpectator: !!room.hostSpectator,
-                 token: tk, view: viewOf(room) });
+                 token: tk, view: viewOf(room, target) });
       broadcastRoom(room);
       break;
     }
     case 'resume': {
       const code = String(m.room || '').trim();
       if (!/^\d+$/.test(code) || code.length !== ROOM_LEN)
-        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新建房 / 加入' });
+        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新创建或加入房间' });
       const room = rooms.get(code);
       if (!ROLE_LIST.includes(m.role) || !room || !room.tokens[m.role] || room.tokens[m.role] !== m.token)
-        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新建房 / 加入' });
+        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新创建或加入房间' });
       const role = m.role;
       attach(ws, room, role, m.token);
       if (role === 'guest' || role === 'guest2') ensureHostAbsence(room);
@@ -385,16 +454,15 @@ function handle(ws, raw) {
                     guestAwaiting: !!room.guestAwaiting,
                     guest2Awaiting: !!room.guest2Awaiting,
                     awaitingRole: awaiting };
-
-      if (role === 'host' && room.snapshot) ack.snapshot = room.snapshot;
-      else ack.view = viewOf(room);
+      if (room.snapshot) ack.snapshot = snapshotFor(room, role);
+      else ack.view = viewOf(room, role);
       send(ws, ack);
       const peer = peerOf(room, ws);
 
       const peerAwaiting = role === 'host' && !!room.guestAwaiting;
       const on = isOpen(peer) && !peerAwaiting;
 
-      if (isPlayerRole(role) && (role === 'guest' || role === 'guest2' ? true : on))
+      if (isPlayerRole(role))
         send(ws, { t: 'peer', on });
       if (on && !awaiting) send(peer, { t: 'peer', on: true });
       broadcastRoom(room);
@@ -405,7 +473,6 @@ function handle(ws, raw) {
       if (!ws.netRoom || ws.netRole !== 'host') return;
       const room = rooms.get(ws.netRoom);
       if (!room || room.host !== ws) return;
-
       if (m.data === null) { room.snapshot = null; touch(room); return; }
       if (!m.data || typeof m.data !== 'object') return;
       room.snapshot = m.data;
@@ -418,7 +485,6 @@ function handle(ws, raw) {
       if (!room || room[ws.netRole] !== ws) return;
       if (!m.data || typeof m.data !== 'object') return;
       if (ws.netRole === 'host') {
-
         const to = m.data && typeof m.data.to === 'string' ? m.data.to : '';
         if (to && ROLE_LIST.includes(to) && to !== 'host') {
           if (isOpen(room[to])) send(room[to], { t: 'msg', from: 'host', data: m.data });
@@ -429,7 +495,6 @@ function handle(ws, raw) {
           if (targets.length) touch(room);
         }
       } else if (ws.netRole === 'guest' || ws.netRole === 'guest2') {
-
         if (isOpen(room.host)) {
           send(room.host, { t: 'msg', from: ws.netRole, data: m.data });
           touch(room);
@@ -464,8 +529,14 @@ wss.on('connection', ws => {
     const role = ws.netRole;
     room[role] = null;
     const peer = peerOf(room, ws);
-
-    if (peer) send(peer, { t: 'peer', on: false, ...(role === 'host' ? { reconnecting: true } : {}) });
+    if (role === 'host') {
+      for (const seat of ['guest', 'guest2']) {
+        const target = room[seat];
+        if (isOpen(target)) send(target, { t: 'peer', on: false, reconnecting: true });
+      }
+    } else if (isOpen(peer)) {
+      send(peer, { t: 'peer', on: false, reconnecting: true });
+    }
     if (role === 'host' && (isOpen(room.guest) || isOpen(room.guest2)))
       scheduleHostAbsence(room);
     broadcastRoom(room);
@@ -482,11 +553,10 @@ setInterval(() => {
   }
   const now = Date.now();
   for (const [code, room] of rooms) {
-
     if (isOpen(room.host) || isOpen(room.guest) || isOpen(room.guest2)) { room.last = now; continue; }
     if (now - room.last > ROOM_TTL) {
       for (const ws of connsOf(room)) {
-        send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已过期，请重新创建 / 加入' });
+        send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已过期，请重新创建或加入房间' });
         try { ws.close(4001, 'ROOM_EXPIRED'); } catch (_) {}
       }
       clearAbsence(room); rooms.delete(code);

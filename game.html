@@ -1100,6 +1100,13 @@ body::after{
 #handArea{margin-bottom:6px;}
 #handArea h3{font-size:9px;letter-spacing:.16em;color:var(--ui-faint);margin-bottom:5px;font-weight:600;}
 .hand-cards{gap:7px;align-items:stretch;}
+.hand-cards.spec-mode{display:flex;flex-direction:column;align-items:stretch;gap:6px;}
+.spec-hand{border:1px solid rgba(155,180,220,.18);border-radius:10px;padding:4px 5px 5px;background:rgba(255,255,255,.025);}
+.spec-hand-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:0 2px 4px;font-size:9.5px;font-weight:700;color:#dfe9f8;letter-spacing:.03em;}
+.spec-hand-head small{font-size:8.5px;font-weight:500;color:var(--ui-faint);}
+.spec-hand-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+.spec-hand-cards .hc{max-width:none;width:100%;pointer-events:none;}
+.spec-hand-cards .hc.empty-hint{grid-column:1/-1;max-width:none;}
 .hc{max-width:128px;min-width:0;padding:0 0 5px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,rgba(35,46,62,.96),rgba(15,21,30,.98));border:1px solid rgba(155,180,220,.18);box-shadow:0 7px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05);position:relative;}
 .hc:not(.off):hover{transform:translateY(-4px);border-color:rgba(155,180,220,.4);}
 .hc-art{position:relative;height:40px;flex:0 0 40px;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06);}
@@ -3205,6 +3212,13 @@ body::after{
   #actionBanner .ab-effect{font-size:8.5px; max-height:3.2em;}
 }
 
+.bgm-toggle{ position:fixed; z-index:10020; top:calc(8px + env(safe-area-inset-top)); left:calc(8px + env(safe-area-inset-left));
+  width:34px; height:34px; padding:0; border-radius:50%; border:1px solid rgba(171,198,236,.28);
+  background:rgba(12,18,28,.62); color:#e8f1ff; font-size:16px; line-height:1; cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.22); backdrop-filter:blur(8px); touch-action:manipulation; }
+.bgm-toggle:hover{ border-color:rgba(171,198,236,.55); background:rgba(24,34,48,.82); }
+.bgm-toggle.off{ opacity:.55; }
+
 </style>
 <div id="wxGuide" class="hide">
   <div class="box">
@@ -3221,6 +3235,9 @@ body::after{
     <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机最稳的是让对方打开同一个网页链接。</small>
   </div>
 </div>
+<audio id="bgmMenu" src="./audio/menu.mp3?v=2.2.7" loop preload="auto" hidden></audio>
+<audio id="bgmBattle" src="./audio/battle.mp3?v=2.2.7" loop preload="auto" hidden></audio>
+<button type="button" id="bgmToggle" class="bgm-toggle" aria-label="关闭背景音乐" aria-pressed="true" title="关闭背景音乐">🎵</button>
 <script>
 (function(){
   try{
@@ -3270,7 +3287,7 @@ function closeWxGuide(){
       <i><b>⚔</b></i><i><b>🛡</b></i><i><b>✦</b></i><i><b>☠</b></i><i><b>🔥</b></i>
     </div>
     <div class="menu-deck-copy">
-      <strong>每回合 3 选 1 · 10 张卡组局</strong>
+      <strong>每回合至多 3 选 1 · 1–10 张卡组局</strong>
     </div>
   </div>
 </div>
@@ -3284,14 +3301,14 @@ function closeWxGuide(){
     </div>
     <div class="rp-body" id="ruleBody">
       <div class="rp-lead">
-        <b>怎么玩：</b>双方各带 10 张卡、30 点大本营。每回合各抽至多 3 张候选，秘密选 1 张同时上场；同位置卡牌同时行动、同时结算。先打掉对方大本营，或让对方场上全灭且牌堆为空，即获胜。<br><br>
-        <b>卡面：</b>「攻」是攻击力，「♥」是生命，「费」是费用；「普攻」是普通攻击，「部署」是上场，「登场」是进场时。
+        <b>怎么玩：</b>双方各带 1–10 张卡、30 点大本营；每回合从候选中秘密锁定 1 张，双方同时部署，按位置同时登记、统一结算。目标是摧毁对方大本营。<br><br>
+        <b>术语：</b>「攻」是攻击力，「♥」是生命，「费」是费用；「部署」是把卡牌放到战场，「登场」是卡牌进入战场时；「准备状态」是登场当回合不能主动出手；「牌堆」是未上场的卡，「墓地」是已阵亡的卡。
       </div>
 
       <section class="rp-sec">
         <h3><span>01</span> 组牌</h3>
         <ul>
-          <li>10 张卡，总费用 ≤ 50；同名最多 3 张。锁定后本局不能再改。</li>
+          <li>1–10 张卡，至少 1 张；总费用 ≤ 50；同名最多 3 张。锁定后本局不能再改。</li>
           <li>选牌页可按分类筛选；长按卡牌可查看完整技能。</li>
         </ul>
       </section>
@@ -3301,19 +3318,19 @@ function closeWxGuide(){
         <ol class="rp-ol">
           <li><b>秘密选牌：</b>双方各抽至多 3 张候选，各选 1 张并点「秘密锁定」；锁定前可改，对方看不到你的选择。</li>
           <li><b>同时揭晓：</b>双方都锁定后，卡牌同时落到各自最左空位。</li>
-          <li><b>同位置行动：</b>位置 1→5，同一位置双方同时行动、同时结算。</li>
+          <li><b>同位置行动：</b>同一位置双方同时登记行动，再统一结算。</li>
           <li>战场已满或牌堆为空时，该方自动跳过部署；另一方正常选牌。</li>
         </ol>
-        <div class="rp-note">登场回合为<b>准备状态</b>：不能放主动技能、不能普攻，但仍可被攻击；「登场时」技能照常触发。带「突袭」的卡例外，会立即行动一次。</div>
+        <div class="rp-note">登场回合为<b>准备状态</b>：不能使用主动技能、不能普攻，但仍可被攻击；「登场时」技能照常触发。带「突袭」的卡例外，会立即行动一次。</div>
       </section>
 
       <section class="rp-sec">
         <h3><span>03</span> 结算顺序</h3>
         <ol class="rp-ol">
-          <li><b>回合开始：</b>只处理失明；中毒要等该卡本回合行动时再触发。</li>
-          <li><b>按位置行动：</b>位置 1→5。双方先结算中毒，再登记主动技能与普攻；登记完后统一结算治疗、控制、属性变化、伤害、阵亡与亡语。</li>
-          <li><b>同位置：</b>没有先后手；本次行动中获得的攻击力加成，立即参与这次结算。</li>
-          <li><b>回合末：</b>处理逐退、向左补位；正常对局双方大本营各回复 5 点，上限 30。</li>
+          <li><b>回合开始：</b>处理准备状态、眩晕与失明计时；中毒要等该卡本回合行动时再触发。</li>
+          <li><b>按位置推进：</b>位置 1→5；同一位置双方先结算中毒，再同时登记主动技能与普攻，没有先后手。</li>
+          <li><b>本次结算：</b>同一位置登记完后，按固定顺序统一应用：先治疗，再结算大本营伤害、控制与属性变化，最后结算卡牌伤害、阵亡与亡语。攻击力加成：技能阶段获得的，本批次普攻立刻使用；命中伤害结算后获得的，从下一批次起生效，不回溯已登记的普攻。</li>
+          <li><b>回合末：</b>正常对局先让双方大本营各回复 5 点（上限 30），再处理逐退与向左补位；双方场上全灭且牌堆为空时进入疲劳，不再回血。</li>
         </ol>
         <div class="rp-note">「同时」指同一批登记后统一结算，不是动画同步。治疗先结算，但已经登记的伤害仍会扣除；治疗只能补生命，不能撤销伤害。</div>
       </section>
@@ -3321,14 +3338,13 @@ function closeWxGuide(){
       <section class="rp-sec">
         <h3><span>04</span> 伤害与状态</h3>
         <ul>
-          <li>伤害分<b>普攻伤害</b>和<b>技能伤害</b>；正常命中最低 1 点；虚无、幻步、失明落空、法反等完全免伤的情况不造成伤害。</li>
+          <li>伤害分<b>普攻伤害</b>和<b>技能伤害</b>；正常命中最低 1 点；虚无、幻步、失明落空、法反、荆棘等完全免伤的情况不造成伤害。</li>
           <li><b>硬甲</b>让每次伤害减去技能等级（最低 1 点），普攻和技能都生效，同名只取最高；<b>庇护</b>把伤害固定为 1 点；<b>虚无</b>挡非虚无单位的普攻；<b>穿甲</b>无视硬甲和庇护，普攻同时无视荆棘，但普攻仍不能穿透虚无。</li>
           <li>只有普攻打空位能伤到大本营；技能伤害只作用于卡牌。</li>
-          <li><b>眩晕</b>：下回合不能行动，回合数不叠加。<b>失明</b>：下回合普攻 50% 落空，不叠层。<b>中毒</b>：该卡行动时受 1 点技能伤害，不叠层、持续时间取较长；被眩晕或准备而无法行动时不触发，持续时间也不减少。</li>
+          <li><b>眩晕</b>：下回合不能行动；已眩晕时不再叠加，也不会延长。<b>失明</b>：下回合普攻 50% 落空，不叠层。<b>中毒</b>：该卡行动时受 1 点技能伤害，不叠层、持续时间取较长；被眩晕或处于准备状态而无法行动时不触发，持续时间也不减少。</li>
           <li><b>净体</b>免疫中毒、眩晕、失明、破甲、挫锐、威压、逐退；不免疫伤害。</li>
-          <li><b>战旗</b>光环只取最高等级；同名光环不叠加。</li>
-          <li><b>法反 / 荆棘</b>：自身免伤并反弹实际伤害；反弹仍受攻击者减伤影响；法反只反主动技能，荆棘只反普攻，穿甲普攻不触发荆棘；反弹不取消眩晕等控制。</li>
-          <li><b>逐退 / 招魂 / 回魂</b>：以初始状态回牌堆；逐退在回合末处理，目标已阵亡则失效。</li>
+          <li><b>法反</b>：受到敌方主动技能直接伤害时免伤，并反弹实际伤害；<b>荆棘</b>：受到普攻时免伤，并反弹实际伤害。反弹仍受攻击者减伤影响，不二次反弹；法反只反主动技能，荆棘只反普攻，穿甲普攻不触发荆棘；反弹不取消眩晕等控制。</li>
+          <li><b>逐退 / 招魂 / 回魂</b>：都以初始状态进入牌堆；逐退在回合末处理，目标已阵亡则失效。</li>
         </ul>
       </section>
 
@@ -3350,9 +3366,9 @@ function closeWxGuide(){
   <h2>联机对战 · 双人对局</h2>
   <div class="net-card">
     <div class="net-field" id="netServerRow">
-      <label for="netServer">中继服务器</label>
+      <label for="netServer">服务器</label>
       <input id="netServer" type="text" spellcheck="false" placeholder="wss://你的服务器/ws">
-      <div class="net-hint" id="netServerHint">本地文件打开时填服务器地址；用网站打开会自动连本站。</div>
+      <div class="net-hint" id="netServerHint">本地文件打开时填写；用网站打开会自动连本站。</div>
     </div>
     <div class="net-side" id="netSidePick">
       <span class="net-side-label">房主身份</span>
@@ -3361,7 +3377,7 @@ function closeWxGuide(){
         <button type="button" id="netSide2" onclick="setNetHostSide(2)">🔴 红方</button>
         <button type="button" id="netSide0" onclick="setNetHostSide(0)">👁 观战</button>
       </div>
-      <div class="net-side-hint" id="netSideHint">房主先选阵营；观战不占对局席。双方同时秘密选牌，锁定后同位置同时结算。</div>
+      <div class="net-side-hint" id="netSideHint">房主先选身份；观战不占对局席。</div>
     </div>
     <button class="btn-online net-create" id="netCreateBtn" onclick="netCreate()">创建房间<small>你当房主 · 可选蓝 / 红 / 观战 · 4 位房号</small></button>
     <div class="net-join" id="netJoinRow">
@@ -3379,7 +3395,7 @@ function closeWxGuide(){
       <div class="net-seats" id="netSeats" aria-label="房间座位"></div>
       <div class="net-role-pick hide" id="netRolePick">
         <div class="net-role-title">选择身份</div>
-        <div class="net-role-sub" id="netRoleSub">房主已选阵营，请选择你的身份。</div>
+        <div class="net-role-sub" id="netRoleSub">房主已选身份，请选择你的身份。</div>
         <div class="net-role-actions">
           <button type="button" class="net-role-btn side-p1" id="netPickBlue" onclick="netPickSide(1)">
             <span class="nr-ico" aria-hidden="true">🔵</span><b>蓝方</b><small>秘密同时选牌</small>
@@ -3394,7 +3410,7 @@ function closeWxGuide(){
       </div>
       <div class="net-peer" id="netPeer">等待对方加入…</div>
     </div>
-    <div class="net-note">每房最多 4 人。房主执蓝 / 红：1 名对手 + 2 个观战席；房主观战：2 名玩家 + 1 个观战席。房主负责结算，掉线超时后由在线玩家接管；观战可看完整对局并发表情。</div>
+    <div class="net-note">每房最多 4 人：房主执蓝 / 红时，1 名对手 + 2 个观战席；房主观战时，2 名玩家 + 1 个观战席。房主负责结算；开局后掉线超时，由在线玩家接管。</div>
     <button class="btn-back net-back" onclick="netBackToMode()">返回模式页</button>
   </div>
 </div>
@@ -3426,7 +3442,7 @@ function closeWxGuide(){
   </div>
   <div class="draft-player-tag" id="draftPlayerTag"></div>
   <h2>组建卡组</h2>
-  <div class="draft-info">已选 <b id="draftCount">0</b>/<span id="draftSize">10</span> 张 · <span id="draftSameLabel">同名 ≤</span><span id="draftSame">3</span> · 费用 <b id="draftCost">0</b>/<span id="draftMaxCost">50</span></div>
+  <div class="draft-info">已选 <b id="draftCount">0</b> 张 / 最多 <span id="draftSize">10</span> 张 · <span id="draftSameLabel">同名 ≤</span><span id="draftSame">3</span> · 费用 <b id="draftCost">0</b>/<span id="draftMaxCost">50</span></div>
   <div class="draft-budget"><i id="draftBudgetFill"></i></div>
   <div class="draft-filter" id="draftFilter"></div>
   <div id="tutorDraftTip" class="tutor-tip hide"></div>
@@ -3552,7 +3568,7 @@ function closeWxGuide(){
 <div id="sideMask" class="confirm-mask hide" onclick="onSideMaskClick(event)">
   <div class="confirm-box side-box">
     <div class="confirm-title">选择人机阵营</div>
-    <div class="confirm-desc">选择你要执的阵营。双方同时秘密选牌，锁定后同位置同时结算。</div>
+    <div class="confirm-desc">选择你要执的阵营。</div>
     <div class="side-choices">
       <button type="button" class="side-choice p1" onclick="startSingle(1)">
         <b>🔵 蓝方</b><span>秘密同时选牌</span>
@@ -3574,7 +3590,7 @@ const ACT_TRIG = ['ACT', 'DEPLOY', 'ENDACT'];
 
 const SKILL_DEFS = {
   S02:{ name:'流矢', trig:'ACT', short:'行动时：对随机 1 名敌人造成 {L} 点技能伤害', text:'行动时：对随机 1 名敌人造成 {L} 点技能伤害。' },
-  S07:{ name:'斩首', trig:'ACT', short:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害', text:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害；生命并列时随机选择。' },
+  S07:{ name:'斩首', trig:'ACT', short:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害', text:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害；按本回合行动开始时的生命值判定，同批次技能伤害不参与比较，生命并列时随机选择。' },
   S28:{ name:'殉爆', trig:'DEATH', short:'阵亡时：对敌方全体存活单位各造成 {L} 点技能伤害', text:'阵亡时：对敌方全体存活单位各造成 {L} 点技能伤害（最低 1 点）；可连锁触发亡语，不伤害大本营。' },
   S03:{ name:'燎原', trig:'ACT', short:'行动时：对敌方全体各造成 {L} 点技能伤害', text:'行动时：对敌方全体各造成 {L} 点技能伤害（每份最低 1 点）。' },
   S49:{ name:'穿甲', trig:'PASSIVE', short:'常驻：普攻与技能伤害无视硬甲、庇护；普攻无视荆棘；普攻无法穿透虚无', text:'常驻：自身造成的普攻与技能伤害无视硬甲、庇护等减伤效果；普攻同时无视荆棘；普攻无法穿透虚无（技能伤害不受虚无影响）；命中时实际伤害最低 1 点，被完全免伤或法反时除外。' },
@@ -3588,11 +3604,11 @@ const SKILL_DEFS = {
   S43:{ name:'迷魂', trig:'COMBAT', short:'普攻命中卡牌，或受到卡牌普攻命中时：使对方下回合普攻 50% 落空', text:'普攻命中卡牌，或受到卡牌普攻命中时：使对方下回合普攻有 50% 概率落空；虚无、幻步、失明落空不触发；被荆棘挡下 0 伤仍算命中并触发；同一位置互打可分别触发，失明只刷新不叠加；净体免疫。' },
   S18:{ name:'破甲', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：目标生命上限永久 −{L}', text:'普攻命中卡牌并造成伤害时：目标生命上限永久 −{L}，超出部分在回合末裁掉；净体免疫；被闪避、失明落空、虚无挡下或荆棘挡下 0 伤不触发。' },
   S30:{ name:'威压', trig:'DEPLOY', short:'登场时：正对面敌人永久 -{L} 攻击力', text:'登场时：正对面敌人永久 −{L} 攻击力，按登场后的实时位置判定；净体免疫；空位不触发。' },
-  S40:{ name:'挫锐', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：目标永久 −{L} 攻击力、−{L} 生命上限', text:'普攻命中卡牌并造成伤害时：目标永久 −{L} 攻击力、−{L} 生命上限；净体免疫；被闪避、失明落空、虚无挡下或荆棘挡下 0 伤不触发。' },
+  S40:{ name:'挫锐', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：目标永久 −{L} 攻击力、−{L} 生命上限', text:'普攻命中卡牌并造成伤害时：目标永久 −{L} 攻击力、−{L} 生命上限，超出部分在回合末裁掉；净体免疫；被闪避、失明落空、虚无挡下或荆棘挡下 0 伤不触发。' },
   S04:{ name:'缚魂', trig:'ACT', short:'行动时：随机 1 名敌人受 {L} 点技能伤害，50% 眩晕 1 回合', text:'行动时：随机 1 名敌人受到 {L} 点技能伤害，并有 50% 概率眩晕 1 回合；净体免疫。' },
   S36:{ name:'易位', trig:'ACT', short:'行动时：与随机 1 名其他友军交换位置', text:'行动时：与随机 1 名其他友军交换位置，按新位置结算本次技能与普攻；无友军不触发。' },
   S10:{ name:'定身', trig:'ACT', short:'行动时：随机 1 名敌人 75% 概率眩晕 1 回合', text:'行动时：随机 1 名敌人有 75% 概率眩晕 1 回合，不造成伤害；净体免疫。' },
-  S16:{ name:'逐退', trig:'ACT', short:'行动时：使正对面的敌人以初始状态返回对方牌堆', text:'行动时：正对面敌人清除全部加成和状态后回到对方牌堆；净体免疫；空位不触发。' },
+  S16:{ name:'逐退', trig:'ACT', short:'行动时：标记正对面敌人（不禁止其本回合行动）；回合末存活才清状态回牌堆，阵亡则失效', text:'行动时：标记正对面的敌人，本回合不禁止其行动（其若处于眩晕或准备状态，仍按原状态处理）；本回合结束时，若其仍存活，清除全部加成和状态后以初始状态回到对方牌堆；若其本回合已阵亡，则逐退失效；净体免疫；空位不触发。' },
   S44:{ name:'迷雾', trig:'ACT', short:'行动时：敌方全体下回合普攻 50% 落空', text:'行动时：敌方全体下回合普攻有 50% 概率落空；净体免疫。' },
   S35:{ name:'震慑', trig:'ACT', short:'行动时：敌方全体各 50% 概率眩晕 1 回合', text:'行动时：敌方全体各有 50% 概率眩晕 1 回合，不造成伤害；净体免疫。' },
   S05:{ name:'霜爆', trig:'ACT', short:'行动时：敌方全体各受 {L} 点技能伤害，50% 眩晕 1 回合', text:'行动时：敌方全体各受到 {L} 点技能伤害，并各有 50% 概率眩晕 1 回合；净体免疫。' },
@@ -3600,19 +3616,19 @@ const SKILL_DEFS = {
   S09:{ name:'瘟雾', trig:'ACT', short:'行动时：敌方全体中毒，行动时 1 点，持续 {L} 回合', text:'行动时：敌方全体中毒，目标每次行动时受到 1 点技能伤害，持续 {L} 回合；净体免疫。' },
   S42:{ name:'蓄势', trig:'HITCARD', short:'普攻命中卡牌时：本次攻击额外 +{L} 攻击力；闪避/失明/虚无不消耗，荆棘会消耗', text:'普攻命中卡牌时：本次攻击额外 +{L} 攻击力；命中卡牌后失效；被闪避、失明落空或虚无挡下不消耗；被荆棘挡下算命中并消耗；打空位大本营不消耗，也不加攻击力。' },
   S14:{ name:'血祭', trig:'ACT', short:'行动时：我方随机 1 名存活单位受 {L} 点技能伤害，并永久 +{L} 攻击力', text:'行动时：对我方随机 1 名存活单位（含自身）造成 {L} 点技能伤害（受其减伤影响），并使其永久 +{L} 攻击力；攻击力加成本回合立即生效。' },
-  S24:{ name:'愈勇', trig:'HURTDMG', short:'被卡牌普攻命中并受到伤害时：攻击力 +{L}（永久）', text:'被卡牌普攻命中并受到伤害时：自身永久 +{L} 攻击力；技能伤害、未命中（虚无、失明、幻步）或 0 伤不触发。' },
-  S39:{ name:'战意', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：自身攻击力永久 +{L}', text:'普攻命中卡牌并造成伤害时：自身永久 +{L} 攻击力；技能伤害、未命中（虚无、失明、幻步）或 0 伤不触发。' },
+  S24:{ name:'愈勇', trig:'HURTDMG', short:'被卡牌普攻命中并受到伤害时：攻击力 +{L}（永久）', text:'被卡牌普攻命中并受到伤害时：自身永久 +{L} 攻击力；加成从下一批次起生效，不回溯已登记的普攻；技能伤害、未命中（虚无、失明、幻步）或 0 伤不触发。' },
+  S39:{ name:'战意', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：自身攻击力永久 +{L}', text:'普攻命中卡牌并造成伤害时：自身永久 +{L} 攻击力；加成从下一批次起生效，不回溯已登记的普攻；技能伤害、未命中（虚无、失明、幻步）或 0 伤不触发。' },
   S01:{ name:'血怒', trig:'COND', short:'当前生命低于生命上限 50% 时：攻击力 +{L}', text:'在场且当前生命低于生命上限的 50% 时：攻击力 +{L}；回到 50% 及以上时失效。' },
-  S50:{ name:'舍身', trig:'ACT', short:'行动时：对正对面敌人造成自身攻击力 2 倍的技能伤害，自身受该次实际伤害一半的反噬', text:'行动时：对正对面敌人造成自身攻击力 2 倍的技能伤害，随后自身受到该次实际伤害一半的反噬，向上取整。' },
+  S50:{ name:'舍身', trig:'ACT', short:'行动时：对正对面敌人造成自身攻击力 2 倍的技能伤害，自身受该次实际伤害一半的反噬', text:'行动时：对正对面敌人造成自身攻击力 2 倍的技能伤害，随后自身受到该次实际伤害一半的反噬（受自身减伤影响），向上取整。' },
   S15:{ name:'战嚎', trig:'ACT', short:'行动时：我方全体各受 {L} 点技能伤害，并各永久 +{L} 攻击力', text:'行动时：我方全体（含自身）各受到 {L} 点技能伤害（受各自减伤影响），并各永久 +{L} 攻击力；攻击力加成本回合立即生效。' },
   S20:{ name:'吞噬', trig:'OPPDIE', short:'正对面敌人阵亡后：永久 +{L} 攻击力、+{L} 生命上限，并回复 {L} 点生命', text:'正对面敌人阵亡后：自身永久 +{L} 攻击力、+{L} 生命上限；仍存活则回复 {L} 点生命；同一轮同时阵亡也加成，已阵亡不回血。' },
   S19:{ name:'复仇', trig:'ALLYDIE', short:'每有 1 名友军阵亡：自身攻击力永久 +{L}', text:'友军阵亡时：每阵亡 1 名友军，自身永久 +{L} 攻击力；只对存活复仇者生效；自身阵亡不触发。' },
   S31:{ name:'战旗', trig:'AURA', short:'在场时：其他友军各 +{L} 攻击力（不叠加）', text:'常驻：其他友军各 +{L} 攻击力；自身不吃加成，离场失效；多张只取最高等级。' },
   S45:{ name:'群威', trig:'AURA', short:'在场时：我方每有 1 个存活单位，自身攻击力 +{L}', text:'常驻：我方每有 1 个存活单位（含自身），自身攻击力 +{L}；实时更新；不计算敌方。' },
-  S48:{ name:'突袭', trig:'DEPLOY', short:'登场时：按所在位置立即行动一次', text:'登场时：按所在位置立即行动一次（先技能后普攻），本回合后续不再行动；不额外消耗下回合行动。' },
+  S48:{ name:'突袭', trig:'DEPLOY', short:'部署后本回合按所在位置立即行动一次（先技能后普攻）', text:'部署后本回合按所在位置立即行动一次（先技能后普攻）；本回合后续不再行动；不额外消耗下回合行动。' },
   S11:{ name:'抚伤', trig:'ACT', short:'行动时：为我方生命最低的单位回复 {L} 点生命', text:'行动时：为我方当前生命最低单位（含自身，并列随机）回复 {L} 点生命；不选已阵亡单位。' },
-  S17:{ name:'嗜血', trig:'DEAL', short:'普攻对卡牌造成伤害后：回复与本次实际伤害相同的生命', text:'普攻对卡牌造成伤害后：回复与本次实际伤害相同的生命；技能伤害不触发。' },
-  S06:{ name:'汲血', trig:'ACT', short:'行动时：对正对面敌人造成 {L} 点技能伤害，当场回复等量生命', text:'行动时：对正对面敌人造成 {L} 点技能伤害，并按实际伤害当场回复自身生命；空位不触发。' },
+  S17:{ name:'嗜血', trig:'DEAL', short:'普攻命中卡牌并造成伤害时：回复与本次实际伤害相同的生命', text:'普攻命中卡牌并造成伤害时：回复与本次实际伤害相同的生命；技能伤害不触发。' },
+  S06:{ name:'汲血', trig:'ACT', short:'行动时：对正对面敌人造成 {L} 点技能伤害，并按实际伤害回复自身生命', text:'行动时：对正对面敌人造成 {L} 点技能伤害，并按实际伤害回复自身生命；空位不触发。' },
   S26:{ name:'再生', trig:'ACT', short:'行动时：回复 {L} 点生命（不超过上限）', text:'行动时：回复 {L} 点生命；不超过生命上限。' },
   S27:{ name:'回魂', trig:'DEATH', short:'阵亡时：50% 概率以初始状态重新加入己方牌堆', text:'阵亡时：50% 概率以初始状态回到牌堆，可再次部署。' },
   S13:{ name:'招魂', trig:'DEPLOY', short:'登场时：从己方墓地随机 {L} 张卡以初始状态加入牌堆', text:'登场时：从墓地随机选取至多 {L} 张阵亡卡，以初始状态加入牌堆，取出的卡从墓地移除；不足时取全部。' },
@@ -3734,7 +3750,7 @@ const SKILL_ARCH = {
 
 const TRIG_LABEL = {
   COND:'条件 · 在场时', ACT:'行动时', DEPLOY:'登场时', ENDACT:'行动结束后',
-  ATTACK:'普攻命中并造成伤害时', HITCARD:'普攻命中卡牌时', DEAL:'普攻对卡牌造成伤害后', HURTDMG:'被卡牌普攻命中并受到伤害时', ALLYDIE:'友军阵亡时', OPPDIE:'正对面敌人阵亡后',
+  ATTACK:'普攻命中并造成伤害时', HITCARD:'普攻命中卡牌时', DEAL:'普攻命中并造成伤害时', HURTDMG:'被卡牌普攻命中并受到伤害时', ALLYDIE:'友军阵亡时', OPPDIE:'正对面敌人阵亡后',
   IMMUNE:'常驻 · 免疫', SKILLHURT:'受到敌方主动技能直接伤害时', DR:'常驻 · 减伤',
   HURT:'被普攻命中时', DMG:'受到伤害时', DEATH:'阵亡时', AURA:'常驻 · 光环',
   DODGE:'被普攻命中判定时', PASSIVE:'常驻', COMBAT:'普攻命中/被命中时',
@@ -3751,22 +3767,22 @@ const CARD_POOL = [
   { id:'c58', name:'厚皮怪', atk:3, hp:8, cost:3, skills:[{s:'S23',lv:1}] },
   { id:'c59', name:'铁布衫', atk:3, hp:9, cost:3, skills:[{s:'S21',lv:1}] },
 
-  { id:'c04', name:'不死鸟', atk:1, hp:3, cost:5, skills:[{s:'S28',lv:2}, {s:'S27',lv:1}] },
+  { id:'c04', name:'不死鸟', atk:2, hp:4, cost:5, skills:[{s:'S28',lv:2}, {s:'S27',lv:1}] },
   { id:'c05', name:'炸药包', atk:2, hp:5, cost:3, skills:[{s:'S29',lv:1}, {s:'S28',lv:2}] },
 
-  { id:'c06', name:'滑头鬼', atk:3, hp:6, cost:3, skills:[{s:'S33',lv:1}] },
-  { id:'c07', name:'反弹镜', atk:3, hp:9, cost:5, skills:[{s:'S22',lv:1}] },
-  { id:'c08', name:'刺猬球', atk:1, hp:3, cost:7, skills:[{s:'S25',lv:1}] },
-  { id:'c09', name:'透明人', atk:1, hp:3, cost:5, skills:[{s:'S47',lv:1}] },
+  { id:'c06', name:'滑头鬼', atk:3, hp:7, cost:3, skills:[{s:'S33',lv:1}] },
+  { id:'c07', name:'反弹镜', atk:4, hp:8, cost:5, skills:[{s:'S22',lv:1}] },
+  { id:'c08', name:'刺猬球', atk:0, hp:3, cost:7, skills:[{s:'S25',lv:1}] },
+  { id:'c09', name:'透明人', atk:1, hp:4, cost:5, skills:[{s:'S47',lv:1}] },
   { id:'c10', name:'大盾兵', atk:2, hp:6, cost:5, skills:[{s:'S34',lv:1}] },
   { id:'c11', name:'不服输', atk:3, hp:8, cost:3, skills:[{s:'S24',lv:2}] },
 
   { id:'c12', name:'铁金刚', atk:3, hp:6, cost:9, skills:[{s:'S23',lv:2}, {s:'S24',lv:2}] },
   { id:'c13', name:'免控将', atk:4, hp:8, cost:7, skills:[{s:'S21',lv:1}, {s:'S39',lv:2}] },
-  { id:'c14', name:'鬼火师', atk:1, hp:3, cost:9, skills:[{s:'S47',lv:1}, {s:'S03',lv:1}] },
+  { id:'c14', name:'鬼火师', atk:0, hp:3, cost:9, skills:[{s:'S47',lv:1}, {s:'S03',lv:1}] },
 
   { id:'c15', name:'迷糊雾', atk:3, hp:8, cost:3, skills:[{s:'S43',lv:1}] },
-  { id:'c16', name:'破甲兵', atk:3, hp:9, cost:3, skills:[{s:'S18',lv:3}] },
+  { id:'c16', name:'破甲兵', atk:4, hp:8, cost:3, skills:[{s:'S18',lv:3}] },
   { id:'c17', name:'压场王', atk:3, hp:8, cost:5, skills:[{s:'S30',lv:3}] },
   { id:'c18', name:'泄气包', atk:4, hp:8, cost:5, skills:[{s:'S40',lv:2}] },
   { id:'c19', name:'锁魂灯', atk:2, hp:6, cost:3, skills:[{s:'S04',lv:2}] },
@@ -3786,28 +3802,28 @@ const CARD_POOL = [
   { id:'c31', name:'斗志兵', atk:3, hp:9, cost:3, skills:[{s:'S39',lv:2}] },
   { id:'c32', name:'冲锋号', atk:6, hp:12, cost:5, skills:[{s:'S15',lv:2}] },
   { id:'c33', name:'大胃王', atk:4, hp:8, cost:5, skills:[{s:'S20',lv:2}] },
-  { id:'c54', name:'急先锋', atk:4, hp:8, cost:5, skills:[{s:'S48',lv:1}] },
-  { id:'c35', name:'扛旗手', atk:3, hp:6, cost:5, skills:[{s:'S31',lv:2}] },
+  { id:'c54', name:'急先锋', atk:3, hp:9, cost:5, skills:[{s:'S48',lv:1}] },
+  { id:'c35', name:'扛旗手', atk:3, hp:7, cost:5, skills:[{s:'S31',lv:2}] },
   { id:'c36', name:'鼓劲王', atk:3, hp:7, cost:5, skills:[{s:'S45',lv:1}] },
 
   { id:'c37', name:'拼命骑', atk:3, hp:7, cost:7, skills:[{s:'S50',lv:1}, {s:'S01',lv:3}] },
   { id:'c38', name:'冲阵骑', atk:2, hp:4, cost:5, skills:[{s:'S48',lv:1}, {s:'S50',lv:1}] },
-  { id:'c39', name:'复仇旗', atk:7, hp:14, cost:7, skills:[{s:'S15',lv:2}, {s:'S19',lv:2}] },
+  { id:'c39', name:'复仇旗', atk:6, hp:12, cost:7, skills:[{s:'S15',lv:2}, {s:'S19',lv:2}] },
   { id:'c40', name:'穿甲箭', atk:3, hp:6, cost:7, skills:[{s:'S02',lv:3}, {s:'S49',lv:1}] },
 
   { id:'c55', name:'破盾兵', atk:4, hp:8, cost:5, skills:[{s:'S49',lv:1}] },
   { id:'c42', name:'急救医', atk:3, hp:7, cost:3, skills:[{s:'S11',lv:2}] },
-  { id:'c43', name:'吸血刀', atk:3, hp:9, cost:5, skills:[{s:'S17',lv:1}] },
+  { id:'c43', name:'吸血刀', atk:3, hp:8, cost:5, skills:[{s:'S17',lv:1}] },
   { id:'c44', name:'吸血刺', atk:3, hp:6, cost:5, skills:[{s:'S06',lv:2}] },
   { id:'c45', name:'回血藤', atk:3, hp:6, cost:3, skills:[{s:'S26',lv:3}] },
-  { id:'c46', name:'招魂幡', atk:3, hp:9, cost:5, skills:[{s:'S13',lv:1}] },
+  { id:'c46', name:'招魂幡', atk:4, hp:8, cost:5, skills:[{s:'S13',lv:1}] },
 
   { id:'c48', name:'及时雨', atk:3, hp:7, cost:7, skills:[{s:'S12',lv:2}] },
   { id:'c49', name:'复活师', atk:3, hp:7, cost:7, skills:[{s:'S13',lv:1}, {s:'S27',lv:1}] },
-  { id:'c56', name:'讨债鬼', atk:3, hp:6, cost:7, skills:[{s:'S17',lv:1}, {s:'S19',lv:1}] },
+  { id:'c56', name:'讨债鬼', atk:3, hp:6, cost:7, skills:[{s:'S17',lv:1}, {s:'S19',lv:2}] },
   { id:'c50', name:'暴怒兽', atk:4, hp:10, cost:5, skills:[{s:'S29',lv:1}, {s:'S01',lv:3}] },
 
-  { id:'c53', name:'白板兵', atk:4, hp:7, cost:3, skills:[] },
+  { id:'c53', name:'白板兵', atk:4, hp:8, cost:3, skills:[] },
 ];
 
 CARD_POOL.forEach(c => {
@@ -3844,7 +3860,7 @@ function makeCard(id){
     ...base,
     skills: base._sk.map(s => ({...s})),
     instId: (makeCard._seq = (makeCard._seq || 0) + 1),
-    hp: base.hp, maxHp: base.hp,
+    hp: base.hp, maxHp: base.hp, baseMaxHp: base.hp,
     atkBase: base.atk, atkBonus: 0,
     alive:true, ready:false, stun:0, poison:0, blind:0, blinded:false,
     firstAtkDone:false, intercepted:false,
@@ -3965,7 +3981,7 @@ function resolveBattle(g, log, pendingActive){
 
     const sn = A.board.includes(target) ? 1 : 2;
     const srcSide = src ? (A.board.includes(src) ? 1 : 2) : 0;
-    
+
     const srcHasPierce = src && hasSkill(src, 'S49') && srcSide && srcSide !== sn &&
                          tg !== 'reflect' && tg !== 'thorns';
     const pierced = ignoreDr || srcHasPierce;
@@ -4046,7 +4062,7 @@ function resolveBattle(g, log, pendingActive){
               icon:icon || '✦', _p:Object.assign({iid:c.instId}, shown) });
     if(tag) P(tag);
   };
-  
+
   const patchCard = (c, patch, icon, tag, isDebuff, srcSide) => {
     if(!c) return;
     const targetSide = A.board.includes(c) ? 1 : 2;
@@ -4082,7 +4098,7 @@ function resolveBattle(g, log, pendingActive){
     }
   };
 
-  
+
   const processDeaths = (deaths) => {
     for(let round = 0; round < 32 && deaths.length; round++){
       const Pd = mkPending();
@@ -4095,13 +4111,14 @@ function resolveBattle(g, log, pendingActive){
         return { d, me, foe, pos: me.board.indexOf(d.c) };
       });
 
-      
+
       for(const r of rows){
         const { d, me } = r;
         fx.push({ t:'death', card:d.c.instId, side:d.n });
         P(`💀 ${d.c.name} 阵亡`);
-        if(g.grave) g.grave[d.n].push(d.c.id);
-        if(hasSkill(d.c, 'S27') && Math.random() < .5){
+        const revived = hasSkill(d.c, 'S27') && Math.random() < .5;
+        if(g.grave && !revived) g.grave[d.n].push(d.c.id);
+        if(revived){
           me.queue.push(makeCard(d.c.id));
           fx.push({ t:'buff', card:d.c.instId, side:d.n, icon:'🕯' });
           fx.push({ t:'sktrigger', card:d.c.instId, side:d.n, sid:'S27', skill:'回魂' });
@@ -4109,7 +4126,7 @@ function resolveBattle(g, log, pendingActive){
         }
       }
 
-      
+
       for(const r of rows){
         const { d, foe } = r;
         const boom = skillLv(d.c, 'S28');
@@ -4125,7 +4142,7 @@ function resolveBattle(g, log, pendingActive){
         }
       }
 
-      
+
       for(const r of rows){
         const { d, me } = r;
         me.board.forEach(t => {
@@ -4137,7 +4154,7 @@ function resolveBattle(g, log, pendingActive){
         });
       }
 
-      
+
       for(const r of rows){
         const { d, foe, pos } = r;
         if(pos < 0) continue;
@@ -4152,7 +4169,7 @@ function resolveBattle(g, log, pendingActive){
         }
       }
 
-      
+
       for(const r of rows){ if(r.pos >= 0) r.me.board[r.pos] = null; }
       if(Pd.size) apply(Pd);
       deaths = markDeaths();
@@ -4163,7 +4180,7 @@ function resolveBattle(g, log, pendingActive){
     apply(Pd);
     processDeaths(markDeaths());
   };
-  
+
   const tickPoison = (batch) => {
     if(!batch || !batch.length) return;
     const Pd = mkPending();
@@ -4197,28 +4214,31 @@ function resolveBattle(g, log, pendingActive){
   };
 
   const stunCard = (c, tag, prob, srcSide) => {
-    if(!c || !c.alive) return;
-    if(immuneNote(c, '眩晕')) return;
-    if(prob != null && Math.random() >= prob){ P(`💫 ${c.name} 躲过了控制`); return; }
+    if(!c || !c.alive) return false;
+    if(immuneNote(c, '眩晕')) return false;
+    if(prob != null && Math.random() >= prob){ P(`💫 ${c.name} 躲过了控制`); return false; }
     if((c.stun || 0) > 0 || c.intercepted){
       P(`💫 ${c.name} 已处于眩晕，眩晕回合数不叠加`);
-      return;
+      return false;
     }
     patchCard(c, { stun:1 }, '💫', tag || `💫 ${c.name} 眩晕 1 回合（下回合无法行动）`, true, srcSide);
+    return true;
   };
 
   const poisonCard = (c, turns, tag, srcSide) => {
-    if(!c || !c.alive) return;
-    if(immuneNote(c, '中毒')) return;
+    if(!c || !c.alive) return false;
+    if(immuneNote(c, '中毒')) return false;
     const total = Math.max(c.poison || 0, turns);
     patchCard(c, { poison:total }, '☠', tag || `☠ ${c.name} 中毒 ${total} 回合（行动时 1 点）`, true, srcSide);
+    return true;
   };
 
   const blindCard = (c, turns, tag, srcSide) => {
-    if(!c || !c.alive) return;
-    if(immuneNote(c, '失明')) return;
+    if(!c || !c.alive) return false;
+    if(immuneNote(c, '失明')) return false;
     const total = Math.max(c.blind || 0, turns);
     patchCard(c, { blind:total }, '🌫', tag || `🌫 ${c.name} 失明 ${total} 回合（普攻 50% 落空）`, true, srcSide);
+    return true;
   };
 
   const aliveArr = bd => bd.filter(x => x && x.alive);
@@ -4239,15 +4259,14 @@ function resolveBattle(g, log, pendingActive){
     if(c.justDeployed){
       c.ready = false;
       P(hasSkill(c, 'S48')
-        ? `⏳ ${SN(n)}【${c.name}】准备中；「突袭」将立即行动一次`
-        : `⏳ ${SN(n)}【${c.name}】准备中：本回合不能出手，可被攻击`);
+        ? `⏳ ${SN(n)}【${c.name}】准备状态；「突袭」将立即行动一次`
+        : `⏳ ${SN(n)}【${c.name}】准备状态：本回合不能出手，可被攻击`);
     } else {
       if(c.stun > 0){ c.stun--; c.intercepted = true; P(`💫 ${c.name} 眩晕中，本回合无法行动`); }
       c.ready = true;
     }
   }
 
-  
 
   for(const pair of boardPairs()){
     for(const { n, c } of pair){
@@ -4260,7 +4279,7 @@ function resolveBattle(g, log, pendingActive){
       } else c.blinded = false;
     }
   }
-  
+
   pend = mkPending();
 
   const deployList = [...(pendingActive || [])]
@@ -4377,14 +4396,10 @@ function resolveBattle(g, log, pendingActive){
     if(profile && profile.charged){ c.firstAtkDone = true; }
     const real = hit(pend, target, atk, 'atk', c, null, hasSkill(c, 'S49'));
 
-    if(hasSkill(c, 'S43')){
-      blindCard(target, 1, `🌫 迷魂：${target.name} 失明 1 回合`, n);
+    if(hasSkill(c, 'S43') && blindCard(target, 1, `🌫 迷魂：${target.name} 失明 1 回合`, n))
       fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S43', skill:'迷魂' });
-    }
-    if(hasSkill(target, 'S43')){
-      blindCard(c, 1, `🌫 迷魂：${c.name} 失明 1 回合`, 3-n);
+    if(hasSkill(target, 'S43') && blindCard(c, 1, `🌫 迷魂：${c.name} 失明 1 回合`, 3-n))
       fx.push({ t:'sktrigger', card:target.instId, side:3-n, sid:'S43', skill:'迷魂' });
-    }
     if(real > 0){
 
       const vamp = skillLv(c, 'S17');
@@ -4404,10 +4419,8 @@ function resolveBattle(g, log, pendingActive){
         fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S40', skill:'挫锐' });
       }
       const pv = skillLv(c, 'S08');
-      if(pv > 0){
-        poisonCard(target, pv, `☠ 淬毒：${target.name} 中毒 ${pv} 回合（行动时 1 点）`, n);
+      if(pv > 0 && poisonCard(target, pv, `☠ 淬毒：${target.name} 中毒 ${pv} 回合（行动时 1 点）`, n))
         fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S08', skill:'淬毒' });
-      }
       if(hasSkill(c, 'S18')){
         const L18 = skillLv(c, 'S18');
         if(!immuneNote(target, '破甲')){
@@ -4520,6 +4533,10 @@ function resolveBattle(g, log, pendingActive){
       fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S29', skill:'反噬' });
       P(`🩹 反噬：${c.name} 行动后失去 ${d} 点生命（无视减伤）`);
     }
+    if(c.justDeployed && hasSkill(c, 'S48')){
+      c.justDeployed = false;
+      c.ready = true;
+    }
   };
 
   const actionCards = [];
@@ -4620,7 +4637,7 @@ function resolveBattle(g, log, pendingActive){
 
   for(const b of bounce){
     if(!b.card.alive){
-      P(`🌀 逐退失效：${b.card.name} 本回合已阵亡，进入墓地`);
+      P(`🌀 逐退失效：${b.card.name} 本回合已阵亡`);
       continue;
     }
     const bd = boardOf(b.side).board, i = bd.indexOf(b.card);
@@ -4987,7 +5004,7 @@ const SND = {
             blip({ type:'sine', freq:300, to:620, dur:.14, gain:.06, delay:.1 }); },
   fatigue(){ blip({ type:'sawtooth', freq:70, to:48, dur:.34, gain:.1 });
              blip({ noise:true, freq:320, to:110, dur:.3, gain:.07, delay:.06, filter:'lowpass' }); },
-  
+
   blade(){ blip({ key:'blade:1', noise:true, freq:2400, to:520, dur:.13, gain:.09, filter:'bandpass', q:2.2 });
            blip({ key:'blade:2', type:'sawtooth', freq:310, to:110, dur:.15, gain:.05, delay:.01 }); },
   bow(){ blip({ key:'bow:1', type:'triangle', freq:980, to:260, dur:.12, gain:.09 });
@@ -5082,9 +5099,135 @@ SND.skillPreview = function(sid){
   }catch(e){}
 };
 
+const BGM = (() => {
+  const tracks = { menu:null, battle:null };
+  const levels = { menu:0.30, battle:0.26 };
+  const fadeMs = 650;
+  const fades = new WeakMap();
+  const pauseTokens = new WeakMap();
+  let active = '';
+  let enabled = true;
+  let unlocked = false;
+  let initialized = false;
+
+  function loadPref(){
+    try{ return localStorage.getItem('53-bgm') !== '0'; }catch(e){ return true; }
+  }
+  function savePref(){
+    try{ localStorage.setItem('53-bgm', enabled ? '1' : '0'); }catch(e){}
+  }
+  function updateButton(){
+    const btn = document.getElementById('bgmToggle');
+    if(!btn) return;
+    btn.textContent = enabled ? '🎵' : '🔇';
+    btn.classList.toggle('off', !enabled);
+    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    btn.setAttribute('aria-label', enabled ? '关闭背景音乐' : '开启背景音乐');
+    btn.title = enabled ? '关闭背景音乐' : '开启背景音乐';
+  }
+  function fade(audio, to, ms, after){
+    if(!audio) return;
+    const prev = fades.get(audio);
+    if(prev){ cancelAnimationFrame(prev.raf); fades.delete(audio); }
+    const from = Number(audio.volume) || 0;
+    const start = performance.now();
+    const duration = Math.max(1, ms || 1);
+    const state = { raf:0 };
+    fades.set(audio, state);
+    const tick = now => {
+      if(fades.get(audio) !== state) return;
+      const k = Math.min(1, Math.max(0, (now - start) / duration));
+      const v = from + (to - from) * k;
+      try{ audio.volume = Math.max(0, Math.min(1, v)); }catch(e){}
+      if(k < 1) state.raf = requestAnimationFrame(tick);
+      else { fades.delete(audio); if(after) after(); }
+    };
+    state.raf = requestAnimationFrame(tick);
+  }
+  function hardPause(audio){
+    if(!audio) return;
+    pauseTokens.set(audio, (pauseTokens.get(audio) || 0) + 1);
+    try{ audio.pause(); audio.currentTime = 0; audio.volume = 0; }catch(e){}
+  }
+  function pauseTrack(audio){
+    if(!audio) return;
+    const token = (pauseTokens.get(audio) || 0) + 1;
+    pauseTokens.set(audio, token);
+    fade(audio, 0, fadeMs);
+    setTimeout(() => {
+      if(pauseTokens.get(audio) !== token) return;
+      try{ audio.pause(); audio.currentTime = 0; audio.volume = 0; }catch(e){}
+    }, fadeMs + 20);
+  }
+  function playTrack(mode){
+    const audio = tracks[mode];
+    if(!audio) return;
+    for(const key of Object.keys(tracks)){
+      if(key !== mode) pauseTrack(tracks[key]);
+    }
+    active = mode;
+    pauseTokens.set(audio, (pauseTokens.get(audio) || 0) + 1);
+    try{
+      audio.volume = 0;
+      const p = audio.play();
+      if(p && p.catch) p.catch(() => { if(active === mode) active = ''; });
+      fade(audio, levels[mode] || 0.28, fadeMs);
+    }catch(e){ active = ''; }
+  }
+  function sync(force){
+    if(!initialized) init();
+    if(!unlocked || !enabled) return;
+    const mode = (typeof gameState !== 'undefined' && gameState === 'playing') ? 'battle' : 'menu';
+    if(force || active !== mode || !tracks[mode] || tracks[mode].paused) playTrack(mode);
+  }
+  function unlock(){
+    init();
+    unlocked = true;
+    if(!enabled) return;
+    if(!active || !tracks[active] || tracks[active].paused) sync(true);
+  }
+  function toggle(){
+    enabled = !enabled;
+    savePref();
+    updateButton();
+    if(!enabled){
+      active = '';
+      for(const audio of Object.values(tracks)) pauseTrack(audio);
+    }else{
+      if(unlocked) sync(true);
+      else unlock();
+    }
+  }
+  function init(){
+    if(initialized) return;
+    initialized = true;
+    enabled = loadPref();
+    tracks.menu = document.getElementById('bgmMenu');
+    tracks.battle = document.getElementById('bgmBattle');
+    for(const audio of Object.values(tracks)){
+      if(!audio) continue;
+      audio.volume = 0;
+      audio.loop = true;
+    }
+    updateButton();
+    const btn = document.getElementById('bgmToggle');
+    if(btn) btn.addEventListener('click', toggle);
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden){
+        for(const audio of Object.values(tracks)) hardPause(audio);
+      }else if(unlocked){
+        sync(true);
+      }
+    });
+  }
+  return { init, unlock, sync, toggle };
+})();
+BGM.init();
+
 function unlockAudio(){
   const c = ac();
   if(c && (c.state === 'suspended' || c.state === 'interrupted')){ try{ c.resume(); }catch(e){} }
+  BGM.unlock();
 }
 ['pointerdown','touchend','keydown'].forEach(ev =>
   document.addEventListener(ev, unlockAudio, { passive:true }));
@@ -5105,16 +5248,20 @@ const TUTORIAL_DECK_SIZE = 4;
 const TUTORIAL_MAX_COST  = 30;
 const TUTORIAL_MAX_SAME  = 1;
 const TUTORIAL_POOL_IDS  = ['c53','c01','c10','c02'];
-const TUTORIAL_AI_DECK_SIZE = 3;
+const TUTORIAL_POOL_COST = TUTORIAL_POOL_IDS.reduce((sum, id) => {
+  const card = CARD_POOL.find(c => c.id === id);
+  return sum + (card ? card.cost : 0);
+}, 0);
+const TUTORIAL_AI_DECK_SIZE = TUTORIAL_DECK_SIZE;
 
 const TUTOR_TOTAL = 8;
-const TUTOR_FLOW  = '每回合双方各抽至多 3 张候选并秘密锁定 1 张；同时揭晓后，按位置 1→5 登记技能与普攻，再统一结算，最后处理逐退、补位和大本营回复。';
+const TUTOR_FLOW  = '每回合双方各抽至多 3 张候选并秘密锁定 1 张；同时揭晓后，按位置 1→5 登记技能与普攻，再统一结算，最后处理大本营回复、逐退与补位。';
 const TUTOR_CLICK = {
-  '#draftPool .dc:not(.disabled)':'【卡池】里写着卡名的卡牌（黄色高亮那张）',
+  '#draftPool .dc:not(.disabled)':'【卡池】里可选的卡牌',
   '#btnConfirmDraft':'页面最下方【确认卡组】',
   '#btnDeckLock':'卡组确认框里的【🔒 锁定卡组】',
   '#btnDeckEdit':'卡组确认框里的【返回修改】',
-  '#handCards .hc:not(.off)':'【本回合候选】里的一张卡（黄色高亮那张，卡面写着技能说明）',
+  '#handCards .hc:not(.off)':'【本回合候选】里的一张卡（卡面写着技能说明）',
   '#btnConfirm':'控制区【秘密锁定：卡名 → 位置N】',
   '#tutorNarr':'下方【🎓 战斗解说】区（不用点，看就行）',
   '#btnResultAgain':'结算面板上的【🏠 返回模式页】'
@@ -5267,19 +5414,19 @@ function tutorInstruction(){
   if(gameState === 'draft'){
     const n = tempDraft.length;
     if(n === 0) return C(1, '选第 1 张卡',
-      '点【卡池】里的四张固定卡（白板兵 / 神箭手 / 大盾兵 / 补刀手），依次选入上方【已选卡位】；总费用 16，不会超预算。长按卡牌可以查看完整技能说明。',
-      '#draftPool .dc:not(.disabled)');
-    if(n < DS()) return C(2, '把卡组凑齐',
-      `已选 ${n}/${DS()} 张、费用 ${cost}/${MC()}。继续点【卡池】里高亮的卡牌，直到凑齐 ${DS()} 张；教学期间只放行高亮的按钮。`,
+      `点【卡池】里的 ${TUTORIAL_POOL_IDS.length} 张固定卡（白板兵 / 神箭手 / 大盾兵 / 补刀手），依次选入上方【已选卡位】；总费用 ${TUTORIAL_POOL_COST}，不会超预算。长按卡牌可以查看完整技能说明。`,
       '#draftPool .dc:not(.disabled)');
     if(deckConfirmOpen) return C(4, '核对并锁定卡组',
-      `再看一遍清单里的 ${DS()} 张卡和 ${cost} 费：确认无误就点【🔒 锁定卡组】，锁定后本局再也不能改；想换牌就点【返回修改】。`,
+      `再看一遍清单里的 ${tempDraft.length} 张卡和 ${cost} 费：确认无误就点【🔒 锁定卡组】，锁定后本局再也不能改；想换牌就点【返回修改】。`,
       '#btnDeckLock');
+    if(n < DS()) return C(2, '可以加牌，也可以确认',
+      `已选 ${n}/最多 ${DS()} 张、费用 ${cost}/${MC()}。至少 1 张就能确认；想多带几张就继续点高亮卡牌，教学期间只放行高亮的按钮。`,
+      '#btnConfirmDraft');
     return C(3, '再确认一次',
-      '卡组齐了 → 点页面最下方【确认卡组】，会弹出一张清单让你最后核对一次（教学期间只放行高亮的按钮）。', '#btnConfirmDraft');
+      '卡组已选好 → 点页面最下方【确认卡组】，会弹出一张清单让你最后核对一次（教学期间只放行高亮的按钮）。', '#btnConfirmDraft');
   }
   if(gameState === 'ended') return C(8, '教学完成',
-    `这一局走完了。点结算面板上的【🏠 返回模式页】回到主界面，就能选「联机对战 / 人机对战 / 同屏双人」开始正式对局（${CARD_POOL.length} 张卡 · ${DECK_SIZE} 张 / ${MAX_COST} 费）。`,
+    `这一局走完了。点结算面板上的【🏠 返回模式页】回到主界面，就能选「联机对战 / 人机对战 / 同屏双人」开始正式对局（${CARD_POOL.length} 张卡 · 1–${DECK_SIZE} 张 / ${MAX_COST} 费）。`,
     '#btnResultAgain');
   if(!g) return C(4, '教学准备中', '稍等，正在载入教学对局…', '');
   if(animating || g.turnPhase === 'resolve') return C(7, '看懂结算',
@@ -5291,7 +5438,7 @@ function tutorInstruction(){
   if(!canPlace) return C(5, '本回合无需部署',
     `${roundInfo}战场已满或牌堆为空，系统会自动跳过本回合部署，不用点任何按钮。`, '#tutorNarr');
   if(pendingIdx === null) return C(5, '从候选里选一张',
-    `${roundInfo}双方每回合同时从各自牌堆随机抽至多 ${OFFER_SIZE} 张候选；你只能从自己的候选里选 1 张。点其中一张（黄色高亮那张，卡面和战场上一样写着技能名、等级与效果），它会变成绿色高亮，表示已选中。`,
+    `${roundInfo}双方每回合同时从各自牌堆随机抽至多 ${OFFER_SIZE} 张候选；你只能从自己的候选里选 1 张。点其中一张，卡面会高亮；再点下方【秘密锁定】确认。`,
     '#handCards .hc:not(.off)');
   return C(6, '秘密锁定',
     `${roundInfo}点控制区【秘密锁定：卡名 → 位置N】。锁定后不可更改，对方看不到你的选择；双方都锁定后同时揭晓，双方锁定的卡同时落到各自最左空位，再进入同位置结算。`,
@@ -5491,7 +5638,6 @@ function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 function other(sideNo){ return sideNo === 1 ? 2 : 1; }
 function sideOf(sideNo){ return sideNo === 1 ? g.p1 : g.p2; }
 function sideName(n){ return n === 1 ? '蓝方' : n === 2 ? '红方' : '观战'; }
-function labelOf(sideNo){ return sideName(sideNo); }
 function shortOf(sideNo){ return sideName(sideNo); }
 function node(instId){
   const el = document.querySelector('[data-iid="' + instId + '"]');
@@ -5541,11 +5687,16 @@ function openCardSheet(c, opts){
   if(isInst && (!opts || opts.zone !== 'hand')){
     if(!c.alive) state.push('💀 已阵亡');
     else if(!c.ready) state.push(c.justDeployed && hasSkill(c, 'S48') ? '⚡ 突袭：本回合立即行动一次' : '⏳ 准备状态（本回合不能出手）');
-    if(c.stun > 0 || c.intercepted) state.push('💫 眩晕：下回合无法行动');
+    if(c.intercepted && c.stun > 0) state.push(`💫 眩晕：本回合无法行动，下回合仍眩晕（${c.stun} 回合）`);
+    else if(c.intercepted) state.push('💫 眩晕：本回合无法行动');
+    else if(c.stun > 0) state.push(`💫 眩晕：下回合无法行动（${c.stun} 回合）`);
     if(c.poison > 0) state.push(`☠ 中毒 ${c.poison} 回合`);
     if(c.blinded || c.blind > 0) state.push('🌫 失明：普攻 50% 落空');
-    if(c.atkBonus) state.push(`攻击力 +${c.atkBonus}`);
-    if(c.maxHp > c.hp && maxHp > c.maxHp) state.push(`♥ 生命上限 +${maxHp - c.maxHp}`);
+    if(c.atkBonus) state.push(`攻击力 ${c.atkBonus > 0 ? '+' : ''}${c.atkBonus}`);
+    const baseM = c.baseMaxHp || c.maxHp;
+    if(maxHp !== baseM) state.push(`♥ 生命上限 ${maxHp > baseM ? '+' : ''}${maxHp - baseM}`);
+    if(drOf(c)) state.push(`减伤 ${drOf(c)}`);
+    if(hasSkill(c, 'S34')) state.push('庇护：受到伤害降为 1');
   }
   const skillHtml = skills.map(sk => {
     const v = vfxOfSkill(sk) || {};
@@ -5666,7 +5817,7 @@ function syncBoardDom(ev){
       if(at) at.textContent = `攻${c.alive ? effAtk(c, ctx) : 0}`;
 
       let note = cell.querySelector('.cnote');
-      const buff = cell.querySelector('.cbuff');
+      let buff = cell.querySelector('.cbuff');
       if(!c.alive){
         if(note) note.remove();
         if(buff) buff.remove();
@@ -5684,6 +5835,15 @@ function syncBoardDom(ev){
           }
           if(note) note.textContent = ns.join(' ');
         } else if(note) note.remove();
+
+        const bt = buffTextOf(c);
+        if(bt){
+          if(!buff){
+            buff = document.createElement('div'); buff.className = 'cbuff';
+            const ci = cell.querySelector('.ci'); if(ci) ci.appendChild(buff);
+          }
+          if(buff) buff.textContent = bt;
+        } else if(buff) buff.remove();
       }
       const bar = cell.querySelector('.hpbar i');
       if(bar){
@@ -5750,7 +5910,7 @@ function openExitConfirm(mode){
   clearTimeout(autoTimer); autoTimer = null;
   $('confirmTitle').textContent = net ? '确认退出房间？' : tut ? '退出教学？' : '确认退出本局？';
   $('confirmDesc').textContent = net
-    ? '退出后本局立即结束，你会离开房间，对方会收到离开提示；想再玩需要重新创建 / 加入房间。'
+    ? '退出后本局立即结束，你会离开房间，对方会收到离开提示；想再玩需要重新创建或加入房间。'
     : tut ? '教学进度不会保存，回到模式页后可重新选择「新手教学」。点「继续教学」则原地接着学。'
           : '当前对局进度不会保存，返回后会回到模式页重新选牌。自动演示会暂时停下，点「继续对局」即恢复。';
   $('confirmOk').textContent = net ? '退出房间' : tut ? '确认退出教学' : '确认退出';
@@ -5838,6 +5998,7 @@ function backToMode(){
   if($('btnResultUndo')) $('btnResultUndo').classList.remove('hide');
   updateTutorTip();
   gameState = 'mode-select';
+  BGM.sync();
   $('battlePanel').classList.add('hide');
   $('resultPanel').classList.add('hide');
   $('draftPanel').classList.add('hide');
@@ -6042,6 +6203,7 @@ function beginDraft(){
   closeExitConfirm();
   closeDeckConfirm(); draftLocked = false;
   gameState = 'draft';
+  BGM.sync();
   draftPhase = 0;
   p1Draft = []; p2Draft = []; tempDraft = [];
   draftFilter = '全部';
@@ -6055,14 +6217,14 @@ function beginDraft(){
 
 function renderDraft(){
   const tag = $('draftPlayerTag');
-  const isP1 = draftPhase === 0;
-  const myP1 = netIsOnline() ? NET.mySide === 1 : (isAI ? humanSide === 1 : isP1);
-  tag.className = `draft-player-tag ${myP1 ? 'p1' : 'p2'}`;
+  const isBlueDraft = draftPhase === 0;
+  const isMyBlue = netIsOnline() ? NET.mySide === 1 : (isAI ? humanSide === 1 : isBlueDraft);
+  tag.className = `draft-player-tag ${isMyBlue ? 'p1' : 'p2'}`;
   tag.textContent = netIsOnline()
     ? `🎯 请${sideName(NET.mySide)}选择卡组 · 房间 ${NET.room}`
     : isAI
       ? `🎯 请${sideName(humanSide)}选择卡组 · 对手${sideName(aiSide)}`
-      : `🎯 请${sideName(isP1 ? 1 : 2)}选择卡组`;
+      : `🎯 请${sideName(isBlueDraft ? 1 : 2)}选择卡组`;
 
   const cost = tempDraft.reduce((s,c) => s + c.cost, 0);
   $('draftCount').textContent = tempDraft.length;
@@ -6071,15 +6233,16 @@ function renderDraft(){
   $('draftSameLabel').textContent = MSC() === 1 ? '互不重复 · 同名 ≤' : '同名 ≤';
   $('draftSame').textContent = MSC();
   $('draftMaxCost').textContent = MC();
-  $('btnConfirmDraft').disabled = tempDraft.length === 0 || draftLocked;
+  $('btnConfirmDraft').disabled = tempDraft.length < 1 || draftLocked;
   const _rand = $('btnRandom');
   if(_rand){ _rand.disabled = draftLocked; _rand.classList.toggle('hide', isTutorial()); }
   updateTutorTip();
 
-  const budgetNote = isTutorial()
-    ? `选 ${DS()} 张、总费用 ≤${MC()} 费`
-    : `预算 ${MC()} 费 · 同名最多 ${MSC()} 张`;
-  $('draftCur').textContent = draftLocked ? '🔒 卡组已锁定' : '💡 ' + budgetNote;
+  $('draftCur').textContent = draftLocked
+    ? '🔒 卡组已锁定'
+    : tempDraft.length
+      ? '💡 可以确认；也可以继续加牌'
+      : '💡 至少选择 1 张卡才能确认';
 
   let pool = draftPool().slice();
   if(!isTutorial()){
@@ -6124,16 +6287,16 @@ function renderDraft(){
     </div>`;
   }).join('');
 
-  $('draftSlots').innerHTML = Array.from({length: DS()}, (_, i) => {
-    const c = tempDraft[i];
-    if(!c) return `<div class="dslot">位置${i+1}</div>`;
-    return `<div class="dslot filled" onclick="removeDraftCard(${i})" data-card-id="${c.id}" style="--tone:${cardTone(c)}" title="${esc(c.desc)}">
+  $('draftSlots').innerHTML = tempDraft.map((c, i) =>
+    `<div class="dslot filled" onclick="removeDraftCard(${i})" data-card-id="${c.id}" style="--tone:${cardTone(c)}" title="${esc(c.desc)}">
       <span class="dslot-glyph">${cardGlyph(c)}</span>
       <div class="dslot-name" style="color:${cardColor(c)}">${c.name}</div>
       <div class="dslot-stat"><span class="mini-a">攻${c.atk}</span> <span class="mini-h">♥${c.hp}</span></div>
       <div class="dslot-cost">${c.cost} 费</div>
-    </div>`;
-  }).join('');
+    </div>`).join('')
+    + (tempDraft.length < DS()
+      ? `<div class="dslot" title="卡组最多 ${DS()} 张">${tempDraft.length ? `+ 可再选 ${DS() - tempDraft.length} 张` : '至少选 1 张'}</div>`
+      : '');
   if(isTutorial()) applyTutorTarget();
 }
 
@@ -6148,37 +6311,46 @@ function addDraftCard(id){
 }
 function removeDraftCard(i){ if(draftLocked) return; tempDraft.splice(i,1); renderDraft(); }
 
-function pickAffordable(cost, left, used){
-  const budget = MC() - cost;
-  const usedIds = used || [];
-  const countOf = id => usedIds.reduce((n, x) => n + (x === id ? 1 : 0), 0);
-  const pool = draftPool().filter(c => c.cost <= budget && countOf(c.id) < MSC());
-  if(!pool.length) return null;
+function randomDeckIds(size, budget, maxSame){
+  const pool = draftPool();
+  if(!pool.length || size <= 0) return [];
   const minCost = Math.min.apply(null, pool.map(c => c.cost));
-  const ceil = budget - (left - 1) * minCost;
-  const safe = pool.filter(c => c.cost <= ceil);
-  const use = safe.length ? safe : pool;
-  return use[Math.floor(Math.random() * use.length)];
+  for(let attempt = 0; attempt < 300; attempt++){
+    const ids = [], count = {}; let cost = 0;
+    while(ids.length < size){
+      const left = size - ids.length - 1;
+      const candidates = pool.filter(c =>
+        (count[c.id] || 0) < maxSame && cost + c.cost + left * minCost <= budget);
+      if(!candidates.length) break;
+      const c = candidates[Math.floor(Math.random() * candidates.length)];
+      ids.push(c.id);
+      count[c.id] = (count[c.id] || 0) + 1;
+      cost += c.cost;
+    }
+    if(ids.length === size) return ids;
+  }
+  const ids = [], count = {}; let cost = 0;
+  const byCost = pool.slice().sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id));
+  while(ids.length < size){
+    const left = size - ids.length - 1;
+    const c = byCost.find(x =>
+      (count[x.id] || 0) < maxSame && cost + x.cost + left * minCost <= budget);
+    if(!c) return [];
+    ids.push(c.id);
+    count[c.id] = (count[c.id] || 0) + 1;
+    cost += c.cost;
+  }
+  return cost <= budget ? ids : [];
 }
 function randomDraft(){
   if(draftLocked) return;
-  tempDraft = []; let cost = 0;
-  while(tempDraft.length < DS()){
-    const c = pickAffordable(cost, DS() - tempDraft.length, tempDraft.map(x => x.id));
-    if(!c) break;
-    tempDraft.push(c); cost += c.cost;
-  }
+  const ids = randomDeckIds(DS(), MC(), MSC());
+  if(!ids.length){ toast('随机组牌失败，请手动选牌'); return; }
+  const byId = new Map(draftPool().map(c => [c.id, c]));
+  tempDraft = ids.map(id => byId.get(id)).filter(Boolean);
   renderDraft();
 }
-function genRandomDeck(){
-  const d = []; let cost = 0;
-  while(d.length < DS()){
-    const c = pickAffordable(cost, DS() - d.length, d);
-    if(!c) break;
-    d.push(c.id); cost += c.cost;
-  }
-  return d;
-}
+function genRandomDeck(){ return randomDeckIds(DS(), MC(), MSC()); }
 
 function genTutorialAIDeck(){
   const ids = TUTORIAL_POOL_IDS.slice();
@@ -6189,11 +6361,26 @@ function genTutorialAIDeck(){
   return ids.slice(0, TUTORIAL_AI_DECK_SIZE);
 }
 
+function draftDeckCost(){ return tempDraft.reduce((s, c) => s + c.cost, 0); }
+function draftDeckError(){
+  if(tempDraft.length < 1) return '请至少选择 1 张卡';
+  if(tempDraft.length > DS()) return `卡组最多 ${DS()} 张`;
+  if(draftDeckCost() > MC()) return `费用超出上限（${MC()}）`;
+  const count = {};
+  for(const c of tempDraft){
+    count[c.id] = (count[c.id] || 0) + 1;
+    if(count[c.id] > MSC()) return `同名卡最多 ${MSC()} 张`;
+  }
+  return '';
+}
+
 function openDeckConfirm(){
-  if(draftLocked || !tempDraft.length || deckConfirmOpen) return;
+  if(draftLocked || deckConfirmOpen) return;
+  const error = draftDeckError();
+  if(error){ toast(error); return; }
   closeExitConfirm();
   deckConfirmOpen = true;
-  const cost = tempDraft.reduce((s,c) => s + c.cost, 0);
+  const cost = draftDeckCost();
   $('deckConfirmDesc').textContent = `共 ${tempDraft.length} 张 / ${cost} 费。锁定后本局无法再改卡组`
     + (netIsOnline() ? '，并会立刻提交给对方。' : '。');
   $('deckConfirmList').innerHTML = tempDraft.map((c,i) =>
@@ -6209,18 +6396,26 @@ function closeDeckConfirm(){
 }
 function onDeckConfirmMaskClick(e){ if(e.target === $('deckConfirmMask')) closeDeckConfirm(); }
 function confirmDraft(){
-  if(draftLocked || !tempDraft.length) return;
+  if(draftLocked) return;
   openDeckConfirm();
 }
 function lockDraft(){
   if(!deckConfirmOpen || draftLocked) return;
+  const error = draftDeckError();
+  if(error){
+    closeDeckConfirm();
+    toast(error);
+    renderDraft();
+    return;
+  }
   draftLocked = true;
   closeDeckConfirm();
   commitDraft();
   if(gameState === 'draft') renderDraft();
 }
 function commitDraft(){
-  if(!tempDraft.length) return;
+  const error = draftDeckError();
+  if(error){ toast(error); return; }
   if(netIsOnline()){
     if(NET.myDeckSent) return;
     const deck = tempDraft.map(c => c.id);
@@ -6244,6 +6439,7 @@ function commitDraft(){
     const picked = tempDraft.map(c => c.id);
     if(isAI){
       const aiDeck = isTutorial() ? genTutorialAIDeck() : genRandomDeck();
+      if(aiDeck.length !== DS()){ toast('电脑组牌失败，请重开一局'); return; }
       if(humanSide === 1){ p1Draft = picked; p2Draft = aiDeck; }
       else { p1Draft = aiDeck; p2Draft = picked; }
       startBattle();
@@ -6286,6 +6482,12 @@ function beginRound(){
   if(allSimLocked()) revealSimDeploy();
 }
 function startBattle(){
+  if(!Array.isArray(p1Draft) || !Array.isArray(p2Draft) ||
+     p1Draft.length < 1 || p1Draft.length > DS() ||
+     p2Draft.length < 1 || p2Draft.length > DS()){
+    toast(`双方卡组都需要 1–${DS()} 张`);
+    return;
+  }
   resolveToken++;
   clearTimeout(aiTimer); aiTimer = null;
   displayG = null;
@@ -6298,6 +6500,7 @@ function startBattle(){
   historyStack = [];
   if(isTutorial()) tutorNarrReset();
   gameState = 'playing';
+  BGM.sync();
   animating = false;
   $('draftPanel').classList.add('hide');
   $('battlePanel').classList.remove('hide');
@@ -6337,6 +6540,7 @@ function undoStep(){
     if(gameMode === 'local-pvp'){ g.simLocalSide = 1; viewSide = 1; }
   }
   gameState = 'playing';
+  BGM.sync();
   stopAutoPlay();
   animating = false;
   clearFxLayers();
@@ -6444,7 +6648,7 @@ function revealSimDeploy(){
     if(!card){ g.deployLocked[n] = true; continue; }
     card.side = n;
     m.board[pos] = card;
-    pushLog({ t:'dep', s:`📥 ${shortOf(n)}同时上阵【${card.name}】（位置${pos+1}）` });
+    pushLog({ t:'dep', s:`📥 ${shortOf(n)}同时部署【${card.name}】（位置${pos+1}）` });
     if(card.skills.some(sk => sk.trig === 'DEPLOY'))
       g.pendingActive.push({ iid:card.instId, pos, sideNo:n });
     setDeployReady(card);
@@ -6464,8 +6668,52 @@ function me(){ return sideOf(viewNo()); }
 
 function renderHand(){
   const sideNo = currentSideNo() || 1, owner = sideOf(sideNo);
-  const offers = offerCards(sideNo);
+  const spectating = netIsOnline() && netIsSpec();
+  const offers = spectating ? [] : offerCards(sideNo);
   const cards = $('handCards');
+  if(spectating){
+    cards.classList.add('spec-mode');
+    cards.style.display = 'flex';
+    cards.style.flexDirection = 'column';
+    const group = n => {
+      const own = sideOf(n), hand = offerCards(n);
+      const ctx = makeCtx(own.board, sideOf(other(n)).board);
+      const handHTML = hand.length ? hand.map(c => {
+        const g2 = cardGlyph2(c);
+        return `<div class="hc spec-card" data-card-id="${c.id}" data-iid="${c.instId}" title="${esc(c.desc)}">
+          <div class="hc-art" style="--tone:${cardTone(c)}">
+            <span class="hc-cost">${c.cost}</span>
+            <span class="hc-glyph">${cardGlyph(c)}</span>${g2 ? `<span class="hc-glyph2">${g2}</span>` : ''}
+          </div>
+          <div class="nm" style="color:${cardColor(c)}">${c.name}</div>
+          <div class="st"><span class="a">攻${effAtk(c, ctx)}</span> <span class="h">♥${c.hp}</span></div>
+          <div class="cskill"><div class="cskill-b">${(c.skills || []).map(sk =>
+            `<div class="csk-row"><b>${esc(sk.name)}L${sk.lv}</b> ${esc(sk.short)}</div>`).join('')}</div></div>
+        </div>`;
+      }).join('') : `<div class="hc off empty-hint"><div class="nm">${
+        g.turnPhase === 'deploy' ? (own.queue.length ? '本回合暂无候选' : '牌堆为空') : '结算中'
+      }</div></div>`;
+      return `<div class="spec-hand">
+        <div class="spec-hand-head"><span>${n === 1 ? '🔵' : '🔴'} ${sideName(n)}手牌</span><small>${hand.length} 张</small></div>
+        <div class="spec-hand-cards">${handHTML}</div>
+      </div>`;
+    };
+    cards.innerHTML = group(1) + group(2);
+    $('btnConfirm').disabled = true;
+    $('btnConfirm').textContent = '观战中 · 不参与出牌';
+    $('btnCancel').classList.add('hide');
+    $('handTitle').textContent = g.turnPhase === 'resolve'
+      ? '👁 观战 · 同位置结算中'
+      : '👁 观战 · 双方手牌';
+    $('turnInfo').textContent = g.turnPhase === 'deploy'
+      ? '等两名玩家锁定'
+      : '结算中';
+    clearDropTarget();
+    return;
+  }
+  cards.classList.remove('spec-mode');
+  cards.style.display = '';
+  cards.style.flexDirection = '';
   const ctx = makeCtx(owner.board, sideOf(other(sideNo)).board);
   const isSim = g.turnPhase === 'deploy';
   const locked = !!(isSim && g.deployLocked && g.deployLocked[sideNo]);
@@ -6482,9 +6730,9 @@ function renderHand(){
     : isSim && locked ? '等对方锁定后同时揭晓'
     : isSim ? (owner.board.some(c => c === null) ? '选一张，锁定后不可更改' : '本回合跳过')
     : (!owner.queue.length ? '自动跳过'
-      : (autoPlay ? '准备中…' : '候选即将刷新'));
+      : (autoPlay ? '候选刷新中…' : '候选即将刷新'));
   cards.innerHTML = netWaiting
-    ? `<div class="hc off empty-hint"><div class="nm">等待对方锁定…</div><div class="st">房间 ${NET.room}</div></div>`
+    ? `<div class="hc off empty-hint"><div class="nm">${emptyTitle}</div><div class="st">${emptyNote}</div></div>`
     : offers.length && (!locked || isSim)
     ? offers.map((c, i) => {
       const skCls = c.active ? 'cskill act-skill' : 'cskill';
@@ -6518,9 +6766,6 @@ function renderHand(){
       ? `${autoStage || '同位置同时结算中'} · 可随时停止接管`
       : '同位置同时结算中…';
   }
-  else if(netIsSpec()){
-    ti.textContent = '👁 双方秘密选牌中 · 等两名玩家锁定';
-  }
   else if(locked){
     ti.textContent = netIsOnline() ? '已秘密锁定 · 等对方锁定后同时揭晓' : (gameMode === 'local-pvp' ? '已锁定 · 等另一方选牌' : '已秘密锁定 · 等对手');
   }
@@ -6536,7 +6781,7 @@ function renderHand(){
   }
   else if(!empty) ti.textContent = '战场已满，系统自动跳过本回合';
   else if(!owner.queue.length) ti.textContent = '牌堆为空，系统自动跳过本回合';
-  else if(viewNo() !== sideNo) ti.textContent = `正在查看${labelOf(viewNo())}的候选`;
+  else if(viewNo() !== sideNo) ti.textContent = `正在查看${sideName(viewNo())}的候选`;
   else if(pending) ti.textContent = `已选 ${offers[pendingIdx].name}，锁定后不可更改，确认秘密锁定到位置${nextPos()}？`;
   else ti.textContent = offers.length
     ? `从 ${offers.length} 张候选里点一张，再秘密锁定`
@@ -6617,7 +6862,18 @@ function confirmDeploy(){
   lockDeployLocal(sideNo, pendingIdx);
 }
 
-function barHtml(c, ctx, sideNo){
+function buffTextOf(c){
+  if(!c || !c.alive) return '';
+  const parts = [];
+  if(c.atkBonus) parts.push(`攻击${c.atkBonus > 0 ? '+' : ''}${c.atkBonus}`);
+  const baseM = c.baseMaxHp || c.maxHp;
+  if(c.maxHp !== baseM) parts.push(`♥上限${c.maxHp > baseM ? '+' : ''}${c.maxHp - baseM}`);
+  if(drOf(c)) parts.push(`减伤${drOf(c)}`);
+  if(hasSkill(c, 'S34')) parts.push('庇护');
+  return parts.join(' ');
+}
+
+function barHtml(c, ctx){
   if(!c) return '';
   const m = maxHpOf(c);
   const cls = ['ci'];
@@ -6625,19 +6881,13 @@ function barHtml(c, ctx, sideNo){
   if(!c.alive) cls.push('dead');
   else if(!c.ready) { cls.push('wait'); notes.push(c.justDeployed && hasSkill(c, 'S48') ? '⚡突袭' : '⏳准备'); }
 
-  if(c.intercepted || c.stun > 0) notes.push('💫眩晕');
-  if(c.blinded || c.blind > 0) notes.push('🌫失明');
-  let buffTxt = '';
   if(c.alive){
-    const bonuses = [];
-    if(c.atkBonus) bonuses.push(`攻击+${c.atkBonus}`);
-    const dr = drOf(c);
-    if(m > c.maxHp) bonuses.push(`♥上限+${m - c.maxHp}`);
-    if(dr) bonuses.push(`物减${dr}`);
-    if(hasSkill(c, 'S34')) bonuses.push('普攻=1');
-    if(c.poison > 0) bonuses.push(`☠毒${c.poison}回合`);
-    if(bonuses.length) buffTxt = `<div class="cbuff">${bonuses.join(' ')}</div>`;
+    if(c.intercepted || c.stun > 0) notes.push('💫眩晕');
+    if(c.blinded || c.blind > 0) notes.push('🌫失明');
+    if(c.poison > 0) notes.push(`☠毒${c.poison}回合`);
   }
+  const buff = buffTextOf(c);
+  const buffTxt = buff ? `<div class="cbuff">${buff}</div>` : '';
   const skCls = c.active ? 'cskill act-skill' : 'cskill';
   const g2 = cardGlyph2(c);
   const skTags = (c.skills || []).map(sk =>
@@ -6666,7 +6916,7 @@ function renderBoard(){
     const wait = (c && c.alive && !c.ready) ? ' wait' : '';
     const iid = c ? ` data-iid="${c.instId}"` : '';
     return `<div class="cell ${cls} ${c ? dead + wait : 'empty'}" data-slot="${i}" data-side="${cls}"${iid}>
-      <div class="cpos">${i+1}</div>${c ? barHtml(c, ctx, cls) : '<div class="ci"></div>'}</div>`;
+      <div class="cpos">${i+1}</div>${c ? barHtml(c, ctx) : '<div class="ci"></div>'}</div>`;
   };
   $('p1Row').innerHTML = D.p1.board.map((_, i) => mk(D.p1.board, ctx1, 'p1', i)).join('');
   $('p2Row').innerHTML = D.p2.board.map((_, i) => mk(D.p2.board, ctx2, 'p2', i)).join('');
@@ -6728,8 +6978,8 @@ function renderBattle(){
   $('handTitle').textContent = g.turnPhase === 'resolve'
     ? '同位置同时结算中'
     : netIsSpec()
-      ? `👁 双方秘密选牌中 · 各 ${OFFER_SIZE} 选 1`
-      : `${labelOf(netIsOnline() ? (NET.mySide || currentSideNo()) : currentSideNo())} · 秘密选牌 ${_offN} 张（${OFFER_SIZE} 选 1）`;
+      ? '👁 观战 · 双方手牌'
+      : `${sideName(netIsOnline() ? (NET.mySide || currentSideNo()) : currentSideNo())} · 本回合候选 ${_offN} 张`;
 
   renderBoard();
 
@@ -6766,7 +7016,7 @@ function renderLogView(){
     let t = typeof l === 'string' ? '' : (l && l.t) || '';
     if(!t){
       if(txt.includes('回合末大本营回复') || txt.includes('回复') || txt.includes('甘霖') || txt.includes('抚伤')) t = 'heal';
-      else if(txt.includes('阵亡') || txt.includes('死亡') || txt.includes('引爆')) t = 'dead';
+      else if(txt.includes('阵亡') || txt.includes('殉爆')) t = 'dead';
       else if(txt.includes('大本营') || txt.includes('直击')) t = 'base';
       else if(txt.includes('受到') || txt.includes('伤害') || txt.includes('反弹')) t = 'hit';
       else if(txt.includes('部署')) t = 'dep';
@@ -7230,7 +7480,7 @@ function appendAttackToBanner(atk, tone){
     box.appendChild(line);
   }
   line.style.setProperty('--tone', tone || '#ffe0a3');
-  line.textContent = `普攻 · 攻击力 ${atk} · 造成 ${atk} 点伤害`;
+  line.textContent = `普攻 · 攻击力 ${atk}`;
   const kicker = box.querySelector('.ab-kicker');
   if(kicker) kicker.textContent = `${(typeof g !== 'undefined' && g && g.turn) ? `第 ${g.turn} 回合 · ` : ''}技能 → 普攻`;
   clearTimeout(actionBannerTimer);
@@ -7311,7 +7561,7 @@ function showCardSkillName(id, text, icon, tone, light, ms){
 }
 
 async function playActionIntro(ev, token){
-  if(NO_DECOR || window.__FAST) return 0;
+  if(NO_DECOR) return 0;
   document.querySelectorAll('.cell.action-zoom').forEach(el => el.classList.remove('action-zoom'));
   const cell = ev.card ? cellOf(ev.card) : null;
   const isSkill = ev.t === 'skill';
@@ -7429,7 +7679,7 @@ function showAttackReadability(ev){
   if(!intro && !combo){
     showActionBanner({
       kind:'attack', kicker:'普通攻击', title:'普攻', icon:'⚔',
-      detail:`攻击力 ${ev.atk} · 造成 ${ev.atk} 点伤害`, tone, ms:2100, card:ev.card,
+      detail:`攻击力 ${ev.atk}`, tone, ms:2100, card:ev.card,
       actor: focusName(ev.card), side: ev.side || 0,
       targets: ev.target ? [ev.target] : ['base'],
       pos: ev.from != null ? ev.from : (ev.card ? focusPos(ev.card) : -1)
@@ -7437,7 +7687,7 @@ function showAttackReadability(ev){
   } else if(!intro && !appendAttackToBanner(ev.atk, tone)){
     showActionBanner({
       kind:'attack', kicker:'普通攻击', title:'普攻', icon:'⚔',
-      detail:`攻击力 ${ev.atk} · 造成 ${ev.atk} 点伤害`, tone, ms:2100, card:ev.card,
+      detail:`攻击力 ${ev.atk}`, tone, ms:2100, card:ev.card,
       actor: focusName(ev.card), side: ev.side || 0,
       targets: ev.target ? [ev.target] : ['base'],
       pos: ev.from != null ? ev.from : (ev.card ? focusPos(ev.card) : -1)
@@ -7647,18 +7897,18 @@ function playEvent(ev){
   updateCombatFocus(ev);
   const acted = ev.card ? cellOf(ev.card) : null;
   switch(ev.t){
-    
+
     case 'skill':
       renderSkillVfx(ev, false);
       showCastReadability(ev);
       if(acted){ acted.classList.add('act'); setTimeout(() => acted.classList.remove('act'), 700); }
       paint(ev.card, 'charging', 500);
       break;
-    
+
     case 'sktrigger':
       renderSkillVfx(ev, true);
       break;
-    
+
     case 'attack': {
       const tgt = ev.target || ev.card;
       lungeAttacker(ev);
@@ -7681,7 +7931,7 @@ function playEvent(ev){
       }
       break;
     }
-    
+
     case 'aoe':
       showAoeReadability(ev);
       showActionBanner({
@@ -7700,7 +7950,7 @@ function playEvent(ev){
       SND.boom();
       buzz(26);
       break;
-    
+
     case 'dmg': {
       showDamageReadability(ev);
       const big = ev.amount >= 8;
@@ -7773,7 +8023,7 @@ function playEvent(ev){
       SND.heal();
       break;
     }
-    
+
     case 'boom': {
       renderSkillVfx(ev, true);
       addFlash(ev.card, 'aoe');
@@ -7813,7 +8063,7 @@ function playEvent(ev){
       buzz([36,24,36]);
       slowmo(560);
       break;
-    
+
     case 'swap':
       renderSkillVfx(ev, true);
       if(acted){
@@ -7831,7 +8081,7 @@ function playEvent(ev){
         doShake('light', .3, ev.side === 2 ? -1 : 1);
       }
       break;
-    
+
     case 'bounce':
       if(acted){
         popText(ev.card, '🌀 返回牌堆', 'fx-dmg skill');
@@ -7842,7 +8092,7 @@ function playEvent(ev){
         shakeCell(ev.card, 'light');
       }
       break;
-    
+
     case 'move': {
       syncBoardDom(ev);
       const after = cellOf(ev.card);
@@ -7860,14 +8110,14 @@ function playEvent(ev){
       }
       break;
     }
-    
+
     case 'baseregen': {
       basePulse(ev.owner === 1 ? 'p1Bar' : 'p2Bar', 'baseheal', 700,
                 'baseheal-float', '+' + ev.amount);
       SND.regen();
       break;
     }
-    
+
     case 'fatigue': {
 
       if(ev.owner === 1){
@@ -7879,7 +8129,7 @@ function playEvent(ev){
                 'fatigue-float', `🔥-${ev.amount}`);
       break;
     }
-    
+
     case 'basehit': {
       basePulse(ev.side === 1 ? 'p2Bar' : 'p1Bar', 'baserecv basehit', 520,
                 'fatigue-float', ev.amount != null ? `-${ev.amount}` : '');
@@ -7922,7 +8172,7 @@ function deployFx(card, pos, srcRect){
     el.appendChild(ring); el.appendChild(halo);
     setTimeout(() => ring.remove(), 1150);
     setTimeout(() => halo.remove(), 950);
-    try{ popText(card.instId, '⏳ 准备中', 'fx-prep'); }catch(e){}
+    try{ popText(card.instId, '⏳ 准备状态', 'fx-prep'); }catch(e){}
     try{ spawn(card.instId, { cls:'spark', color:'#7fd6e0', count:14, min:14, max:46, dur:820 }); }catch(e){}
     try{ SND.prepare(); SND.card(card.id, true); }catch(e){}
   } else {
@@ -7977,7 +8227,7 @@ function flyDeployCard(card, cell, from){
 async function playFxSequence(fx, token){
   const actors = fx.filter(e => e.t === 'skill' || e.t === 'attack' || e.t === 'sktrigger');
   if(isTutorial() && !actors.length) tutorNarrPush(
-    '⏳ 卡牌在本回合处于「准备状态」：不能普攻、不能放主动技能，但仍会被攻击；「登场时」技能照常触发。带「突袭」的卡例外，会在自己所在位置立即行动一次。', 'phase');
+    '⏳ 卡牌在本回合处于「准备状态」：不能使用主动技能、不能普攻，但仍会被攻击；「登场时」技能照常触发。带「突袭」的卡例外，会在自己所在位置立即行动一次。', 'phase');
   if(!actors.length) pushLog({ t:'sys', s:'⏳ 本回合无人行动' });
   renderAll();
   renderActionTimeline(actors);
@@ -8006,9 +8256,8 @@ async function playFxSequence(fx, token){
               : ev.t === 'heal' || ev.t === 'baseregen' ? 'heal'
               : ev.t === 'move' || ev.t === 'swap' || ev.t === 'bounce' ? 'dep' : 'sys';
       pushLog({ t:lt, s:line });
-      if(!window.__FAST) renderLogView();
+      renderLogView();
     }
-    if(window.__FAST && ev._f){ await sleep(4); continue; }
     const stepMs = ev.t === 'sktrigger' ? FX_TRIGGER_STEP
                 : ev.t === 'skill' ? FX_SKILL_STEP
                 : ev.t === 'attack' ? FX_STEP : FX_OTHER;
@@ -8036,10 +8285,10 @@ async function startResolve(){
   clearFxLayers();
   pushLog({ t:'sys', s:`—— 第 ${g.turn} 回合：同位置结算 ——` });
   if(isTutorial()) tutorNarrPush(
-    `—— 第 ${g.turn} 回合开始结算：先处理失明计时；每个位置先结算双方中毒，再登记双方技能与普攻；同位置双方行动完后统一应用治疗、控制与属性变化并扣血 ——`, 'phase');
+    `—— 第 ${g.turn} 回合开始结算：先处理准备状态、眩晕与失明；每个位置先结算双方中毒，再登记双方技能与普攻，最后统一结算 ——`, 'phase');
   renderAll();
 
-  await fxSleep(window.__FAST ? 6 : 100, 'intro');
+  await fxSleep(100, 'intro');
   if(token !== resolveToken) return;
 
   displayG = JSON.parse(JSON.stringify(g));
@@ -8050,12 +8299,17 @@ async function startResolve(){
   afterResolveFullLog = baseLog.concat(resolveLog);
   logLines = baseLog.slice();
   g.pendingActive = [];
-  if(window.__FAST){ for(const e of fx) if(e.t!=='move') e._f=1; }
 
   if(NET.role === 'host' && (NET.peerReady || NET.specCount)){
-    netToPeer({ type:'fx', fx,
-                before:netScrub(displayG, 3 - NET.mySide), after:netScrub(g, 3 - NET.mySide),
-                log:afterResolveFullLog || logLines });
+    const targets = NET.hostSpectator
+      ? [['guest', NET.roster.sides.guest || 1], ['guest2', NET.roster.sides.guest2 || 2],
+         ['spec1', 0], ['spec2', 0]]
+      : [['guest', 3 - NET.mySide], ['spec1', 0], ['spec2', 0]];
+    for(const [role, side] of targets){
+      netSend({ t:'msg', data:{ type:'fx', fx,
+        before:netScrub(displayG, side, side === 0), after:netScrub(g, side, side === 0),
+        log:afterResolveFullLog || logLines, to:role } });
+    }
   }
 
   netSaveSnapshot('resolve');
@@ -8117,6 +8371,7 @@ function finish(winner, reason){
   clearTimeout(aiTimer); aiTimer = null;
   displayG = null;
   gameState = 'ended';
+  BGM.sync();
   stopAutoPlay();
   clearTimeout(autoTimer);
   autoTimer = null;
@@ -8294,7 +8549,6 @@ const NET = {
   guestDeck:null, guest2Deck:null, myDeck:null, myDeckSent:false,
   retry:0, retryTimer:null, intentionalClose:false,
   fxBusy:false,
-  authority:false,
   lastResult:null, resultShown:false,
   peerGoneTimer:null,
   peerGone:false,
@@ -8364,8 +8618,8 @@ function openNetPanel(){
   $('netPanel').classList.remove('hide');
 
   if(room) netSetStatus(`对方的房号 ${$('netRoomInput').value} 已填好 · 点下面高亮的【加入房间】即可`, 'ok');
-  else netSetStatus(auto ? '将自动连接本站中继 · 创建或加入一个房间'
-                         : '填好中继地址后，创建或加入一个房间', '');
+  else netSetStatus(auto ? '将自动连接本站服务器 · 创建或加入一个房间'
+                         : '填好服务器地址后，创建或加入一个房间', '');
 }
 function netSetStatus(msg, tone){
   const e = $('netStatus'); if(!e) return;
@@ -8379,7 +8633,7 @@ function netPeerStatusText(){
     const seats = (NET.roster.players.guest ? 1 : 0) + (NET.roster.players.guest2 ? 1 : 0);
     if(gameState === 'playing') return '👁 房主观战 · 对局进行中';
     if(gameState === 'ended')   return '👁 房主观战 · 对局已结束';
-    return seats ? '👁 房主观战 · 等待另一位玩家' : '👁 房主观战 · 等待玩家';
+    return seats ? '👁 房主观战 · 等待另一位玩家' : '👁 房主观战 · 等待两名玩家';
   }
   if(netIsSpec()){
     if(gameState === 'playing') return '👁 观战中 · 对局进行中';
@@ -8398,7 +8652,7 @@ function netPeerBadgeText(){
     const seats = (NET.roster.players.guest ? 1 : 0) + (NET.roster.players.guest2 ? 1 : 0);
     if(gameState === 'playing') return `👁 房主观战 · 对局席 ${seats}/2 · 对局进行中`;
     if(gameState === 'ended')   return `👁 房主观战 · 对局席 ${seats}/2 · 对局已结束`;
-    return `👁 房主观战 · 对局席 ${seats}/2 · 等待玩家`;
+    return `👁 房主观战 · 对局席 ${seats}/2 · ${seats ? '等待另一位玩家' : '等待两名玩家'}`;
   }
   if(netIsSpec()){
     if(gameState === 'playing') return `👁 观战席 ${NET.specSeat || 1} · 对局进行中`;
@@ -8484,8 +8738,9 @@ function netSideLabel(side){ return sideName(side); }
 
 function netShowLobby(msg){
   gameMode = 'online'; isAI = false;
+  gameState = 'mode-select';
   if(NET.role) netSaveSession();
-  NET.fxBusy = false; NET.pendingState = null; NET.authority = false;
+  NET.fxBusy = false; NET.pendingState = null;
   $('modePanel').classList.add('hide');
   $('battlePanel').classList.add('hide');
   $('draftPanel').classList.add('hide');
@@ -8494,6 +8749,7 @@ function netShowLobby(msg){
   $('netPanel').classList.remove('hide');
   $('netRoomBox').classList.remove('hide');
   netSetStatus(msg || '已进入房间 · 请选择蓝方、红方或观战', 'ok');
+  BGM.sync();
   netUpdateBadge();
 }
 
@@ -8626,7 +8882,7 @@ function netConnect(cmd){
 
   netCloseWs(cmd.t === 'resume' ? false : true);
   const url = netServerUrl();
-  netSetStatus('正在连接中继…', '');
+  netSetStatus('正在连接服务器…', '');
   let ws;
   try{ ws = new WebSocket(url); }
   catch(e){ netSetStatus('地址无效：' + e.message, 'bad'); return; }
@@ -8727,15 +8983,15 @@ function netRenderSidePick(){
   b.classList.toggle('on', netHostSide === 2);
   if(c) c.classList.toggle('on', netHostSide === 0);
   if(hint) hint.textContent = netHostSide === 1
-    ? '房主执蓝，加入者补红方；可另坐观战席。'
+    ? '房主执蓝，加入方补红方；可另坐观战席。'
     : netHostSide === 2
-      ? '房主执红，加入者补蓝方；可另坐观战席。'
-      : '房主观战，不占对局席；两名玩家分别执蓝、红，房主保留结算权限并可发表情。';
+      ? '房主执红，加入方补蓝方；可另坐观战席。'
+      : '房主观战，不占对局席；两名玩家分别执蓝、红，房主保留结算权限。';
 }
 function netCheckServerInput(){
   const inp = $('netServer');
   if(!netIsHosted() && !new URLSearchParams(location.search).get('server') && inp && !inp.value.trim()){
-    netSetStatus('请先填中继服务器地址', 'warn'); inp.focus(); return false;
+    netSetStatus('请先填服务器地址', 'warn'); inp.focus(); return false;
   }
   return true;
 }
@@ -8768,7 +9024,7 @@ function netOnMessage(m){
         netSaveSession();
         netShowLobby(NET.hostSpectator
           ? `房间 ${m.room} 已创建 · 你以房主观战，两个对局席等待玩家加入`
-          : `房间 ${m.room} 已创建 · 你执${sideName(NET.mySide)} · 等待加入者选择蓝方或红方或观战`);
+          : `房间 ${m.room} 已创建 · 你执${sideName(NET.mySide)} · 等待加入方选择蓝方或红方或观战`);
         break;
       }
       if(m.t === 'joined'){
@@ -8777,7 +9033,8 @@ function netOnMessage(m){
           NET.awaitingRole = false;
           netSetStatus('已进入进行中的房间 · 正在同步局面…', 'ok');
           netUpdateBadge();
-          if(m.view) netRestoreView(m.view);
+          if(m.snapshot) netRestoreSnapshot(m.snapshot);
+          else if(m.view) netRestoreView(m.view);
           else netSpectatorWait('已进入房间 · 等待房主同步局面');
           break;
         }
@@ -8804,12 +9061,13 @@ function netOnMessage(m){
       if(NET.role === 'host' && !resumedInGame){
         netShowLobby(NET.hostSpectator
           ? `房间 ${m.room} 已恢复 · 你以房主观战，等待两名玩家加入`
-          : `房间 ${m.room} 已恢复 · 等待加入者选择蓝方、红方或观战`);
+          : `房间 ${m.room} 已恢复 · 等待加入方选择蓝方、红方或观战`);
         break;
       }
       if(isSpecRoleMsg){
         netSetStatus(`观战连接已恢复 · 观战席 ${NET.specSeat}`, 'ok');
-        if(m.view) netRestoreView(m.view);
+        if(m.snapshot) netRestoreSnapshot(m.snapshot);
+        else if(m.view) netRestoreView(m.view);
         else netSpectatorWait(`观战席 ${NET.specSeat} · 等待房主开局`);
         break;
       }
@@ -8888,8 +9146,8 @@ function netOnMessage(m){
 
         if(NET.role === 'host' && !NET.hostSpectator && !['draft','playing','ended'].includes(gameState)) netEnterDraft();
       } else if(m.roleChanged){
-        netSetStatus('加入者已转为观战 · 等待新的对局席', 'warn');
-        toast('对方选择了观战，房间继续等待下一位加入者');
+        netSetStatus('加入方已转为观战 · 等待新的对局席', 'warn');
+        toast('对方选择了观战，房间继续等待下一位玩家');
       } else if(m.gone){
 
         netSetStatus('对方已离开房间 · 请退出后重新创建 / 加入新房号', 'warn');
@@ -8965,7 +9223,7 @@ function netOnMessage(m){
         else if(!NET.hostSpectator && NET.roster.players.guest)
           netSetStatus(`房间 ${NET.room} · 把房号发给对方，等他选择身份`, 'ok');
         else if(NET.specCount)
-          netSetStatus(`房间 ${NET.room} · 观战 ${NET.specCount}/${NET.hostSpectator ? 1 : 2} · 等一位加入者选择对局席`, 'ok');
+          netSetStatus(`房间 ${NET.room} · 观战 ${NET.specCount}/${NET.hostSpectator ? 1 : 2} · 等一位玩家选择对局席`, 'ok');
       }
 
       if(NET.role === 'host' && g) netBroadcast();
@@ -9064,7 +9322,7 @@ function netEnterDraft(){
   if(NET.role === 'host' && !NET.hostSpectator && NET.connected) netSend({ t:'snapshot', data:null });
   gameMode = 'online'; isAI = false;
   NET.guestDeck = null; NET.guest2Deck = null; NET.myDeck = null; NET.myDeckSent = false;
-  NET.fxBusy = false; NET.authority = false;
+  NET.fxBusy = false;
   NET.lastResult = null; NET.resultShown = false; NET.pendingState = null;
   NET.peerGone = false; NET.awaitingRole = false;
   netSaveSession();
@@ -9078,9 +9336,10 @@ function netEnterDraft(){
 }
 function netSpectatorWait(msg){
   gameMode = 'online'; isAI = false;
+  gameState = 'mode-select';
   g = null; displayG = null; logLines = []; historyStack = []; pendingIdx = null;
   animating = false; resolveToken++;
-  NET.fxBusy = false; NET.pendingState = null; NET.authority = false;
+  NET.fxBusy = false; NET.pendingState = null;
   $('battlePanel').classList.add('hide');
   $('draftPanel').classList.add('hide');
   $('resultPanel').classList.add('hide');
@@ -9088,6 +9347,7 @@ function netSpectatorWait(msg){
   $('netPanel').classList.remove('hide');
   $('netRoomBox').classList.remove('hide');
   netSetStatus(msg || '观战中 · 等待房主开局', 'ok');
+  BGM.sync();
   netUpdateBadge();
 }
 function sendSpecEmoji(emoji){
@@ -9106,7 +9366,7 @@ function showEmojiBubble(d){
   while(layer.children.length > 4) layer.firstElementChild.remove();
 }
 function netValidDeck(deck){
-  if(!Array.isArray(deck) || deck.length !== DECK_SIZE) return false;
+  if(!Array.isArray(deck) || deck.length < 1 || deck.length > DECK_SIZE) return false;
   const cnt = {}; let cost = 0;
   for(const id of deck){
     const c = CARD_POOL.find(x => x.id === id);
@@ -9147,20 +9407,26 @@ function netStartOnlineBattle(){
 }
 
 
-function netScrub(src, sideNo){
+function netScrub(src, sideNo, revealAll){
+  if(!src) return src;
   const v = JSON.parse(JSON.stringify(src));
-  const otherKey = 'p' + (3 - sideNo);
-  if(v[otherKey] && Array.isArray(v[otherKey].queue))
-    v[otherKey].queue = new Array(v[otherKey].queue.length).fill(null);
-  if(v.offers && Array.isArray(v.offers[sideNo])) v.offers[3 - sideNo] = [];
-  if(v.deployPicks) v.deployPicks[3 - sideNo] = null;
+  if(revealAll) return v;
+  const visible = sideNo === 1 || sideNo === 2 ? sideNo : 0;
+  for(const n of [1, 2]){
+    if(n === visible) continue;
+    const side = v['p' + n];
+    if(side && Array.isArray(side.queue))
+      side.queue = new Array(side.queue.length).fill(null);
+    if(v.offers && Array.isArray(v.offers[n])) v.offers[n] = [];
+    if(v.deployPicks) v.deployPicks[n] = null;
+  }
   return v;
 }
 
 function netMakeSnapshot(phase){
   return { phase, g:JSON.parse(JSON.stringify(g)), log:logLines,
            state:gameState, result:NET.lastResult, turn:g.turn,
-           view:netScrub(g, NET.hostSpectator ? 1 : 3 - NET.mySide) };
+           view:netScrub(g, NET.hostSpectator ? 0 : 3 - NET.mySide, NET.hostSpectator) };
 }
 function netSaveSnapshot(phase){
   if(NET.role === 'host' && g && NET.connected)
@@ -9179,14 +9445,14 @@ function netRestoreSnapshot(snap){
   if(!snap || !snap.g) return false;
   g = (NET.role === 'host')
     ? snap.g
-    : netScrub(snap.g, netIsSpec() ? 1 : (NET.mySide || 1));
+    : netScrub(snap.g, netIsSpec() ? 0 : (NET.mySide || 1), netIsSpec());
   syncCardSeq(g);
   logLines = Array.isArray(snap.log) ? snap.log : [];
   gameState = snap.state || 'playing';
   NET.lastResult = snap.result || null;
   NET.resultShown = false;
   displayG = null; animating = false; pendingIdx = null;
-  NET.fxBusy = false; NET.pendingState = null; NET.authority = false;
+  NET.fxBusy = false; NET.pendingState = null;
   g.autoPreDeploy = false;
   viewSide = netViewSide();
   clearFxLayers();
@@ -9221,11 +9487,11 @@ function netBroadcast(extra){
     const targets = [
       ['guest', NET.roster.sides.guest || 1],
       ['guest2', NET.roster.sides.guest2 || 2],
-      ['spec1', 1],
-      ['spec2', 1]
+      ['spec1', 0],
+      ['spec2', 0]
     ];
     for(const [role, side] of targets){
-      const data = Object.assign({ type:'state', view:netScrub(g, side), log:logLines,
+      const data = Object.assign({ type:'state', view:netScrub(g, side, side === 0), log:logLines,
                                    state:gameState, to:role }, extra || {});
       if(gameState === 'ended' && NET.lastResult) data.result = NET.lastResult;
       netSend({ t:'msg', data });
@@ -9233,10 +9499,18 @@ function netBroadcast(extra){
     return;
   }
 
-  const base = { type:'state', view:netScrub(g, 3 - NET.mySide), log:logLines, state:gameState };
-
-  if(gameState === 'ended' && NET.lastResult) base.result = NET.lastResult;
-  return netToPeer(Object.assign(base, extra || {}));
+  const targets = [
+    ['guest', 3 - NET.mySide],
+    ['spec1', 0],
+    ['spec2', 0]
+  ];
+  for(const [role, side] of targets){
+    const data = Object.assign({ type:'state', view:netScrub(g, side, side === 0), log:logLines,
+                                 state:gameState, to:role }, extra || {});
+    if(gameState === 'ended' && NET.lastResult) data.result = NET.lastResult;
+    netSend({ t:'msg', data });
+  }
+  return true;
 }
 function netEnterBattleView(){
   if(gameState !== 'playing' && gameState !== 'ended') return;
@@ -9247,9 +9521,15 @@ function netEnterBattleView(){
   if(gameState !== 'ended') $('resultPanel').classList.add('hide');
   $('battlePanel').classList.remove('hide');
   $('netBar').classList.remove('hide');
+  BGM.sync();
 }
 function netApplyState(d){
-  if(!d.view) return;
+  if(!d || !d.view) return;
+  const visibleSide = netIsSpec() ? 0 : (NET.mySide || 0);
+  if(netIsSpec())
+    d = Object.assign({}, d, { view: netScrub(d.view, 0, true) });
+  else if(visibleSide !== 0)
+    d = Object.assign({}, d, { view: netScrub(d.view, visibleSide) });
 
   if(NET.fxBusy){ NET.pendingState = d; return; }
   const prevTurn = g ? g.turn : 0;
@@ -9286,6 +9566,11 @@ function netApplyState(d){
 
 async function netPlayFx(d){
   if(!d || !Array.isArray(d.fx) || !d.after || !d.before) return;
+  const visibleSide = netIsSpec() ? 0 : (NET.mySide || 0);
+  d = Object.assign({}, d, {
+    before: netScrub(d.before, visibleSide, netIsSpec()),
+    after: netScrub(d.after, visibleSide, netIsSpec())
+  });
   const token = ++resolveToken;
   NET.fxBusy = true;
 
@@ -9301,7 +9586,7 @@ async function netPlayFx(d){
   netEnterBattleView();
   renderAll();
   try{
-    await fxSleep(window.__FAST ? 6 : 100, 'intro');
+    await fxSleep(100, 'intro');
     if(token !== resolveToken) return;
     const ok = await playFxSequence(d.fx, token);
     if(!ok) return;
@@ -9352,7 +9637,7 @@ function netResetToMode(){
   NET.roster = { players:{host:false,guest:false,guest2:false}, specs:{spec1:false,spec2:false}, sides:{host:1,guest:2,guest2:0} };
   NET.room = ''; NET.token = '';
   NET.guestDeck = null; NET.guest2Deck = null; NET.myDeck = null; NET.myDeckSent = false;
-  NET.fxBusy = false; NET.authority = false;
+  NET.fxBusy = false;
   NET.lastResult = null; NET.resultShown = false; NET.pendingState = null;
   backToMode();
   $('netBar').classList.add('hide');
@@ -9464,6 +9749,7 @@ function netApplyInvite(){
   if(inviteRoom && ss.room !== inviteRoom) return;
   NET.room = ss.room; NET.token = ss.token; NET.role = ss.role;
   NET.mySide = ss.side || 0; NET.specSeat = ss.seat || 0;
+  NET.hostSpectator = !!ss.hostSpectator;
   NET.awaitingRole = !!ss.awaiting;
   gameMode = 'online';
   $('netRoomBox').classList.remove('hide');
