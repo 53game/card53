@@ -3235,8 +3235,8 @@ body::after{
     <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机最稳的是让对方打开同一个网页链接。</small>
   </div>
 </div>
-<audio id="bgmMenu" src="./audio/menu.mp3?v=2.2.7" loop preload="auto" hidden></audio>
-<audio id="bgmBattle" src="./audio/battle.mp3?v=2.2.7" loop preload="auto" hidden></audio>
+<audio id="bgmMenu" src="./audio/menu.mp3?v=2.2.9" loop preload="auto" hidden></audio>
+<audio id="bgmBattle" src="./audio/battle.mp3?v=2.2.9" loop preload="auto" hidden></audio>
 <button type="button" id="bgmToggle" class="bgm-toggle" aria-label="关闭背景音乐" aria-pressed="true" title="关闭背景音乐">🎵</button>
 <script>
 (function(){
@@ -5419,8 +5419,8 @@ function tutorInstruction(){
     if(deckConfirmOpen) return C(4, '核对并锁定卡组',
       `再看一遍清单里的 ${tempDraft.length} 张卡和 ${cost} 费：确认无误就点【🔒 锁定卡组】，锁定后本局再也不能改；想换牌就点【返回修改】。`,
       '#btnDeckLock');
-    if(n < DS()) return C(2, '可以加牌，也可以确认',
-      `已选 ${n}/最多 ${DS()} 张、费用 ${cost}/${MC()}。至少 1 张就能确认；想多带几张就继续点高亮卡牌，教学期间只放行高亮的按钮。`,
+    if(n < DS()) return C(2, '可以确认，也可以继续加牌',
+      `已选 ${n}/最多 ${DS()} 张、费用 ${cost}/${MC()}。至少 1 张就能确认；点【确认卡组】进入核对，想加牌可在核对框点【返回修改】。`,
       '#btnConfirmDraft');
     return C(3, '再确认一次',
       '卡组已选好 → 点页面最下方【确认卡组】，会弹出一张清单让你最后核对一次（教学期间只放行高亮的按钮）。', '#btnConfirmDraft');
