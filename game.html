@@ -3212,13 +3212,6 @@ body::after{
   #actionBanner .ab-effect{font-size:8.5px; max-height:3.2em;}
 }
 
-.bgm-toggle{ position:fixed; z-index:10020; top:calc(8px + env(safe-area-inset-top)); left:calc(8px + env(safe-area-inset-left));
-  width:34px; height:34px; padding:0; border-radius:50%; border:1px solid rgba(171,198,236,.28);
-  background:rgba(12,18,28,.62); color:#e8f1ff; font-size:16px; line-height:1; cursor:pointer;
-  box-shadow:0 4px 14px rgba(0,0,0,.22); backdrop-filter:blur(8px); touch-action:manipulation; }
-.bgm-toggle:hover{ border-color:rgba(171,198,236,.55); background:rgba(24,34,48,.82); }
-.bgm-toggle.off{ opacity:.55; }
-
 </style>
 <div id="wxGuide" class="hide">
   <div class="box">
@@ -3235,9 +3228,8 @@ body::after{
     <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机最稳的是让对方打开同一个网页链接。</small>
   </div>
 </div>
-<audio id="bgmMenu" src="./audio/menu.mp3?v=2.2.9" loop preload="auto" hidden></audio>
-<audio id="bgmBattle" src="./audio/battle.mp3?v=2.2.9" loop preload="auto" hidden></audio>
-<button type="button" id="bgmToggle" class="bgm-toggle" aria-label="关闭背景音乐" aria-pressed="true" title="关闭背景音乐">🎵</button>
+<audio id="bgmMenu" src="./audio/menu.mp3?v=2.4.1" loop preload="auto" hidden></audio>
+<audio id="bgmBattle" src="./audio/battle.mp3?v=2.4.1" loop preload="auto" hidden></audio>
 <script>
 (function(){
   try{
@@ -3287,7 +3279,7 @@ function closeWxGuide(){
       <i><b>⚔</b></i><i><b>🛡</b></i><i><b>✦</b></i><i><b>☠</b></i><i><b>🔥</b></i>
     </div>
     <div class="menu-deck-copy">
-      <strong>每回合至多 3 选 1 · 1–10 张卡组局</strong>
+      <strong>每回合最多 3 张候选 · 选 1 张 · 1–10 张卡组</strong>
     </div>
   </div>
 </div>
@@ -5106,25 +5098,10 @@ const BGM = (() => {
   const fades = new WeakMap();
   const pauseTokens = new WeakMap();
   let active = '';
-  let enabled = true;
   let unlocked = false;
+  let blocked = false;
   let initialized = false;
 
-  function loadPref(){
-    try{ return localStorage.getItem('53-bgm') !== '0'; }catch(e){ return true; }
-  }
-  function savePref(){
-    try{ localStorage.setItem('53-bgm', enabled ? '1' : '0'); }catch(e){}
-  }
-  function updateButton(){
-    const btn = document.getElementById('bgmToggle');
-    if(!btn) return;
-    btn.textContent = enabled ? '🎵' : '🔇';
-    btn.classList.toggle('off', !enabled);
-    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    btn.setAttribute('aria-label', enabled ? '关闭背景音乐' : '开启背景音乐');
-    btn.title = enabled ? '关闭背景音乐' : '开启背景音乐';
-  }
   function fade(audio, to, ms, after){
     if(!audio) return;
     const prev = fades.get(audio);
@@ -5170,38 +5147,35 @@ const BGM = (() => {
     try{
       audio.volume = 0;
       const p = audio.play();
-      if(p && p.catch) p.catch(() => { if(active === mode) active = ''; });
+      if(p && p.then){
+        p.then(() => {
+          if(active === mode){
+            unlocked = true;
+            blocked = false;
+          }
+        }).catch(() => {
+          if(active === mode) active = '';
+          blocked = true;
+        });
+      }
       fade(audio, levels[mode] || 0.28, fadeMs);
-    }catch(e){ active = ''; }
+    }catch(e){ active = ''; blocked = true; }
   }
   function sync(force){
     if(!initialized) init();
-    if(!unlocked || !enabled) return;
+    if(blocked && !unlocked) return;
     const mode = (typeof gameState !== 'undefined' && gameState === 'playing') ? 'battle' : 'menu';
     if(force || active !== mode || !tracks[mode] || tracks[mode].paused) playTrack(mode);
   }
   function unlock(){
     init();
     unlocked = true;
-    if(!enabled) return;
+    blocked = false;
     if(!active || !tracks[active] || tracks[active].paused) sync(true);
-  }
-  function toggle(){
-    enabled = !enabled;
-    savePref();
-    updateButton();
-    if(!enabled){
-      active = '';
-      for(const audio of Object.values(tracks)) pauseTrack(audio);
-    }else{
-      if(unlocked) sync(true);
-      else unlock();
-    }
   }
   function init(){
     if(initialized) return;
     initialized = true;
-    enabled = loadPref();
     tracks.menu = document.getElementById('bgmMenu');
     tracks.battle = document.getElementById('bgmBattle');
     for(const audio of Object.values(tracks)){
@@ -5209,9 +5183,6 @@ const BGM = (() => {
       audio.volume = 0;
       audio.loop = true;
     }
-    updateButton();
-    const btn = document.getElementById('bgmToggle');
-    if(btn) btn.addEventListener('click', toggle);
     document.addEventListener('visibilitychange', () => {
       if(document.hidden){
         for(const audio of Object.values(tracks)) hardPause(audio);
@@ -5219,8 +5190,9 @@ const BGM = (() => {
         sync(true);
       }
     });
+    setTimeout(() => sync(true), 0);
   }
-  return { init, unlock, sync, toggle };
+  return { init, unlock, sync };
 })();
 BGM.init();
 
