@@ -1986,10 +1986,8 @@ body::after{
 
 </style><style>
 
-#miaoda-html-comment{display:none !important;pointer-events:none !important;}
 
-
-html{ -webkit-text-size-adjust:100%; }
+html{ -webkit-text-size-adjust:100%; overflow-x:hidden; }
 body{ min-height:100dvh; }
 button, .btn, input, .hc, .dc, .side-choice{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 button:focus-visible, input:focus-visible{ outline:2px solid rgba(147,220,228,.7); outline-offset:2px; }
@@ -3196,6 +3194,27 @@ body::after{
   #actionBanner .ab-effect{font-size:8.5px; max-height:3.2em;}
 }
 
+#handArea.training .training-filter{
+  display:flex; align-items:center; gap:4px; overflow-x:auto; overflow-y:hidden;
+  margin:0 0 4px; padding:1px 1px 4px; scrollbar-width:none;
+}
+#handArea.training .training-filter::-webkit-scrollbar{display:none;}
+#handArea.training .training-filter button{
+  flex:0 0 auto; padding:3px 7px; border-radius:999px; border:1px solid rgba(159,193,238,.16);
+  background:rgba(255,255,255,.035); color:var(--muted); font-size:9px; line-height:1.2;
+  white-space:nowrap; cursor:pointer;
+}
+#handArea.training .training-filter button.on{
+  color:#dcecff; background:rgba(139,188,255,.17); border-color:rgba(139,188,255,.5);
+}
+#handArea.training .training-filter .training-filter-count{
+  flex:0 0 auto; margin-left:auto; padding-left:5px; color:var(--faint);
+  font-size:8.5px; white-space:nowrap;
+}
+@media (max-width:380px){
+  #handArea.training .training-filter .training-filter-count{display:none;}
+  #handArea.training .training-filter button{padding:3px 5px;}
+}
 #handArea.training .hand-cards{
   display:grid; grid-template-columns:repeat(auto-fill,minmax(94px,1fr));
   gap:5px; max-height:248px; overflow-y:auto; padding:2px 3px 6px;
@@ -3248,19 +3267,19 @@ body::after{
   <div class="box">
     <div class="brand">53自走牌</div>
     <h2>建议用浏览器打开</h2>
-    <p>微信内可能拦截本地文件、屏蔽音效。点右上角「···」→「在浏览器打开」，或长按文件用浏览器打开；若浏览器拦截声音，首次点按页面后播放背景音乐。</p>
+    <p>微信内可能拦截本地文件或屏蔽音效，请改用系统浏览器打开；若浏览器拦截声音，首次点按页面后即可播放背景音乐。</p>
     <div class="step">
       ① 右上角 <b>···</b><br>
       ② 选「在浏览器打开」<br>
       ③ 或长按文件 → 其他应用 → 浏览器
     </div>
-    <button onclick="closeWxGuide()">继续试玩</button>
-    <div class="hint">同屏双人数据只保存在当前页面，刷新会丢失；联机对战刷新后会自动回房。</div>
-    <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机最稳的是让对方打开同一个网页链接。</small>
+    <button onclick="closeWxGuide()">继续游戏</button>
+    <div class="hint">本地对局数据只保存在当前页面，刷新后会丢失；联机对战刷新后会自动回房。</div>
+    <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机时双方打开同一网页链接最稳。</small>
   </div>
 </div>
-<audio id="bgmMenu" src="./audio/menu.mp3?v=2.5.2" loop preload="auto" hidden></audio>
-<audio id="bgmBattle" src="./audio/battle.mp3?v=2.5.2" loop preload="auto" hidden></audio>
+<audio id="bgmMenu" src="./audio/menu.mp3?v=2.5.5" loop preload="auto" hidden></audio>
+<audio id="bgmBattle" src="./audio/battle.mp3?v=2.5.5" loop preload="auto" hidden></audio>
 <script>
 (function(){
   try{
@@ -3280,7 +3299,7 @@ function closeWxGuide(){
   <div class="brand">
     <span class="brand-ring" aria-hidden="true"></span>
     <h1>53自走牌</h1>
-    <div class="brand-sub">联机 · 人机 · 同屏 · 训练</div>
+    <div class="brand-sub">联机 · 人机 · 同屏 · 训练营</div>
     <div class="brand-chips" aria-label="卡池信息">
       <span><b id="brandCards">53</b> 张卡</span>
       <span><b id="brandSkills">45</b> 条技能</span>
@@ -3326,11 +3345,11 @@ function closeWxGuide(){
     <div class="rp-body" id="ruleBody">
       <div class="rp-lead">
         <b>怎么玩：</b>双方各带 1–10 张卡、30 点大本营；每回合从候选中秘密锁定 1 张，双方同时部署，按位置同时登记、统一结算。目标是摧毁对方大本营。<br><br>
-        <b>术语：</b>「攻」是攻击力，「♥」是生命，「费」是费用；「部署」是把卡牌放到战场，「登场」是卡牌进入战场时；「准备状态」是登场当回合不能主动出手；「牌堆」是未上场的卡，「墓地」是已阵亡的卡。
+        <b>术语：</b>「攻」是攻击力，「♥」是生命，「费」是费用；「部署」是把卡牌放到战场，「登场」是卡牌进入战场时；「准备状态」是登场当回合不能主动行动；「牌堆」是未部署的卡，「墓地」是已阵亡的卡。
       </div>
 
       <section class="rp-sec">
-        <h3><span>01</span> 组牌</h3>
+        <h3><span>01</span> 组建卡组</h3>
         <ul>
           <li>1–10 张卡，至少 1 张；总费用 ≤ 50；同名最多 3 张。锁定后本局不能再改。</li>
           <li>选牌页可按分类筛选；长按卡牌可查看完整技能。</li>
@@ -3362,10 +3381,10 @@ function closeWxGuide(){
       <section class="rp-sec">
         <h3><span>04</span> 伤害与状态</h3>
         <ul>
-          <li>伤害分<b>普攻伤害</b>和<b>技能伤害</b>；正常命中最低 1 点；虚无、幻步、失明落空、法反、荆棘等完全免伤的情况不造成伤害。</li>
+          <li>伤害分<b>普攻伤害</b>和<b>技能伤害</b>；正常命中至少造成 1 点伤害；虚无、幻步、失明落空、法反、荆棘等完全免伤的情况不造成伤害。</li>
           <li><b>硬甲</b>让每次伤害减去技能等级（最低 1 点），普攻和技能都生效，同名只取最高；<b>庇护</b>把伤害固定为 1 点；<b>虚无</b>挡非虚无单位的普攻；<b>穿甲</b>无视硬甲和庇护，普攻同时无视荆棘，但普攻仍不能穿透虚无。</li>
           <li>只有普攻打空位能伤到大本营；技能伤害只作用于卡牌。</li>
-          <li><b>眩晕</b>：下回合不能行动；已眩晕时不再叠加，也不会延长。<b>失明</b>：下回合普攻 50% 落空，不叠层。<b>中毒</b>：该卡行动时受 1 点技能伤害，不叠层、持续时间取较长；被眩晕或处于准备状态而无法行动时不触发，持续时间也不减少。</li>
+          <li><b>眩晕</b>：下回合不能行动；已眩晕时不再叠加，也不会延长。<b>失明</b>：下回合普攻 50% 落空，不叠层。<b>中毒</b>：该卡每次行动时受 1 点技能伤害；多次施加会累加持续回合，但每次行动仍只受 1 点伤害；被眩晕或处于准备状态而无法行动时不触发，持续时间也不减少。</li>
           <li><b>净体</b>免疫中毒、眩晕、失明、破甲、挫锐、威压、逐退；不免疫伤害。</li>
           <li><b>法反</b>：受到敌方主动技能直接伤害时免伤，并反弹实际伤害；<b>荆棘</b>：受到普攻时免伤，并反弹实际伤害。反弹仍受攻击者减伤影响，不二次反弹；法反只反主动技能，荆棘只反普攻，穿甲普攻不触发荆棘；反弹不取消眩晕等控制。</li>
           <li><b>逐退 / 招魂 / 回魂</b>：都以初始状态进入牌堆；逐退在回合末处理，目标已阵亡则失效。</li>
@@ -3376,8 +3395,8 @@ function closeWxGuide(){
         <h3><span>05</span> 胜负</h3>
         <ul>
           <li>一方大本营归零，另一方获胜；同时归零则平局。</li>
-          <li>一方场上全灭且牌堆为空，该方判负。</li>
-          <li>双方场上全灭且牌堆都为空，进入<b>疲劳阶段</b>：双方大本营每回合同时扣血且伤害逐回合增加，先归零者负；同时归零则平局。</li>
+          <li>只有一方场上全灭且牌堆为空时，该方判负。</li>
+          <li>双方都满足「场上全灭且牌堆为空」时，进入<b>疲劳阶段</b>：双方大本营每回合同时扣血且伤害逐回合增加，先归零者负；同时归零则平局。</li>
           <li>第 60 回合结束仍未分胜负，判平局。</li>
         </ul>
       </section>
@@ -3385,10 +3404,11 @@ function closeWxGuide(){
       <section class="rp-sec">
         <h3><span>06</span> 训练营</h3>
         <ul>
-          <li>同一设备控制红蓝双方，不需组牌；每回合双方各从全卡池选 1 张部署。</li>
+          <li>同一设备控制红蓝双方，无需组建卡组；每回合双方各从全卡池选 1 张部署。</li>
+          <li>手牌区可按分类筛选，卡牌按费用从低到高排列。</li>
           <li>顶部会累计双方已用费用，方便对比练习。</li>
-          <li>训练营不因牌堆耗尽判负，也没有疲劳；只有大本营归零才结束。</li>
-          <li>战斗中可点【牌堆/墓地】查看我方牌堆和双方墓地；战场卡牌右上角显示费用。</li>
+          <li>训练营不消耗牌堆，不会因牌堆耗尽判负，也没有疲劳；只有大本营归零才结束。</li>
+          <li>战斗中可点【牌堆/墓地】查看全卡池和双方墓地；战场卡牌右上角显示费用。</li>
         </ul>
       </section>
     </div>
@@ -3420,7 +3440,7 @@ function closeWxGuide(){
     </div>
     <div class="net-status" id="netStatus">未连接 · 创建或加入一个房间</div>
     <div class="net-room hide" id="netRoomBox">
-      <div class="net-room-label">房间号 · 发给对方</div>
+      <div class="net-room-label">房号 · 发给对方</div>
       <div class="net-room-code" id="netRoomCode">0000</div>
       <div class="net-room-btns">
         <button onclick="netCopyRoom()">复制房号</button>
@@ -3444,7 +3464,7 @@ function closeWxGuide(){
       </div>
       <div class="net-peer" id="netPeer">等待对方加入…</div>
     </div>
-    <div class="net-note">每房最多 4 人：房主执蓝 / 红时，1 名对手 + 2 个观战席；房主观战时，2 名玩家 + 1 个观战席。房主负责结算；开局后掉线超时，由在线玩家接管。</div>
+    <div class="net-note">每房最多 4 人：房主执蓝 / 红时，1 名对手 + 2 个观战席；房主观战时，2 名玩家 + 1 个观战席（房主占观战席）。房主负责结算；开局后掉线超时，由在线玩家接管。</div>
     <button class="btn-back net-back" onclick="netBackToMode()">返回模式页</button>
   </div>
 </div>
@@ -3545,6 +3565,7 @@ function closeWxGuide(){
   <div class="battle-side">
   <div id="handArea">
     <h3 id="handTitle">本回合候选</h3>
+    <div class="training-filter hide" id="trainingFilter"></div>
     <div class="hand-cards" id="handCards"></div>
   </div>
   <div id="tutorNarr" class="tutor-narr hide">
@@ -3552,14 +3573,14 @@ function closeWxGuide(){
     <div class="tn-legend" id="tutorNarrFlow"></div>
     <div class="tn-body" id="tutorNarrBody"></div>
   </div>
-  <div id="log"><p class="sys">战斗记录会显示在这里</p></div>
+  <div id="log"><p class="sys">战报会显示在这里</p></div>
   <div id="controls">
     <div class="ctrl-main">
       <button id="btnConfirm" onclick="confirmDeploy()" disabled>秘密锁定</button>
       <button id="btnCancel" onclick="cancelDeploy()" class="hide">取消</button>
     </div>
     <div class="ctrl-sub">
-      <button id="btnPiles" onclick="openPilePanel()" title="查看我方牌堆和双方墓地">牌堆/墓地</button>
+      <button id="btnPiles" onclick="openPilePanel()" title="查看牌堆和双方墓地">牌堆/墓地</button>
       <button id="btnAuto" onclick="toggleAutoPlay()" title="自动演示：节奏较慢，可随时停止">自动演示</button>
       <button id="btnUndo" onclick="requestUndo()">回退</button>
       <button id="btnRestart" onclick="requestExit()">重开</button>
@@ -3626,7 +3647,7 @@ function closeWxGuide(){
 <div id="undoConfirmMask" class="confirm-mask hide" onclick="onUndoMaskClick(event)">
   <div class="confirm-box">
     <div class="confirm-title">⚠️ 再次确认回退？</div>
-    <div class="confirm-desc" id="undoConfirmDesc">回退会撤销最近一次双方部署，并恢复到该回合重新选牌；已累计的费用、墓地和战斗记录也会一并恢复。</div>
+    <div class="confirm-desc" id="undoConfirmDesc">回退会撤销最近一次双方部署，并恢复到该回合重新选牌；已累计的费用、墓地和战报也会一并恢复。</div>
     <div class="confirm-btns">
       <button class="confirm-cancel" onclick="closeUndoConfirm()">继续对局</button>
       <button class="confirm-ok" onclick="confirmUndo()">再次确认回退</button>
@@ -3680,14 +3701,14 @@ const SKILL_DEFS = {
   S44:{ name:'迷雾', trig:'ACT', short:'行动时：敌方全体下回合普攻 50% 落空', text:'行动时：敌方全体下回合普攻有 50% 概率落空；净体免疫。' },
   S35:{ name:'震慑', trig:'ACT', short:'行动时：敌方全体各 50% 概率眩晕 1 回合', text:'行动时：敌方全体各有 50% 概率眩晕 1 回合，不造成伤害；净体免疫。' },
   S05:{ name:'霜爆', trig:'ACT', short:'行动时：敌方全体各受 {L} 点技能伤害，50% 眩晕 1 回合', text:'行动时：敌方全体各受到 {L} 点技能伤害，并各有 50% 概率眩晕 1 回合；净体免疫。' },
-  S08:{ name:'淬毒', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：目标中毒，行动时受到 1 点技能伤害，持续 {L} 回合', text:'普攻命中卡牌并造成伤害时：目标中毒，目标每次行动时受到 1 点技能伤害，持续 {L} 回合；重复施加不叠层，持续时间取较长；净体免疫；被闪避、失明落空、虚无挡下或荆棘挡下 0 伤不触发。' },
-  S09:{ name:'瘟雾', trig:'ACT', short:'行动时：敌方全体中毒，行动时 1 点，持续 {L} 回合', text:'行动时：敌方全体中毒，目标每次行动时受到 1 点技能伤害，持续 {L} 回合；净体免疫。' },
+  S08:{ name:'淬毒', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：目标中毒 +{L} 回合；目标每次行动受 1 点技能伤害', text:'普攻命中卡牌并造成伤害时：目标中毒，目标每次行动时受到 1 点技能伤害，持续 {L} 回合；重复施加会叠加持续回合；净体免疫；被闪避、失明落空、虚无挡下或荆棘挡下 0 伤不触发。' },
+  S09:{ name:'瘟雾', trig:'ACT', short:'行动时：敌方全体中毒 +{L} 回合；目标每次行动受 1 点技能伤害', text:'行动时：敌方全体中毒，目标每次行动时受到 1 点技能伤害，持续 {L} 回合；重复施加会叠加持续回合；净体免疫。' },
   S42:{ name:'蓄势', trig:'HITCARD', short:'普攻命中卡牌时：本次攻击额外 +{L} 攻击力；闪避/失明/虚无不消耗，荆棘会消耗', text:'普攻命中卡牌时：本次攻击额外 +{L} 攻击力；命中卡牌后失效；被闪避、失明落空或虚无挡下不消耗；被荆棘挡下算命中并消耗；打空位大本营不消耗，也不加攻击力。' },
   S14:{ name:'血祭', trig:'ACT', short:'行动时：我方随机 1 名存活单位受 {L} 点技能伤害，并永久 +{L} 攻击力', text:'行动时：对我方随机 1 名存活单位（含自身）造成 {L} 点技能伤害（受其减伤影响），并使其永久 +{L} 攻击力；攻击力加成本回合立即生效。' },
   S24:{ name:'愈勇', trig:'HURTDMG', short:'被卡牌普攻命中并受到伤害时：攻击力 +{L}（永久）', text:'被卡牌普攻命中并受到伤害时：自身永久 +{L} 攻击力；加成从下一批次起生效，不回溯已登记的普攻；技能伤害、未命中（虚无、失明、幻步）或 0 伤不触发。' },
   S39:{ name:'战意', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：自身攻击力永久 +{L}', text:'普攻命中卡牌并造成伤害时：自身永久 +{L} 攻击力；加成从下一批次起生效，不回溯已登记的普攻；技能伤害、未命中（虚无、失明、幻步）或 0 伤不触发。' },
   S01:{ name:'血怒', trig:'COND', short:'当前生命低于生命上限 50% 时：攻击力 +{L}', text:'在场且当前生命低于生命上限的 50% 时：攻击力 +{L}；回到 50% 及以上时失效。' },
-  S50:{ name:'舍身', trig:'ACT', short:'行动时：对正对面敌人造成自身攻击力 2 倍的技能伤害，自身受该次实际伤害一半的反噬', text:'行动时：对正对面敌人造成自身攻击力 2 倍的技能伤害，随后自身受到该次实际伤害一半的反噬（受自身减伤影响），向上取整。' },
+  S50:{ name:'舍身', trig:'PASSIVE', short:'常驻：普攻造成双倍伤害（按普攻结算）；命中卡牌并造成伤害后，自身受该次实际伤害一半的反噬', text:'常驻：每次普攻造成双倍伤害，按普攻伤害结算，不是技能伤害；命中卡牌并造成实际伤害后，自身受到该次实际伤害一半的反噬（受自身减伤影响），向上取整；打空位不反噬。' },
   S15:{ name:'战嚎', trig:'ACT', short:'行动时：我方全体各受 {L} 点技能伤害，并各永久 +{L} 攻击力', text:'行动时：我方全体（含自身）各受到 {L} 点技能伤害（受各自减伤影响），并各永久 +{L} 攻击力；攻击力加成本回合立即生效。' },
   S20:{ name:'吞噬', trig:'OPPDIE', short:'正对面敌人阵亡后：永久 +{L} 攻击力、+{L} 生命上限，并回复 {L} 点生命', text:'正对面敌人阵亡后：自身永久 +{L} 攻击力、+{L} 生命上限；仍存活则回复 {L} 点生命；同一轮同时阵亡也加成，已阵亡不回血。' },
   S19:{ name:'复仇', trig:'ALLYDIE', short:'每有 1 名友军阵亡：自身攻击力永久 +{L}', text:'友军阵亡时：每阵亡 1 名友军，自身永久 +{L} 攻击力；只对存活复仇者生效；自身阵亡不触发。' },
@@ -3756,7 +3777,7 @@ const SKILL_VFX = {
 const SKILL_ARCHETYPES = [
   { id:'burst',   name:'爆发', icon:'🔥', color:'#ff8c42', desc:'直接伤害、群体压制与点杀，追求快速压低对方大本营。' },
   { id:'wall',    name:'铁壁', icon:'🛡', color:'#5aa9e6', desc:'减伤、免疫、闪避与反弹，靠站场拖到对方牌堆为空。' },
-  { id:'control', name:'控制', icon:'💫', color:'#b388ff', desc:'眩晕、致盲与位移，打断对方的部署与出手节奏。' },
+  { id:'control', name:'控制', icon:'💫', color:'#b388ff', desc:'眩晕、致盲与位移，打断对方的部署与行动节奏。' },
   { id:'venom',   name:'毒蚀', icon:'☠', color:'#8fd14f', desc:'持续中毒与自损换收益，用持续伤害磨穿防线。' },
   { id:'growth',  name:'成长', icon:'📈', color:'#f0c04a', desc:'攻击力与生命上限随战斗累积，越拖越强。' },
   { id:'sustain', name:'续航', icon:'💚', color:'#40c9a8', desc:'治疗、再生与回收墓地，延长站场时间与牌堆存量。' },
@@ -4122,10 +4143,14 @@ function resolveBattle(g, log, pendingActive){
   const patchCardNow = (c, patch, icon, tag, isDebuff) => {
     if(!c) return;
     const prev = { atkBonus:c.atkBonus || 0, maxHp:c.maxHp || 0 };
-    for(const k in patch) c[k] = patch[k];
+    for(const k in patch){
+      if(k === 'poisonAdd') c.poison = Math.max(0, (c.poison || 0) + patch[k]);
+      else c[k] = patch[k];
+    }
     const shown = Object.assign({}, patch);
     if('atkBonus' in shown) shown.atkBonus = (patch.atkBonus || 0) - prev.atkBonus;
     if('maxHp' in shown) shown.maxHp = (patch.maxHp || 0) - prev.maxHp;
+    if('poisonAdd' in shown){ delete shown.poisonAdd; shown.poison = c.poison; }
     fx.push({ t:isDebuff ? 'debuff' : 'buff', card:c.instId, side:c.side || 1,
               icon:icon || '✦', _p:Object.assign({iid:c.instId}, shown) });
     if(tag) P(tag);
@@ -4135,7 +4160,7 @@ function resolveBattle(g, log, pendingActive){
     if(!c) return;
     const targetSide = A.board.includes(c) ? 1 : 2;
     const crossSide = srcSide && srcSide !== targetSide;
-    const needsDefer = crossSide && ('atkBonus' in patch || 'maxHp' in patch || 'blind' in patch || 'stun' in patch || 'poison' in patch);
+    const needsDefer = crossSide && ('atkBonus' in patch || 'maxHp' in patch || 'blind' in patch || 'stun' in patch || 'poisonAdd' in patch);
     if(needsDefer){
       const delta = {};
       for(const k in patch){
@@ -4154,12 +4179,14 @@ function resolveBattle(g, log, pendingActive){
       for(const k in d.patch){
         if(k === 'atkBonus') d.c.atkBonus += d.patch[k];
         else if(k === 'maxHp') d.c.maxHp = Math.max(1, d.c.maxHp + d.patch[k]);
+        else if(k === 'poisonAdd') d.c.poison = Math.max(0, (d.c.poison || 0) + d.patch[k]);
         else if(k === 'blind' || k === 'stun' || k === 'poison')
           d.c[k] = Math.max(d.c[k] || 0, d.patch[k]);
         else d.c[k] = d.patch[k];
       }
       const shown = {};
       for(const k in d.patch) shown[k] = (k === 'atkBonus' || k === 'maxHp') ? d.patch[k] : d.c[k];
+      if('poisonAdd' in d.patch){ delete shown.poisonAdd; shown.poison = d.c.poison; }
       fx.push({ t:d.isDebuff ? 'debuff' : 'buff', card:d.c.instId, side:d.c.side || 1,
                 icon:d.icon || '✦', _p:Object.assign({iid:d.c.instId}, shown) });
       if(d.tag) P(d.tag);
@@ -4296,8 +4323,9 @@ function resolveBattle(g, log, pendingActive){
   const poisonCard = (c, turns, tag, srcSide) => {
     if(!c || !c.alive) return false;
     if(immuneNote(c, '中毒')) return false;
-    const total = Math.max(c.poison || 0, turns);
-    patchCard(c, { poison:total }, '☠', tag || `☠ ${c.name} 中毒 ${total} 回合（行动时 1 点）`, true, srcSide);
+    const add = Math.max(0, Math.round(turns));
+    if(!add) return false;
+    patchCard(c, { poisonAdd:add }, '☠', tag || `☠ ${c.name} 中毒 +${add} 回合（行动时 1 点）`, true, srcSide);
     return true;
   };
 
@@ -4328,7 +4356,7 @@ function resolveBattle(g, log, pendingActive){
       c.ready = false;
       P(hasSkill(c, 'S48')
         ? `⏳ ${SN(n)}【${c.name}】准备状态；「突袭」将立即行动一次`
-        : `⏳ ${SN(n)}【${c.name}】准备状态：本回合不能出手，可被攻击`);
+        : `⏳ ${SN(n)}【${c.name}】准备状态：本回合不能行动，可被攻击`);
     } else {
       if(c.stun > 0){ c.stun--; c.intercepted = true; P(`💫 ${c.name} 眩晕中，本回合无法行动`); }
       c.ready = true;
@@ -4414,6 +4442,7 @@ function resolveBattle(g, log, pendingActive){
       atk += skillLv(c, 'S42'); charged = true;
       fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S42', skill:'蓄势' });
     }
+    if(hasSkill(c, 'S50')) atk *= 2;
     return { atk, target, charged };
   };
   const doAttack = (n, c, pos, profile) => {
@@ -4464,6 +4493,13 @@ function resolveBattle(g, log, pendingActive){
     if(profile && profile.charged){ c.firstAtkDone = true; }
     const real = hit(pend, target, atk, 'atk', c, null, hasSkill(c, 'S49'));
 
+    if(real > 0 && hasSkill(c, 'S50')){
+      const recoil = Math.max(1, Math.ceil(real / 2));
+      hit(pend, c, recoil, 'skill', null, 'self');
+      fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S50', skill:'舍身' });
+      P(`💥 舍身：${c.name} 反噬 ${recoil} 点（本次普攻实际伤害 ${real}）`);
+    }
+
     if(hasSkill(c, 'S43') && blindCard(target, 1, `🌫 迷魂：${target.name} 失明 1 回合`, n))
       fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S43', skill:'迷魂' });
     if(hasSkill(target, 'S43') && blindCard(c, 1, `🌫 迷魂：${c.name} 失明 1 回合`, 3-n))
@@ -4487,7 +4523,7 @@ function resolveBattle(g, log, pendingActive){
         fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S40', skill:'挫锐' });
       }
       const pv = skillLv(c, 'S08');
-      if(pv > 0 && poisonCard(target, pv, `☠ 淬毒：${target.name} 中毒 ${pv} 回合（行动时 1 点）`, n))
+      if(pv > 0 && poisonCard(target, pv, `☠ 淬毒：${target.name} 中毒 +${pv} 回合（行动时 1 点）`, n))
         fx.push({ t:'sktrigger', card:c.instId, side:n, sid:'S08', skill:'淬毒' });
       if(hasSkill(c, 'S18')){
         const L18 = skillLv(c, 'S18');
@@ -4550,7 +4586,7 @@ function resolveBattle(g, log, pendingActive){
         }
         case 'S06': { const t = ob[pos]; if(t && t.alive){ sev.targets=[t.instId]; sev.mode='enemy'; const real = hit(pend,t,L,'skill',c); if(real > 0) healCard(c, real, n, '🩸 汲血', c, 'S06'); P(`🩸 汲血：${c.name} → 正面 ${t.name}，实际造成 ${real} 点技能伤害`); } break; }
         case 'S07': { const t = lowestOf(E()); if(t){ sev.targets=[t.instId]; sev.mode='enemy'; const d = hit(pend,t,L,'skill',c); P(`⚔️ 斩首：${c.name} → 当前生命最低的 ${t.name}，实际造成 ${d} 点`); } break; }
-        case 'S09': { P(`☠ 瘟雾：${c.name} 使敌方全体各中毒 ${L} 回合（行动时 1 点）`); sev.targets=E().map(t=>t.instId); sev.mode='all-enemy'; E().forEach(t => poisonCard(t, L, `☠ 瘟雾：${t.name} 中毒 ${L} 回合`, n)); break; }
+        case 'S09': { P(`☠ 瘟雾：${c.name} 使敌方全体各中毒 +${L} 回合（行动时 1 点）`); sev.targets=E().map(t=>t.instId); sev.mode='all-enemy'; E().forEach(t => poisonCard(t, L, `☠ 瘟雾：${t.name} 中毒 +${L} 回合`, n)); break; }
         case 'S10': { const t = randOf(E()); if(t){ sev.targets=[t.instId]; sev.mode='enemy'; P(`💫 定身：${c.name} 对 ${t.name} 释放`); stunCard(t, `💫 定身：${t.name} 眩晕 1 回合`, .75, n); } else P('💫 定身：未命中'); break; }
         case 'S11': { const t = lowestOf(F()); if(t){ sev.targets=[t.instId]; sev.mode='ally'; healCard(t, L, n, '💚 抚伤', c, 'S11'); } break; }
         case 'S12': { P(`💚 甘霖：${c.name} 使我方全体回复 ${L} 点`); sev.targets=F().map(t=>t.instId); sev.mode='all-ally'; F().forEach(t => healCard(t, L, n, null, c, 'S12')); break; }
@@ -4574,20 +4610,6 @@ function resolveBattle(g, log, pendingActive){
         }
         case 'S35': { P(`🥁 震慑：${c.name} 对敌方全体释放眩晕`); sev.targets=E().map(t=>t.instId); sev.mode='all-enemy'; E().forEach(t => stunCard(t, `💫 震慑：${t.name} 眩晕 1 回合`, .50, n)); break; }
         case 'S44': { P(`🌫 迷雾：${c.name} 使敌方全体失明 1 回合`); sev.targets=E().map(t=>t.instId); sev.mode='all-enemy'; E().forEach(t => blindCard(t, 1, `🌫 迷雾：${t.name} 失明 1 回合`, n)); break; }
-        case 'S50': {
-          const t = ob[pos];
-          if(t && t.alive){
-            sev.targets=[t.instId]; sev.mode='enemy';
-            const base = effAtk(c, makeCtx(mb, ob));
-            const real = hit(pend, t, base * 2, 'skill', c);
-            if(real > 0){
-              const recoil = Math.max(1, Math.ceil(real / 2));
-              hit(pend, c, recoil, 'skill', null, 'self');
-              P(`💥 舍身：${c.name} 对 ${t.name} 造成 ${real} 点技能伤害，自身反噬 ${recoil} 点`);
-            }
-          }
-          break;
-        }
       }
     }
   };
@@ -5538,6 +5560,7 @@ let historyStack = [];
 const maxHistory = 50;
 let pendingIdx = null;
 let viewSide = 1;
+let trainingFilter = '全部';
 let isAI = false;
 let humanSide = 1;
 let aiSide = 2;
@@ -5735,7 +5758,7 @@ function openCardSheet(c, opts){
   const state = [];
   if(isInst && (!opts || opts.zone !== 'hand')){
     if(!c.alive) state.push('💀 已阵亡');
-    else if(!c.ready) state.push(c.justDeployed && hasSkill(c, 'S48') ? '⚡ 突袭：本回合立即行动一次' : '⏳ 准备状态（本回合不能出手）');
+    else if(!c.ready) state.push(c.justDeployed && hasSkill(c, 'S48') ? '⚡ 突袭：本回合立即行动一次' : '⏳ 准备状态（本回合不能行动）');
     if(c.intercepted && c.stun > 0) state.push(`💫 眩晕：本回合无法行动，下回合仍眩晕（${c.stun} 回合）`);
     else if(c.intercepted) state.push('💫 眩晕：本回合无法行动');
     else if(c.stun > 0) state.push(`💫 眩晕：下回合无法行动（${c.stun} 回合）`);
@@ -5939,7 +5962,7 @@ function startTraining(){
   closeSidePanel();
   humanSide = 1; aiSide = 2;
   gameMode = 'training'; isAI = false; tutorStep = 1;
-  p1Draft = []; p2Draft = [];
+  p1Draft = []; p2Draft = []; trainingFilter = '全部';
   startBattle();
 }
 function startSingle(side){
@@ -6408,7 +6431,7 @@ function randomDeckIds(size, budget, maxSame){
 function randomDraft(){
   if(draftLocked) return;
   const ids = randomDeckIds(DS(), MC(), MSC());
-  if(!ids.length){ toast('随机组牌失败，请手动选牌'); return; }
+  if(!ids.length){ toast('随机卡组生成失败，请手动选牌'); return; }
   const byId = new Map(draftPool().map(c => [c.id, c]));
   tempDraft = ids.map(id => byId.get(id)).filter(Boolean);
   renderDraft();
@@ -6502,7 +6525,7 @@ function commitDraft(){
     const picked = tempDraft.map(c => c.id);
     if(isAI){
       const aiDeck = isTutorial() ? genTutorialAIDeck() : genRandomDeck();
-      if(aiDeck.length !== DS()){ toast('电脑组牌失败，请重开一局'); return; }
+      if(aiDeck.length !== DS()){ toast('电脑卡组生成失败，请重开一局'); return; }
       if(humanSide === 1){ p1Draft = picked; p2Draft = aiDeck; }
       else { p1Draft = aiDeck; p2Draft = picked; }
       startBattle();
@@ -6628,7 +6651,7 @@ function requestUndo(){
   if(undoConfirmOpen) return;
   undoConfirmOpen = true;
   $('undoConfirmDesc').textContent =
-    '回退会撤销最近一次双方部署，回到该回合重新选牌；大本营、卡牌、费用、墓地和战斗记录会恢复到回退前。回退后不能前进到原来的结果。';
+    '回退会撤销最近一次双方部署，回到该回合重新选牌；大本营、卡牌、费用、墓地和战报会恢复到回退前。回退后不能前进到原来的结果。';
   $('undoConfirmMask').classList.remove('hide');
 }
 function restoreDeployStateAfterUndo(priorPicks){
@@ -6834,12 +6857,50 @@ function revealSimDeploy(){
 function viewNo(){ return (isAI || autoPlay) ? currentSideNo() : viewSide; }
 function me(){ return sideOf(viewNo()); }
 
+function trainingArchId(name){
+  if(name === '全部') return null;
+  const a = CARD_ARCHETYPES.find(x => x.name === name);
+  return a ? a.id : null;
+}
+function trainingDisplayOffers(offers){
+  const archId = trainingArchId(trainingFilter);
+  return offers.map((c, i) => ({ c, i }))
+    .filter(x => !archId || x.c.arches.includes(archId))
+    .sort((a, b) => a.c.cost - b.c.cost || a.c.name.localeCompare(b.c.name, 'zh') || a.i - b.i);
+}
+function setTrainingFilter(name){
+  trainingFilter = name;
+  if(pendingIdx !== null){
+    const offers = offerCards(currentSideNo() || 1);
+    const chosen = offers[pendingIdx];
+    const archId = trainingArchId(name);
+    if(chosen && archId && !chosen.arches.includes(archId)) pendingIdx = null;
+  }
+  renderHand();
+}
+
 function renderHand(){
   const sideNo = currentSideNo() || 1, owner = sideOf(sideNo);
   const handArea = $('handArea');
   if(handArea) handArea.classList.toggle('training', gameMode === 'training');
   const spectating = netIsOnline() && netIsSpec();
   const offers = spectating ? [] : offerCards(sideNo);
+  const trainingView = gameMode === 'training' && !spectating && g.turnPhase === 'deploy';
+  const displayOffers = trainingView
+    ? trainingDisplayOffers(offers)
+    : offers.map((c, i) => ({ c, i }));
+  if(trainingView && pendingIdx !== null && !displayOffers.some(x => x.i === pendingIdx))
+    pendingIdx = null;
+  const trainingBar = $('trainingFilter');
+  if(trainingBar){
+    trainingBar.classList.toggle('hide', !trainingView);
+    if(trainingView){
+      const names = ['全部', ...CARD_ARCHETYPES.map(a => a.name)];
+      trainingBar.innerHTML = names.map(n =>
+        `<button type="button" class="${trainingFilter === n ? 'on' : ''}" onclick="setTrainingFilter('${n}')">${n}</button>`
+      ).join('') + `<span class="training-filter-count">共 ${displayOffers.length} 张</span>`;
+    }
+  }
   const cards = $('handCards');
   if(spectating){
     cards.classList.add('spec-mode');
@@ -6870,7 +6931,7 @@ function renderHand(){
     };
     cards.innerHTML = group(1) + group(2);
     $('btnConfirm').disabled = true;
-    $('btnConfirm').textContent = '观战中 · 不参与出牌';
+    $('btnConfirm').textContent = '观战中 · 不参与部署';
     $('btnCancel').classList.add('hide');
     $('handTitle').textContent = g.turnPhase === 'resolve'
       ? '👁 观战 · 同位置结算中'
@@ -6903,8 +6964,8 @@ function renderHand(){
       : (autoPlay ? '候选刷新中…' : '候选即将刷新'));
   cards.innerHTML = netWaiting
     ? `<div class="hc off empty-hint"><div class="nm">${emptyTitle}</div><div class="st">${emptyNote}</div></div>`
-    : offers.length && (!locked || isSim)
-    ? offers.map((c, i) => {
+    : displayOffers.length && (!locked || isSim)
+    ? displayOffers.map(({ c, i }) => {
       const skCls = c.active ? 'cskill act-skill' : 'cskill';
       const g2 = cardGlyph2(c);
       return `<div class="hc ${off ? 'off' : ''} ${pendingIdx === i ? 'pend' : ''}" onclick="selectFromHand(${i})" data-card-id="${c.id}" data-iid="${c.instId}" title="${esc(c.desc)}">
@@ -7213,7 +7274,7 @@ function renderBattle(){
     : netIsSpec()
       ? '👁 观战 · 双方手牌'
       : gameMode === 'training'
-        ? `🏕 训练营 · ${sideName(currentSideNo())}全卡池 ${_offN} 张`
+        ? `🏕 训练营 · ${sideName(currentSideNo())}全卡池 ${_offN} 张 · 按费用排序`
         : `${sideName(netIsOnline() ? (NET.mySide || currentSideNo()) : currentSideNo())} · 本回合候选 ${_offN} 张`;
 
   renderBoard();
