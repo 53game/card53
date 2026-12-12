@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 40;
+const SERVICE_VERSION = 43;
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
 const ROOM_LEN    = 4;
@@ -320,8 +320,7 @@ function handle(ws, raw) {
 
       const existing = roleOf(room, ws);
       if (existing) {
-        const side = existing === 'guest' ? room.sides.guest
-                   : existing === 'guest2' ? room.sides.guest2 : 0;
+        const side = sideOfRole(room, existing);
         const awaitingRole = existing === 'guest'
           ? !!room.guestAwaiting
           : existing === 'guest2'
@@ -363,9 +362,7 @@ function handle(ws, raw) {
       if (role === 'guest') room.guestAwaiting = awaitingRole;
       else if (role === 'guest2') room.guest2Awaiting = awaitingRole;
       else if (isSpecRole(role)) room.specAwaiting[role] = awaitingRole;
-      const side = role === 'host' ? (room.hostSpectator ? 0 : (room.sides.host || 1))
-                 : role === 'guest' ? room.sides.guest
-                 : role === 'guest2' ? room.sides.guest2 : 0;
+      const side = sideOfRole(room, role);
       send(ws, { t: 'joined', room: code, role, seat: specSeatOf(role), side,
                   sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
                   inGame: !!room.snapshot, view: viewOf(room, role), token: ws.netToken,
@@ -419,8 +416,7 @@ function handle(ws, raw) {
       if (isSpecRole(oldRole) && oldRole !== target) room.specAwaiting[oldRole] = false;
       if ((target === 'guest' || target === 'guest2') && isOpen(room.host))
         send(room.host, { t: 'peer', on: true });
-      const side = target === 'guest' ? room.sides.guest
-                 : target === 'guest2' ? room.sides.guest2 : 0;
+      const side = sideOfRole(room, target);
       send(ws, { t: 'role', room: room.code, role: target, side, seat: specSeatOf(target),
                  sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
                  hostSpectator: !!room.hostSpectator,
@@ -438,9 +434,7 @@ function handle(ws, raw) {
       const role = m.role;
       attach(ws, room, role, m.token);
       if (role === 'guest' || role === 'guest2') ensureHostAbsence(room);
-      const side = role === 'host' ? (room.hostSpectator ? 0 : (room.sides.host || 1))
-                 : role === 'guest' ? room.sides.guest
-                 : role === 'guest2' ? room.sides.guest2 : 0;
+      const side = sideOfRole(room, role);
       const awaiting = role === 'guest'
         ? !!room.guestAwaiting
         : role === 'guest2'

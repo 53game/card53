@@ -3278,8 +3278,8 @@ body::after{
     <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机时双方打开同一网页链接最稳。</small>
   </div>
 </div>
-<audio id="bgmMenu" src="./audio/menu.mp3?v=2.5.5" loop preload="auto" hidden></audio>
-<audio id="bgmBattle" src="./audio/battle.mp3?v=2.5.5" loop preload="auto" hidden></audio>
+<audio id="bgmMenu" src="./audio/menu.mp3?v=2.5.8" loop preload="auto" hidden></audio>
+<audio id="bgmBattle" src="./audio/battle.mp3?v=2.5.8" loop preload="auto" hidden></audio>
 <script>
 (function(){
   try{
@@ -3344,8 +3344,8 @@ function closeWxGuide(){
     </div>
     <div class="rp-body" id="ruleBody">
       <div class="rp-lead">
-        <b>怎么玩：</b>双方各带 1–10 张卡、30 点大本营；每回合从候选中秘密锁定 1 张，双方同时部署，按位置同时登记、统一结算。目标是摧毁对方大本营。<br><br>
-        <b>术语：</b>「攻」是攻击力，「♥」是生命，「费」是费用；「部署」是把卡牌放到战场，「登场」是卡牌进入战场时；「准备状态」是登场当回合不能主动行动；「牌堆」是未部署的卡，「墓地」是已阵亡的卡。
+        <b>怎么玩：</b>每回合从候选中秘密锁定 1 张，双方同时部署，按位置同时登记、统一结算；先把对方大本营打到 0 的一方获胜。<br><br>
+        <b>术语：</b>「攻」是攻击力，「♥」是生命，「费」是费用；「部署」是把卡牌放到战场，「登场」是卡牌进入战场时；「准备状态」是登场当回合不能主动行动；「牌堆」是未部署的卡，「墓地」是已阵亡的卡；训练营的「卡池」是全部可选卡牌。
       </div>
 
       <section class="rp-sec">
@@ -3407,8 +3407,8 @@ function closeWxGuide(){
           <li>同一设备控制红蓝双方，无需组建卡组；每回合双方各从全卡池选 1 张部署。</li>
           <li>手牌区可按分类筛选，卡牌按费用从低到高排列。</li>
           <li>顶部会累计双方已用费用，方便对比练习。</li>
-          <li>训练营不消耗牌堆，不会因牌堆耗尽判负，也没有疲劳；只有大本营归零才结束。</li>
-          <li>战斗中可点【牌堆/墓地】查看全卡池和双方墓地；战场卡牌右上角显示费用。</li>
+          <li>训练营不设牌堆，不会因牌堆耗尽判负，也没有疲劳；只有大本营归零才结束。</li>
+          <li>战斗中可点【卡池/墓地】查看全卡池和双方墓地；战场卡牌右上角显示费用。</li>
         </ul>
       </section>
     </div>
@@ -3431,9 +3431,9 @@ function closeWxGuide(){
         <button type="button" id="netSide2" onclick="setNetHostSide(2)">🔴 红方</button>
         <button type="button" id="netSide0" onclick="setNetHostSide(0)">👁 观战</button>
       </div>
-      <div class="net-side-hint" id="netSideHint">房主先选身份；观战不占对局席。</div>
+      <div class="net-side-hint" id="netSideHint">观战不占对局席。</div>
     </div>
-    <button class="btn-online net-create" id="netCreateBtn" onclick="netCreate()">创建房间<small>你当房主 · 可选蓝 / 红 / 观战 · 4 位房号</small></button>
+    <button class="btn-online net-create" id="netCreateBtn" onclick="netCreate()">创建房间<small>创建后把 4 位房号发给对方</small></button>
     <div class="net-join" id="netJoinRow">
       <input id="netRoomInput" type="text" inputmode="numeric" placeholder="输入 4 位房号">
       <button id="netJoinBtn" onclick="netJoin()">加入房间</button>
@@ -3464,7 +3464,7 @@ function closeWxGuide(){
       </div>
       <div class="net-peer" id="netPeer">等待对方加入…</div>
     </div>
-    <div class="net-note">每房最多 4 人：房主执蓝 / 红时，1 名对手 + 2 个观战席；房主观战时，2 名玩家 + 1 个观战席（房主占观战席）。房主负责结算；开局后掉线超时，由在线玩家接管。</div>
+    <div class="net-note">每房最多 4 人：房主执蓝 / 红时，1 名对手 + 2 个观战席；房主观战时，2 名玩家 + 1 个观战席。房主负责结算；掉线超时后由在线玩家接管。</div>
     <button class="btn-back net-back" onclick="netBackToMode()">返回模式页</button>
   </div>
 </div>
@@ -3583,7 +3583,7 @@ function closeWxGuide(){
       <button id="btnPiles" onclick="openPilePanel()" title="查看牌堆和双方墓地">牌堆/墓地</button>
       <button id="btnAuto" onclick="toggleAutoPlay()" title="自动演示：节奏较慢，可随时停止">自动演示</button>
       <button id="btnUndo" onclick="requestUndo()">回退</button>
-      <button id="btnRestart" onclick="requestExit()">重开</button>
+      <button id="btnRestart" onclick="requestExit()">退出</button>
     </div>
   </div>
   </div>
@@ -3657,7 +3657,7 @@ function closeWxGuide(){
 <div id="sideMask" class="confirm-mask hide" onclick="onSideMaskClick(event)">
   <div class="confirm-box side-box">
     <div class="confirm-title">选择人机阵营</div>
-    <div class="confirm-desc">选择你要执的阵营。</div>
+    <div class="confirm-desc">蓝方奇数回合先手，红方偶数回合先手。</div>
     <div class="side-choices">
       <button type="button" class="side-choice p1" onclick="startSingle(1)">
         <b>🔵 蓝方</b><span>秘密同时选牌</span>
@@ -3710,7 +3710,7 @@ const SKILL_DEFS = {
   S01:{ name:'血怒', trig:'COND', short:'当前生命低于生命上限 50% 时：攻击力 +{L}', text:'在场且当前生命低于生命上限的 50% 时：攻击力 +{L}；回到 50% 及以上时失效。' },
   S50:{ name:'舍身', trig:'PASSIVE', short:'常驻：普攻造成双倍伤害（按普攻结算）；命中卡牌并造成伤害后，自身受该次实际伤害一半的反噬', text:'常驻：每次普攻造成双倍伤害，按普攻伤害结算，不是技能伤害；命中卡牌并造成实际伤害后，自身受到该次实际伤害一半的反噬（受自身减伤影响），向上取整；打空位不反噬。' },
   S15:{ name:'战嚎', trig:'ACT', short:'行动时：我方全体各受 {L} 点技能伤害，并各永久 +{L} 攻击力', text:'行动时：我方全体（含自身）各受到 {L} 点技能伤害（受各自减伤影响），并各永久 +{L} 攻击力；攻击力加成本回合立即生效。' },
-  S20:{ name:'吞噬', trig:'OPPDIE', short:'正对面敌人阵亡后：永久 +{L} 攻击力、+{L} 生命上限，并回复 {L} 点生命', text:'正对面敌人阵亡后：自身永久 +{L} 攻击力、+{L} 生命上限；仍存活则回复 {L} 点生命；同一轮同时阵亡也加成，已阵亡不回血。' },
+  S20:{ name:'吞噬', trig:'OPPDIE', short:'正对面敌人阵亡后：永久 +{L} 攻击力、+{L} 生命上限，并回复 {L} 点生命', text:'正对面敌人阵亡后：自身永久 +{L} 攻击力、+{L} 生命上限；仍存活则回复 {L} 点生命；同一次结算中同时阵亡也加成，已阵亡不回血。' },
   S19:{ name:'复仇', trig:'ALLYDIE', short:'每有 1 名友军阵亡：自身攻击力永久 +{L}', text:'友军阵亡时：每阵亡 1 名友军，自身永久 +{L} 攻击力；只对存活复仇者生效；自身阵亡不触发。' },
   S31:{ name:'战旗', trig:'AURA', short:'在场时：其他友军各 +{L} 攻击力（不叠加）', text:'常驻：其他友军各 +{L} 攻击力；自身不吃加成，离场失效；多张只取最高等级。' },
   S45:{ name:'群威', trig:'AURA', short:'在场时：我方每有 1 个存活单位，自身攻击力 +{L}', text:'常驻：我方每有 1 个存活单位（含自身），自身攻击力 +{L}；实时更新；不计算敌方。' },
@@ -3851,7 +3851,7 @@ function archOfSkill(id){ return SKILL_ARCHETYPES.find(a => a.id === SKILL_ARCH[
 const CARD_POOL = [
 
   { id:'c01', name:'神箭手', atk:2, hp:5, cost:3, skills:[{s:'S02',lv:3}] },
-  { id:'c02', name:'补刀手', atk:2, hp:6, cost:5, skills:[{s:'S07',lv:3}] },
+  { id:'c02', name:'补刀手', atk:2, hp:5, cost:5, skills:[{s:'S07',lv:3}] },
   { id:'c03', name:'火法师', atk:2, hp:4, cost:5, skills:[{s:'S03',lv:2}] },
   { id:'c58', name:'厚皮怪', atk:3, hp:8, cost:3, skills:[{s:'S23',lv:1}] },
   { id:'c59', name:'铁布衫', atk:3, hp:9, cost:3, skills:[{s:'S21',lv:1}] },
@@ -3882,7 +3882,7 @@ const CARD_POOL = [
   { id:'c24', name:'冰法师', atk:2, hp:4, cost:5, skills:[{s:'S05',lv:1}] },
 
   { id:'c25', name:'换阵官', atk:3, hp:7, cost:7, skills:[{s:'S36',lv:1}, {s:'S16',lv:1}] },
-  { id:'c26', name:'换毒师', atk:4, hp:12, cost:9, skills:[{s:'S36',lv:1}, {s:'S08',lv:3}] },
+  { id:'c26', name:'换毒师', atk:4, hp:10, cost:9, skills:[{s:'S36',lv:1}, {s:'S08',lv:3}] },
 
   { id:'c27', name:'毒牙兵', atk:4, hp:8, cost:5, skills:[{s:'S08',lv:3}] },
   { id:'c28', name:'毒气师', atk:3, hp:6, cost:7, skills:[{s:'S09',lv:2}] },
@@ -3892,13 +3892,13 @@ const CARD_POOL = [
   { id:'c32', name:'冲锋号', atk:6, hp:12, cost:5, skills:[{s:'S15',lv:2}] },
   { id:'c33', name:'大胃王', atk:4, hp:8, cost:5, skills:[{s:'S20',lv:2}] },
   { id:'c54', name:'急先锋', atk:3, hp:9, cost:5, skills:[{s:'S48',lv:1}] },
-  { id:'c35', name:'扛旗手', atk:3, hp:7, cost:5, skills:[{s:'S31',lv:2}] },
+  { id:'c35', name:'扛旗手', atk:3, hp:6, cost:5, skills:[{s:'S31',lv:2}] },
   { id:'c36', name:'鼓劲王', atk:3, hp:7, cost:5, skills:[{s:'S45',lv:1}] },
 
-  { id:'c37', name:'拼命骑', atk:3, hp:7, cost:7, skills:[{s:'S50',lv:1}, {s:'S01',lv:3}] },
-  { id:'c38', name:'冲阵骑', atk:2, hp:4, cost:5, skills:[{s:'S48',lv:1}, {s:'S50',lv:1}] },
+  { id:'c37', name:'拼命骑', atk:3, hp:9, cost:7, skills:[{s:'S50',lv:1}, {s:'S01',lv:3}] },
+  { id:'c38', name:'冲阵骑', atk:3, hp:6, cost:5, skills:[{s:'S48',lv:1}, {s:'S50',lv:1}] },
   { id:'c39', name:'复仇旗', atk:6, hp:12, cost:7, skills:[{s:'S15',lv:2}, {s:'S19',lv:2}] },
-  { id:'c40', name:'穿甲箭', atk:3, hp:6, cost:7, skills:[{s:'S02',lv:3}, {s:'S49',lv:1}] },
+  { id:'c40', name:'穿甲箭', atk:2, hp:6, cost:7, skills:[{s:'S02',lv:3}, {s:'S49',lv:1}] },
 
   { id:'c55', name:'破盾兵', atk:4, hp:8, cost:5, skills:[{s:'S49',lv:1}] },
   { id:'c42', name:'急救医', atk:3, hp:7, cost:3, skills:[{s:'S11',lv:2}] },
@@ -4458,7 +4458,7 @@ function resolveBattle(g, log, pendingActive){
         } else {
           const victim = n === 1 ? B : A;
           victim.hp -= atk;
-          P(`🏰 ${c.name} 普通攻击直击${sideName(3 - n)}大本营 ${atk} 点`);
+          P(`🏰 ${c.name} 普攻直击${sideName(3 - n)}大本营 ${atk} 点`);
           fx.push({ t:'basehit', side:n, amount:atk, kind:'atk' });
         }
       }
@@ -4690,7 +4690,7 @@ function resolveBattle(g, log, pendingActive){
     for(const b of batchBaseHits.splice(0)){
       const victim = b.n === 1 ? B : A;
       victim.hp -= b.atk;
-      P(`🏰 ${b.c.name} 普通攻击直击${sideName(3 - b.n)}大本营 ${b.atk} 点`);
+      P(`🏰 ${b.c.name} 普攻直击${sideName(3 - b.n)}大本营 ${b.atk} 点`);
       fx.push({ t:'basehit', side:b.n, amount:b.atk, kind:'atk' });
     }
 
@@ -4710,7 +4710,7 @@ function resolveBattle(g, log, pendingActive){
       s.hp = to;
       fx.push({ t:'fatigue', owner, amount:dmg, from, to, round:g.fatigueTurn });
     }
-    P(`🔥 双方卡牌全部战死 → 疲劳阶段第 ${g.fatigueTurn} 回合：双方大本营同时 -${dmg}（${sideName(1)} ${A.hp>0?A.hp:0} / ${sideName(2)} ${B.hp>0?B.hp:0}），不再回血；谁先归零谁负。`);
+    P(`🔥 双方场上全灭且牌堆为空 → 疲劳阶段第 ${g.fatigueTurn} 回合：双方大本营同时 -${dmg}（${sideName(1)} ${A.hp>0?A.hp:0} / ${sideName(2)} ${B.hp>0?B.hp:0}），不再回血；谁先归零谁负。`);
   } else {
 
     const regen = [];
@@ -5497,7 +5497,7 @@ function tutorInstruction(){
       '卡组已选好 → 点页面最下方【确认卡组】，会弹出一张清单让你最后核对一次（教学期间只放行高亮的按钮）。', '#btnConfirmDraft');
   }
   if(gameState === 'ended') return C(8, '教学完成',
-    `这一局走完了。点结算面板上的【🏠 返回模式页】回到主界面，就能选「联机对战 / 人机对战 / 同屏双人」开始正式对局（${CARD_POOL.length} 张卡 · 1–${DECK_SIZE} 张 / ${MAX_COST} 费）。`,
+    `这一局走完了。点结算面板上的【🏠 返回模式页】回到模式页，就能选「联机对战 / 人机对战 / 同屏双人」开始正式对局（${CARD_POOL.length} 张卡 · 1–${DECK_SIZE} 张 / ${MAX_COST} 费）。`,
     '#btnResultAgain');
   if(!g) return C(4, '教学准备中', '稍等，正在载入教学对局…', '');
   if(animating || g.turnPhase === 'resolve') return C(7, '看懂结算',
@@ -6525,7 +6525,7 @@ function commitDraft(){
     const picked = tempDraft.map(c => c.id);
     if(isAI){
       const aiDeck = isTutorial() ? genTutorialAIDeck() : genRandomDeck();
-      if(aiDeck.length !== DS()){ toast('电脑卡组生成失败，请重开一局'); return; }
+      if(aiDeck.length !== DS()){ toast('电脑卡组生成失败，请退出后重试'); return; }
       if(humanSide === 1){ p1Draft = picked; p2Draft = aiDeck; }
       else { p1Draft = aiDeck; p2Draft = picked; }
       startBattle();
@@ -6855,7 +6855,6 @@ function revealSimDeploy(){
   startResolve();
 }
 function viewNo(){ return (isAI || autoPlay) ? currentSideNo() : viewSide; }
-function me(){ return sideOf(viewNo()); }
 
 function trainingArchId(name){
   if(name === '全部') return null;
@@ -6990,7 +6989,7 @@ function renderHand(){
     ? (gameMode === 'training'
       ? `部署到位置${nextPos()}：${offers[pendingIdx].name}`
       : `秘密锁定：${offers[pendingIdx].name} → 位置${nextPos()}`)
-    : (locked ? (gameMode === 'training' ? (g.deployLocked[1] ? '蓝方已部署 · 请红方选牌' : '红方已部署 · 即将揭晓') : '已锁定 · 等待对方') : (gameMode === 'training' ? '选中后部署' : '秘密锁定'));
+    : (locked ? (gameMode === 'training' ? (g.deployLocked[1] ? '蓝方已选 · 请红方选牌' : '红方已选 · 即将揭晓') : '已锁定 · 等待对方') : (gameMode === 'training' ? '选中后部署' : '秘密锁定'));
   $('btnCancel').classList.toggle('hide', !pending);
 
   const ti = $('turnInfo'), empty = owner.board.some(c => c === null);
@@ -7200,16 +7199,23 @@ function pileListHtml(groups, empty){
   return groups.length ? groups.map(pileChip).join('') : `<span class="pile-empty">${empty}</span>`;
 }
 function renderPilePanel(){
+  const isTraining = gameMode === 'training';
+  const pileBtn = $('btnPiles');
+  if(pileBtn){
+    pileBtn.textContent = isTraining ? '卡池/墓地' : '牌堆/墓地';
+    pileBtn.title = isTraining ? '查看训练营全卡池和双方墓地' : '查看牌堆和双方墓地';
+  }
+  const pileTitle = document.querySelector('#pilePanel .pile-head b');
+  if(pileTitle) pileTitle.textContent = isTraining ? '卡池与墓地' : '牌堆与墓地';
   if(!pileOpen || !g) return;
   const sideNo = currentSideNo() || 1;
   const own = sideOf(sideNo);
-  const isTraining = gameMode === 'training';
   const deckGroups = isTraining ? pileGroupsFromCards(CARD_POOL) : pileGroupsFromCards(own.queue);
   const deckCount = isTraining ? CARD_POOL.length : own.queue.length;
   $('pileDeckTitle').textContent = isTraining ? '训练营全卡池' : `${sideName(sideNo)}牌堆`;
   $('pileDeckCount').textContent = isTraining ? `${deckCount} 张 · 每回合选 1 张` : `${deckCount} 张`;
   $('pileDeck').innerHTML = isTraining
-    ? `<div class="pile-note">训练营不消耗牌堆，每回合可从下列 ${CARD_POOL.length} 张卡中任选 1 张部署。</div>` + pileListHtml(deckGroups, '暂无卡牌')
+    ? `<div class="pile-note">训练营不设牌堆，每回合可从下列 ${CARD_POOL.length} 张卡中任选 1 张部署。</div>` + pileListHtml(deckGroups, '暂无卡牌')
     : pileListHtml(deckGroups, '我方牌堆已空');
   const grave1 = (g.grave && g.grave[1]) || [];
   const grave2 = (g.grave && g.grave[2]) || [];
@@ -7289,7 +7295,8 @@ function renderBattle(){
   if($('btnPiles')) $('btnPiles').classList.toggle('hide', netIsOnline() && netIsSpec());
   if($('btnRestart')){
     $('btnRestart').classList.toggle('hide', isTutorial());
-    $('btnRestart').textContent = _online ? '退出房间' : '重开';
+    $('btnRestart').textContent = _online ? '退出房间' : '退出';
+    $('btnRestart').title = _online ? '退出当前房间' : '退出当前对局，返回模式页';
   }
 
   const spec = netIsSpec();
@@ -7297,7 +7304,6 @@ function renderBattle(){
   if(spec) ['btnConfirm','btnCancel','btnAuto','btnUndo'].forEach(id => {
     const e = $(id); if(e) e.classList.add('hide');
   });
-  if($('btnRestart')) $('btnRestart').classList.toggle('hide', spec ? false : isTutorial());
   refreshBaseAlarm();
   syncAutoBtn();
   syncUndoButton();
@@ -7863,7 +7869,7 @@ async function playActionIntro(ev, token){
   const isSkill = ev.t === 'skill';
   const v = isSkill ? skillVfxOf(ev.sid) : { icon:'⚔️', tone: combatTone(ev.side) };
   const label = isSkill ? ((SKILL_DEFS[ev.sid] || {}).name || ev.skill || '技能') : '普攻';
-  const kicker = isSkill ? '技能发动' : '普通攻击';
+  const kicker = isSkill ? '技能发动' : '普攻';
   const tone = v.tone || '#ffd18a';
   if(cell){
     cell.classList.add('action-zoom');
@@ -7974,7 +7980,7 @@ function showAttackReadability(ev){
     && Date.now() - lastSkillBanner.ts < 2400;
   if(!intro && !combo){
     showActionBanner({
-      kind:'attack', kicker:'普通攻击', title:'普攻', icon:'⚔',
+      kind:'attack', kicker:'普攻', title:'普攻', icon:'⚔',
       detail:`攻击力 ${ev.atk}`, tone, ms:2100, card:ev.card,
       actor: focusName(ev.card), side: ev.side || 0,
       targets: ev.target ? [ev.target] : ['base'],
@@ -7982,7 +7988,7 @@ function showAttackReadability(ev){
     });
   } else if(!intro && !appendAttackToBanner(ev.atk, tone)){
     showActionBanner({
-      kind:'attack', kicker:'普通攻击', title:'普攻', icon:'⚔',
+      kind:'attack', kicker:'普攻', title:'普攻', icon:'⚔',
       detail:`攻击力 ${ev.atk}`, tone, ms:2100, card:ev.card,
       actor: focusName(ev.card), side: ev.side || 0,
       targets: ev.target ? [ev.target] : ['base'],
@@ -8930,25 +8936,6 @@ function netSetStatus(msg, tone){
   e.className = 'net-status' + (tone ? ' ' + tone : '');
 }
 
-function netPeerStatusText(){
-  if(NET.awaitingRole) return '● 已进入房间 · 请先选择蓝方、红方或观战';
-  if(NET.hostSpectator){
-    const seats = (NET.roster.players.guest ? 1 : 0) + (NET.roster.players.guest2 ? 1 : 0);
-    if(gameState === 'playing') return '👁 房主观战 · 对局进行中';
-    if(gameState === 'ended')   return '👁 房主观战 · 对局已结束';
-    return seats ? '👁 房主观战 · 等待另一位玩家' : '👁 房主观战 · 等待两名玩家';
-  }
-  if(netIsSpec()){
-    if(gameState === 'playing') return '👁 观战中 · 对局进行中';
-    if(gameState === 'ended')   return '👁 观战中 · 对局已结束';
-    return '👁 观战中 · 等待房主开局';
-  }
-  if(gameState === 'playing') return netIsSeatPlayer() ? '房主已连上 · 可以继续对局' : '对方已连上 · 可以继续对局';
-  if(gameState === 'ended')   return netIsSeatPlayer() ? '房主已连上 · 可以再来一局' : '对方已连上 · 可以再来一局';
-
-  if(gameState === 'mode-select' && NET.room) return '正在同步对局…';
-  return '双方已连上 · 各自选好卡组后点「确认卡组」';
-}
 function netPeerBadgeText(){
   if(NET.awaitingRole) return '● 已进入房间 · 请选择蓝方、红方或观战';
   if(NET.hostSpectator){
@@ -9442,7 +9429,7 @@ function netOnMessage(m){
       netClearPeerGone();
       netUpdateBadge();
       if(NET.peerReady){
-        netSetStatus(netPeerStatusText(), 'ok');
+        netSetStatus(netPeerBadgeText(), 'ok');
         if(NET.role === 'host' && g) netBroadcast();
         if((NET.role === 'guest' || NET.role === 'guest2') && NET.myDeckSent && NET.myDeck && gameState === 'draft')
           netToPeer({ type:'deck', deck:NET.myDeck });
@@ -9464,6 +9451,8 @@ function netOnMessage(m){
         }
         toast('房主可能刷新或断线了，正在等待重连');
         netArmPeerGone();
+      } else if(NET.role === 'host' && !NET.hadGuest){
+        netSetStatus(netPeerBadgeText(), '');
       } else {
         netSetStatus('对方掉线了，等待重连…', 'warn');
         netArmPeerGone();
