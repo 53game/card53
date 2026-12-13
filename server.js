@@ -27,10 +27,18 @@ if (process.argv[2] === '--check') {
   assert.equal(new Set(cards.map(m => m[1])).size, 53, '卡牌编号重复');
   assert.equal(new Set(cards.map(m => m[2])).size, 53, '卡牌重名');
   assert.ok(cards.every(m => Array.from(m[2]).length === 3), '卡名应为三个字');
-  const skills = new Set(Array.from(html.matchAll(/(S\d+):\s*\{\s*name:/g), m => m[1]));
+  const intro = JSON.parse(html.match(/const CARD_INTRO = (\{[\s\S]*?\});/)?.[1] || '{}');
+  assert.deepEqual(Object.keys(intro).sort(), cards.map(m => m[1]).sort(), '卡牌介绍与卡库不匹配');
+  assert.equal(new Set(Object.values(intro)).size, cards.length, '卡牌介绍重复');
+  for (const [,id,name] of cards) {
+    assert.match(intro[id], /^[^。！？\n]+。$/u, name + '需要一句完整介绍');
+  }
+  const definitions = Array.from(html.matchAll(/(S\d+):\s*\{\s*name:/g), m => m[1]);
+  const skills = new Set(definitions);
+  assert.equal(definitions.length, skills.size, '技能编号重复');
   assert.equal(skills.size, 45, '技能数量异常');
   for (const [,id] of html.matchAll(/\{s:'(S\d+)'/g)) assert.ok(skills.has(id), '未定义技能 ' + id);
-  const art = Array.from(html.matchAll(/\.plate-(c\d+)\{background-image:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)\}/g));
+  const art = Array.from(html.matchAll(/\.plate-(c\d+)\{[^}]*?background-image:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)\}/g));
   const pictures = new Map(art.map(([, id, data]) => [id, data]));
   assert.equal(art.length, cards.length, '立绘数量异常');
   assert.equal(new Set(pictures.values()).size, cards.length, '立绘重复');
@@ -40,7 +48,7 @@ if (process.argv[2] === '--check') {
               image.readUInt32LE(4) + 8 === image.length, name + '立绘缺失或损坏');
   }
   assert.ok(html.includes('<title>' + pkg.description + '</title>'), '游戏名称不一致');
-  console.log('检查通过，包含 53 张卡牌及立绘、45 个技能、游戏脚本、音乐与依赖配置。');
+  console.log('检查通过，包含 53 张卡牌的名称、介绍和立绘、45 个技能、游戏脚本、音乐与依赖配置。');
   process.exit(0);
 }
 const { WebSocketServer, WebSocket } = require('ws');
@@ -64,7 +72,7 @@ const ROLE_LIST = [...PLAYER_ROLES, ...SPEC_ROLES];
 const spectatorSeats = room => room.hostSpectator ? SPEC_ROLES.slice(0, 1) : SPEC_ROLES;
 const validRoomCode = code => code.length === ROOM_LEN && /^\d+$/.test(code);
 const ALLOWED_EMOJI = new Set(['😀','👍','🔥','😮','👏','🤔','😭','🎉']);
-const MSG_TOKEN_INVALID = '重连失败，请重新创建或加入房间';
+const MSG_TOKEN_INVALID = '重连失败，请重新建房或加入房间';
 
 const files = new Map([
   ['/game.html', ['game.html', 'text/html; charset=utf-8']],
@@ -147,7 +155,7 @@ function setWaitingForRole(room, role, value) {
 function roomRoster(room){
   return {
     t:'room', room:room.code,
-    players:{ host:!room.hostSpectator && isOpen(room.host), guest:isOpen(room.guest), guest2:isOpen(room.guest2) },
+    players:{ host:isOpen(room.host), guest:isOpen(room.guest), guest2:isOpen(room.guest2) },
     specs:{ spec1:isOpen(room.spec1), spec2:isOpen(room.spec2) },
     sides:room.sides,
     hostSpectator:!!room.hostSpectator
@@ -182,21 +190,14 @@ function scrubSide(view, side){
   if(!view || typeof view !== 'object') return view;
   const out = Object.assign({}, view);
   if(side === 0) return out;
-  for(let i = 1; i <= 2; i++){
-    if(i === side) continue;
-    const key = 'p' + i, v = out[key];
-    if(!v || typeof v !== 'object') continue;
-    out[key] = Object.assign({}, v, {
-      queue: Array.isArray(v.queue) ? v.queue.map(() => null) : v.queue,
-      offers: Array.isArray(v.offers) ? v.offers.map(() => []) : v.offers,
-      deployPicks: null
-    });
+  const opponent = side === 1 ? 2 : 1;
+  const key = 'p' + opponent;
+  const player = view[key];
+  if(Array.isArray(player?.queue)){
+    out[key] = { ...player, queue: Array(player.queue.length).fill(null) };
   }
-  if(out.deployPicks && typeof out.deployPicks === 'object'){
-    const picks = Object.assign({}, out.deployPicks);
-    for(let i = 1; i <= 2; i++) if(i !== side) picks[i] = null;
-    out.deployPicks = picks;
-  }
+  if(view.offers) out.offers = { ...view.offers, [opponent]: [] };
+  if(view.deployPicks) out.deployPicks = { ...view.deployPicks, [opponent]: null };
   return out;
 }
 function snapshotFor(room, role){
@@ -213,7 +214,7 @@ const viewOf = (room, role) => {
   const s = room && room.snapshot;
   if(!s) return null;
   const side = sideOfRole(room, role);
-  const view = side === 0 && s.g ? s.g : s.view;
+  const view = s.g || s.view;
   if(!view) return null;
   return { view:scrubSide(view, side), log:s.log || [], state:s.state || 'playing', result:s.result || null };
 };
@@ -420,9 +421,9 @@ function handle(ws, raw) {
         target = specPool.find(r => !isOpen(room[r]) || room[r] === ws) || null;
       else if (specPool.includes(m.role)) target = m.role;
       if (!target || (target !== ws.netRole && isOpen(room[target])))
-        return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '请重新选择空闲席位' });
+        return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '该席位不可用，请选择空位' });
       if ((target === 'guest' || target === 'guest2') && !isOpen(room.host))
-        return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主已离线，请等待房主重连' });
+        return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主已离线，请等待重连' });
       const oldRole = ws.netRole, tk = ws.netToken;
       if (target !== oldRole) {
         room[oldRole] = null;
@@ -581,13 +582,14 @@ server.on('error', err => {
 server.listen(PORT, () => {
   console.log(`《双城之夜 · 53卡牌》联机服务已启动 · 房号 ${ROOM_LEN} 位 · 房间上限 ${MAX_ROOMS} · 房主重连宽限 ${PROMOTE_GRACE / 1000}s`);
   console.log(`  本机地址：http://localhost:${PORT}`);
-  let interfaces = [];
+  let interfaces;
   try {
     interfaces = Object.values(require('node:os').networkInterfaces()).flat();
   } catch {
-    console.log('  无法读取网卡信息，请在系统网络设置中查看本机局域网地址。');
+    interfaces = [];
   }
   const addresses = interfaces.filter(i => i && !i.internal && i.family === 'IPv4').map(i => i.address);
+  if (!addresses.length) console.log('  请在系统网络设置中查看本机局域网 IP。');
   for (const address of new Set(addresses)) {
     console.log(`  局域网地址：http://${address}:${PORT}`);
   }
