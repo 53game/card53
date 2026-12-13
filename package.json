@@ -1,19 +1,19 @@
 {
   "name": "53-auto-card-online",
-  "version": "2.5.11",
+  "version": "2.5.12",
   "private": true,
   "license": "UNLICENSED",
-  "description": "《53自走牌》联机版：联机对战、观战、人机、同屏双人与训练营。",
+  "description": "53自走牌 · 双城之夜，支持联机对战、观战、人机对战、同屏双人和训练营。",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js",
+    "check": "node --check server.js && node -e \"const fs=require('node:fs'),html=fs.readFileSync('game.html','utf8'),scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];if(!scripts.length)throw Error('未找到游戏脚本');for(const [,code] of scripts)new (require('node:vm').Script)(code);for(const file of ['audio/menu.mp3','audio/battle.mp3'])if(!fs.statSync(file).size)throw Error(file)\"",
     "test": "npm run check"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "ws": "8.23.1"
   }
 }

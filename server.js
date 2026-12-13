@@ -24,13 +24,38 @@ const rooms = new Map();
 const ROLE_LIST = ['host', 'guest', 'guest2', 'spec1', 'spec2'];
 const SPEC_ROLES = ['spec1', 'spec2'];
 const ALLOWED_EMOJI = new Set(['😀','👍','🔥','😮','👏','🤔','😭','🎉']);
-const MSG_TOKEN_INVALID = '重连凭证已失效，请重新创建或加入房间';
+const MSG_TOKEN_INVALID = '重连失败，请重新创建或加入房间';
 
-const HTML = path.join(__dirname, 'game.html');
-const AUDIO = new Map([
-  ['/audio/menu.mp3',   { file: path.join(__dirname, 'audio', 'menu.mp3'),   type: 'audio/mpeg' }],
-  ['/audio/battle.mp3', { file: path.join(__dirname, 'audio', 'battle.mp3'), type: 'audio/mpeg' }]
+const files = new Map([
+  ['/game.html', ['game.html', 'text/html; charset=utf-8']],
+  ['/audio/menu.mp3', ['audio/menu.mp3', 'audio/mpeg']],
+  ['/audio/battle.mp3', ['audio/battle.mp3', 'audio/mpeg']]
 ]);
+
+function serveFile(req, res, [file, type]) {
+  const source = fs.createReadStream(path.join(__dirname, file));
+  res.once('close', () => source.destroy());
+  source.once('error', err => {
+    if (res.headersSent) return res.destroy();
+    res.writeHead(err.code === 'ENOENT' ? 404 : 500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(`无法读取 ${file}，请检查游戏文件是否完整。`);
+  });
+  source.once('open', fd => {
+    fs.fstat(fd, (err, stat) => {
+      if (res.destroyed) return;
+      if (err) return source.destroy(err);
+      res.writeHead(200, {
+        'Content-Type': type,
+        'Cache-Control': type === 'audio/mpeg' ? 'public, max-age=86400' : 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Length': stat.size
+      });
+      if (req.method === 'HEAD') return res.end();
+      source.pipe(res);
+    });
+  });
+}
+
 const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, 'http://localhost'); }
@@ -50,40 +75,9 @@ const server = http.createServer((req, res) => {
     res.writeHead(426, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('这里是 WebSocket 通道，请回到游戏页面创建或加入房间');
   }
-  const audio = AUDIO.get(url.pathname);
-  if (audio) {
-    fs.readFile(audio.file, (err, buf) => {
-      if (err) {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        return res.end('音频文件不存在');
-      }
-      res.writeHead(200, {
-        'Content-Type': audio.type,
-        'Cache-Control': 'public, max-age=86400',
-        'Accept-Ranges': 'none',
-        'X-Content-Type-Options': 'nosniff',
-        'Content-Length': buf.length
-      });
-      res.end(buf);
-    });
-    return;
-  }
-  if (url.pathname === '/' || url.pathname === '/game.html' || url.pathname === '/index.html') {
-    fs.readFile(HTML, (err, buf) => {
-      if (err) {
-        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-        return res.end('找不到 game.html，请把它和 server.js 放在同一目录');
-      }
-      res.writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-cache',
-        'X-Content-Type-Options': 'nosniff',
-        'Content-Length': buf.length
-      });
-      res.end(buf);
-    });
-    return;
-  }
+  const route = ['/', '/index.html'].includes(url.pathname) ? '/game.html' : url.pathname;
+  const file = files.get(route);
+  if (file) return serveFile(req, res, file);
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('页面不存在');
 });
@@ -286,7 +280,7 @@ function handle(ws, raw) {
         return send(ws, { t: 'error', code: 'ROOM_FULL', msg: '服务器房间已满，请稍后再试' });
       const code = newCode();
       if (!code)
-        return send(ws, { t: 'error', code: 'NO_CODE', msg: '房号暂时分配不出来，请稍后再试' });
+        return send(ws, { t: 'error', code: 'NO_CODE', msg: '暂时无法分配房号，请稍后重试' });
       detach(ws);
 
       const hostSpectator = m.side === 0;
@@ -317,7 +311,7 @@ function handle(ws, raw) {
         return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对房号' });
 
       if (room.host === ws)
-        return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '这是你自己的房间，把房号发给对方加入即可' });
+        return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '你已在此房间，请将房号发给好友' });
 
       const existing = roleOf(room, ws);
       if (existing) {
@@ -354,9 +348,7 @@ function handle(ws, raw) {
         if (!role) role = SPEC_ROLES.find(r => !isOpen(room[r])) || null;
       }
       if (!role)
-        return send(ws, { t: 'error', code: 'ROOM_FULL', msg: room.hostSpectator
-          ? '房间已满（房主观战 + 2 名玩家 + 1 个观战席）'
-          : '房间已满（2 名玩家 + 2 个观战席）' });
+        return send(ws, { t: 'error', code: 'ROOM_FULL', msg: '房间已满，请加入其他房间' });
       detach(ws);
       attach(ws, room, role, token());
       const awaitingRole = !m.spectate && !room.snapshot && !room.hostSpectator;
@@ -385,7 +377,7 @@ function handle(ws, raw) {
       const room = rooms.get(ws.netRoom);
       if (!room || room[ws.netRole] !== ws) return;
       if (ws.netRole === 'host')
-        return send(ws, { t: 'error', code: 'HOST_ROLE_LOCKED', msg: '房主身份已在创建时确定' });
+        return send(ws, { t: 'error', code: 'HOST_ROLE_LOCKED', msg: '建房后不能更改房主身份' });
       if (room.snapshot)
         return send(ws, { t: 'error', code: 'ROLE_LOCKED', msg: '对局已经开始，身份已锁定' });
       let target = null;
@@ -395,12 +387,10 @@ function handle(ws, raw) {
       else if (m.role === 'spec' || m.role === 'spectate')
         target = specPool.find(r => !isOpen(room[r]) || room[r] === ws) || null;
       else if (specPool.includes(m.role)) target = m.role;
-      if (!target)
-        return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '这个位置刚被占用了，请选择其他身份' });
-      if (target !== ws.netRole && isOpen(room[target]))
-        return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '这个位置刚被占用了，请选择其他身份' });
+      if (!target || (target !== ws.netRole && isOpen(room[target])))
+        return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '该位置已有人，请重新选择' });
       if ((target === 'guest' || target === 'guest2') && !isOpen(room.host))
-        return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主不在线，请让房主重新创建房间' });
+        return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主已离线，请等待重连' });
       const oldRole = ws.netRole, tk = ws.netToken;
       if (target !== oldRole) {
         room[oldRole] = null;
@@ -568,8 +558,7 @@ server.on('error', err => {
 });
 
 server.listen(PORT, () => {
-  console.log(`《53自走牌》联机服务已启动 · 房号 ${ROOM_LEN} 位 · 房间上限 ${MAX_ROOMS} · 房主重连宽限 ${PROMOTE_GRACE / 1000}s`);
-  console.log(`  本机试玩：http://localhost:${PORT}`);
-  console.log(`  WebSocket：ws://localhost:${PORT}/ws  （仅升级请求，浏览器直接打开会返回 426）`);
+  console.log(`《53自走牌 · 双城之夜》联机服务已启动 · 房号 ${ROOM_LEN} 位 · 房间上限 ${MAX_ROOMS} · 房主重连宽限 ${PROMOTE_GRACE / 1000}s`);
+  console.log(`  本机地址：http://localhost:${PORT}`);
   console.log(`  健康检查：http://localhost:${PORT}/health`);
 });
