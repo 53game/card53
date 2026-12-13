@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 43;
+const SERVICE_VERSION = 46;
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
 const ROOM_LEN    = 4;
@@ -24,6 +24,7 @@ const rooms = new Map();
 const ROLE_LIST = ['host', 'guest', 'guest2', 'spec1', 'spec2'];
 const SPEC_ROLES = ['spec1', 'spec2'];
 const ALLOWED_EMOJI = new Set(['😀','👍','🔥','😮','👏','🤔','😭','🎉']);
+const MSG_TOKEN_INVALID = '重连凭证已失效，请重新创建或加入房间';
 
 const HTML = path.join(__dirname, 'game.html');
 const AUDIO = new Map([
@@ -33,7 +34,7 @@ const AUDIO = new Map([
 const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, 'http://localhost'); }
-  catch (_) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Bad Request'); }
+  catch (_) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('请求无效'); }
   if (url.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify({
@@ -54,7 +55,7 @@ const server = http.createServer((req, res) => {
     fs.readFile(audio.file, (err, buf) => {
       if (err) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        return res.end('404');
+        return res.end('音频文件不存在');
       }
       res.writeHead(200, {
         'Content-Type': audio.type,
@@ -84,7 +85,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('404');
+  res.end('页面不存在');
 });
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_PAYLOAD });
@@ -427,10 +428,10 @@ function handle(ws, raw) {
     case 'resume': {
       const code = String(m.room || '').trim();
       if (!/^\d+$/.test(code) || code.length !== ROOM_LEN)
-        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新创建或加入房间' });
+        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
       const room = rooms.get(code);
       if (!ROLE_LIST.includes(m.role) || !room || !room.tokens[m.role] || room.tokens[m.role] !== m.token)
-        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: '重连凭证已失效，请重新创建或加入房间' });
+        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
       const role = m.role;
       attach(ws, room, role, m.token);
       if (role === 'guest' || role === 'guest2') ensureHostAbsence(room);

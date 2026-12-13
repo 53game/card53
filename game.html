@@ -3278,8 +3278,8 @@ body::after{
     <small>iPhone 微信若不能直接运行，可先存到「文件」再用浏览器打开；联机时双方打开同一网页链接最稳。</small>
   </div>
 </div>
-<audio id="bgmMenu" src="./audio/menu.mp3?v=2.5.8" loop preload="auto" hidden></audio>
-<audio id="bgmBattle" src="./audio/battle.mp3?v=2.5.8" loop preload="auto" hidden></audio>
+<audio id="bgmMenu" src="./audio/menu.mp3?v=2.5.11" loop preload="auto" hidden></audio>
+<audio id="bgmBattle" src="./audio/battle.mp3?v=2.5.11" loop preload="auto" hidden></audio>
 <script>
 (function(){
   try{
@@ -3295,7 +3295,78 @@ function closeWxGuide(){
 </script>
 
 
-<div id="modePanel">
+<style>/* Celestial card table */
+body:has(#modePanel:not(.hide)){background:radial-gradient(ellipse at 72% 43%,#1d3158,transparent 46%),radial-gradient(ellipse at 20% 90%,#162140,transparent 48%),#070d1c}
+#modePanel .brand-ring{display:none}
+#modePanel h1{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;letter-spacing:.08em;background:linear-gradient(#fffbe5 22%,#ffda92 74%,#cc9358);background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 5px 18px #f5ad3926);animation:none}
+#modePanel .brand-sub{color:#b8c9e6;letter-spacing:.22em;font-size:11px}
+#modePanel .brand-chips span{color:#cfdbef}
+#modePanel .mode-btns button{border-radius:12px}
+#modePanel .btn-single{background:linear-gradient(110deg,#ffe8b7,#e8b76b);border-color:#ffe7b4;color:#291e19;box-shadow:0 5px 24px #edb35520}
+#modePanel .btn-single :is(b,small,.mb-ico,.mb-arrow){color:#382719}
+#modePanel .btn-online{background:linear-gradient(110deg,#255174,#142442);border-color:#6096c0;color:#e4f5ff}
+#modePanel .btn-md{background:linear-gradient(#1c2e4b,#132038);border-color:#374c6a;color:#e8efff}
+#modePanel :is(.mb-ico,.mb-mini-ico){display:inline-grid;place-items:center;color:#f5cf8e}
+#modePanel .btn-mini{color:#ccdbf5}
+#modePanel button:hover{filter:brightness(1.13)}
+#modePanel button:focus-visible,.listen53:focus-visible{outline:2px solid #ffdc97;outline-offset:3px}
+.orbits{position:relative;width:min(100%,57vh);aspect-ratio:500/440;flex:none;pointer-events:none}
+.dust{width:100%;position:absolute;inset:0}
+.oracle{position:absolute;width:36%;top:20%;filter:drop-shadow(0 15px 14px #01041599)}
+.o1{left:10%;transform:rotate(-20deg) translateY(4%)}
+.o2{right:10%;transform:rotate(20deg) translateY(4%)}
+.o3{width:39%;left:30.5%;top:12%}
+@media(prefers-reduced-motion:no-preference){
+ .o3{animation:drift53 5s ease-in-out infinite}
+ .dust{animation:glow53 4s ease-in-out infinite}
+ .hc.pend .hc-art:after{animation:foil53 2.6s ease-in-out infinite;background:linear-gradient(110deg,transparent 35%,#fff6 50%,transparent 65%)}
+}
+@keyframes drift53{50%{transform:translateY(-3%)}}
+@keyframes glow53{50%{opacity:.56}}
+@keyframes foil53{0%{transform:translateX(-110%)}55%,100%{transform:translateX(110%)}}
+#modePanel .menu-deck-copy{margin:6px auto 0;padding:0}
+#modePanel .menu-deck-copy strong{font-size:12px;color:#c0cde2;font-weight:500}
+@media(orientation:portrait),(max-width:959px) and (min-height:521px){
+ #modePanel .menu-lower{display:flex;min-height:0;justify-content:center;flex-direction:column;align-items:center}
+ .orbits{width:min(65vw,27vh,290px)}
+}
+.listen53{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;color:#ffda91;background:#142442;border:1px solid #ffffff38;cursor:pointer}
+#modePanel .listen53{position:absolute;right:0;top:0;z-index:3}
+#hud .listen53{height:21px;width:30px;background:none;border:none;padding:0}
+#mix53{margin:auto;background:#111f36;color:#edf3ff;border:1px solid #586f91;padding:22px 24px;border-radius:18px;width:min(330px,90vw);box-shadow:0 18px 70px #0009}
+#mix53::backdrop{background:#030716ab}
+#mix53 button{float:right;background:none;border:0;color:white;font-size:24px;cursor:pointer;line-height:1}
+#mix53 label{display:block;margin-top:24px;font-size:14px}
+#mix53 output{float:right;color:#ffda91}
+#mix53 input{width:100%;accent-color:#ffd48e;display:block;margin-top:10px}
+#arena .p1{--team:108,183,255}
+#arena .p2{--team:255,136,126}
+#arena .cell.empty .ci{background:radial-gradient(ellipse at center,rgba(var(--team),.12),transparent 68%),linear-gradient(150deg,rgba(var(--team),.055),#070e1d66);border:1px solid rgba(var(--team),.24);box-shadow:inset 0 0 0 4px #090f1d66}
+#arena .cell.empty .ci:after{content:'✧';color:rgba(var(--team),.45);font-size:21px}
+#arena .cell.empty .ci:before{content:'';position:absolute;inset:50% auto auto 50%;width:32%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border:1px solid rgba(var(--team),.18)}
+#arena .cell .cpos{box-shadow:0 0 9px rgba(var(--team),.34)}
+#arena .midline b:first-child{color:#ffa397}
+#arena .midline b:last-child{color:#89c5ff}
+#arena .midline span{color:#ffda96;border-color:#d5a669}
+#battlePanel .hc-art,#draftPanel .dc-art{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 115%,var(--tone),transparent 78%),#101e35;isolation:isolate}
+#battlePanel .hc .hc-art .hc-glyph,#draftPanel .dc .dc-art .dc-glyph{position:relative;right:auto;bottom:auto;font-size:clamp(20px,2vw,28px);line-height:1;filter:drop-shadow(0 2px 3px #0007)}
+#battlePanel .hc .hc-art .hc-glyph2,#draftPanel .dc .dc-art .hc-glyph2{left:auto!important;right:5px;bottom:3px!important;opacity:.9}
+@media(max-width:720px),(max-height:600px){#battlePanel .hc .hc-art .hc-glyph,#draftPanel .dc .dc-art .dc-glyph{font-size:18px}}
+.seal53{pointer-events:none;position:absolute;z-index:8;left:8%;width:84%;aspect-ratio:1;top:50%;translate:0 -50%;border-radius:50%;border:2px solid;box-shadow:0 0 12px,inset 0 0 10px}
+.seal53:before,.seal53:after{content:'';position:absolute;inset:13%;border:1px solid;transform:rotate(45deg)}
+.seal53:after{transform:rotate(0)}
+#modePanel .brand button.listen53{width:34px;min-width:0;min-height:0;height:34px;padding:0;border-radius:50%;display:grid;place-items:center}
+#modePanel .mode-btns{width:100%}
+#modePanel .brand h1{background:linear-gradient(#fffbe5 22%,#ffda92 74%,#cc9358);background-clip:text;-webkit-background-clip:text}
+#modePanel .btn-single .mb-ico{background:#7e4d1719;border-color:#76490935}
+#modePanel .btn-single:hover{box-shadow:0 8px 24px #f3b96233}
+#arena .ci .cart{display:flex;align-items:center;justify-content:center;container-type:size}
+#arena .cell .ci .cart .glyph{position:relative;right:auto;bottom:auto;font-size:20px;font-size:min(74cqh,45cqw);filter:drop-shadow(0 2px 4px #0006)}
+#arena .cell .ci .cart .glyph2{bottom:6%;left:7%;font-size:min(40cqh,20cqw);opacity:.9}
+#arena .cell:not(.empty):not(.wait):not(.dead) .ci{border-color:rgba(var(--team),.58)}
+#arena .cell .ci .csk-tag{font-size:clamp(9px,.81vw,12px)}
+@media(max-height:520px) and (orientation:landscape){#modePanel .brand button.listen53{height:28px;width:28px}}
+</style><div id="modePanel">
   <div class="brand">
     <span class="brand-ring" aria-hidden="true"></span>
     <h1>53自走牌</h1>
@@ -3309,28 +3380,65 @@ function closeWxGuide(){
   </div>
   <div class="mode-btns">
     <button class="btn-online btn-xl" onclick="openNetPanel()">
-      <span class="mb-ico" aria-hidden="true">🌐</span>
+      <span class="mb-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 .01 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg></span>
       <span class="mb-txt"><b>联机对战</b><small>房主可选蓝 / 红 / 观战</small></span>
       <span class="mb-arrow" aria-hidden="true">›</span>
     </button>
     <button class="btn-single btn-xl" onclick="openSidePanel()">
-      <span class="mb-ico" aria-hidden="true">🤖</span>
+      <span class="mb-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 4v6q0 6 -9 10 -9 -4 -9 -10V6ZM12 7l3 5 -3 5 -3 -5Z"/></svg></span>
       <span class="mb-txt"><b>人机对战</b><small>单人练习</small></span>
       <span class="mb-arrow" aria-hidden="true">›</span>
     </button>
-    <button class="btn-md" onclick="openCodex('card')"><span class="mb-ico" aria-hidden="true">🃏</span><b>卡牌图鉴</b></button>
-    <button class="btn-md" onclick="openCodex('skill')"><span class="mb-ico" aria-hidden="true">✨</span><b>技能图鉴</b></button>
-    <button class="btn-md" onclick="startLocalPvP()"><span class="mb-ico" aria-hidden="true">👥</span><b>同屏双人</b></button>
-    <button class="btn-md btn-training" onclick="startTraining()" title="同一设备控制红蓝双方，每回合从全卡池选 1 张"><span class="mb-ico" aria-hidden="true">🏕️</span><b>训练营</b></button>
-    <button class="btn-mini btn-half btn-tutorial" onclick="startTutorial()"><span class="mb-mini-ico" aria-hidden="true">🎓</span><span>新手教学</span></button>
-    <button class="btn-mini btn-half" onclick="openRules()"><span class="mb-mini-ico" aria-hidden="true">📖</span><span>游戏规则</span></button>
+    <button class="btn-md" onclick="openCodex('card')"><span class="mb-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h14v17H7ZM4 18H2V2h14M14 8l3 4 -3 4 -3 -4Z"/></svg></span><b>卡牌图鉴</b></button>
+    <button class="btn-md" onclick="openCodex('skill')"><span class="mb-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 1 13Q9 12 10 3ZM19 1v7M16 4h6"/></svg></span><b>技能图鉴</b></button>
+    <button class="btn-md" onclick="startLocalPvP()"><span class="mb-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4a4 4 0 1 0 .01 0M1 21q0 -7 7 -7t7 7M16 4a4 4 0 0 1 0 8M17 14q6 1 6 7"/></svg></span><b>同屏双人</b></button>
+    <button class="btn-md btn-training" onclick="startTraining()" title="同屏双人练习 · 双方均由你操作"><span class="mb-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3Q9 0 14 4L21 5 18 10 21 15Q16 16 12 13T5 13"/></svg></span><b>训练营</b></button>
+    <button class="btn-mini btn-half btn-tutorial" onclick="startTutorial()"><span class="mb-mini-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9L12 3 23 9 12 15ZM5 12v6q7 5 14 0v-6M22 10v7"/></svg></span><span>新手教学</span></button>
+    <button class="btn-mini btn-half" onclick="openRules()"><span class="mb-mini-ico" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7Q8 3 2 5v15q6 -2 10 1 4 -3 10 -1V5Q16 3 12 7V21"/></svg></span><span>游戏规则</span></button>
   </div>
   <div class="menu-lower">
-    <div class="menu-fan" aria-hidden="true">
-      <i><b>⚔</b></i><i><b>🛡</b></i><i><b>✦</b></i><i><b>☠</b></i><i><b>🔥</b></i>
-    </div>
+    <div class="orbits" aria-hidden="true"><svg class="dust" viewBox="0 0 500 440" fill="#ffe5ac"><circle cx="93" cy="118" r="1.4" opacity="0.6"/><circle cx="207" cy="301" r="1.4" opacity="0.85"/><circle cx="354" cy="281" r="0.55" opacity="0.4"/><circle cx="380" cy="302" r="1" opacity="0.85"/><circle cx="271" cy="326" r="1" opacity="0.6"/><circle cx="476" cy="425" r="0.55" opacity="0.85"/><circle cx="485" cy="61" r="1" opacity="0.85"/><circle cx="116" cy="253" r="1.4" opacity="0.6"/><circle cx="104" cy="333" r="0.55" opacity="0.4"/><circle cx="491" cy="50" r="1" opacity="0.85"/><circle cx="1" cy="219" r="1.4" opacity="0.4"/><circle cx="30" cy="23" r="0.55" opacity="0.4"/><circle cx="336" cy="143" r="1" opacity="0.85"/><circle cx="243" cy="340" r="0.75" opacity="0.85"/><circle cx="188" cy="116" r="1" opacity="0.85"/><circle cx="392" cy="424" r="1" opacity="0.6"/><circle cx="189" cy="199" r="0.75" opacity="0.6"/><circle cx="430" cy="207" r="0.55" opacity="0.4"/><circle cx="54" cy="123" r="0.75" opacity="0.85"/><circle cx="301" cy="110" r="1" opacity="0.4"/><circle cx="467" cy="216" r="1" opacity="0.85"/><circle cx="327" cy="394" r="0.75" opacity="0.85"/><circle cx="40" cy="52" r="1" opacity="0.4"/><circle cx="349" cy="121" r="1" opacity="0.6"/><circle cx="144" cy="53" r="0.55" opacity="0.4"/><circle cx="330" cy="5" r="0.75" opacity="0.85"/><circle cx="316" cy="141" r="0.75" opacity="0.6"/><circle cx="478" cy="372" r="1" opacity="0.6"/><circle cx="473" cy="301" r="1.4" opacity="0.4"/><circle cx="160" cy="341" r="1.4" opacity="0.4"/><circle cx="249" cy="26" r="0.55" opacity="0.85"/><circle cx="310" cy="276" r="1" opacity="0.85"/><circle cx="208" cy="48" r="1" opacity="0.85"/><circle cx="30" cy="322" r="0.75" opacity="0.4"/><circle cx="382" cy="121" r="0.55" opacity="0.4"/><circle cx="411" cy="214" r="1" opacity="0.85"/><circle cx="487" cy="151" r="1.4" opacity="0.85"/><circle cx="174" cy="9" r="1.4" opacity="0.85"/><circle cx="16" cy="395" r="1" opacity="0.4"/><circle cx="101" cy="120" r="1.4" opacity="0.4"/><circle cx="30" cy="132" r="1" opacity="0.85"/><circle cx="441" cy="22" r="1.4" opacity="0.4"/><circle cx="304" cy="376" r="0.75" opacity="0.6"/><circle cx="463" cy="436" r="1.4" opacity="0.85"/><circle cx="148" cy="20" r="1" opacity="0.6"/><circle cx="252" cy="384" r="1" opacity="0.4"/><circle cx="241" cy="418" r="1" opacity="0.85"/><circle cx="151" cy="260" r="1.4" opacity="0.6"/><circle cx="201" cy="419" r="1" opacity="0.85"/><circle cx="439" cy="138" r="0.55" opacity="0.6"/><circle cx="20" cy="327" r="0.75" opacity="0.4"/><circle cx="202" cy="308" r="1.4" opacity="0.4"/><circle cx="178" cy="417" r="1" opacity="0.4"/><circle cx="409" cy="30" r="1.4" opacity="0.85"/><circle cx="330" cy="353" r="0.75" opacity="0.4"/><circle cx="364" cy="302" r="1" opacity="0.85"/><circle cx="227" cy="86" r="1" opacity="0.6"/><circle cx="178" cy="342" r="1" opacity="0.85"/><circle cx="302" cy="343" r="1.4" opacity="0.85"/><circle cx="19" cy="58" r="0.55" opacity="0.6"/><circle cx="342" cy="71" r="0.55" opacity="0.4"/><circle cx="146" cy="223" r="1.4" opacity="0.6"/><circle cx="255" cy="168" r="1.4" opacity="0.4"/><circle cx="35" cy="136" r="1" opacity="0.85"/><circle cx="154" cy="18" r="0.55" opacity="0.6"/><circle cx="297" cy="68" r="1" opacity="0.4"/><circle cx="213" cy="357" r="0.75" opacity="0.6"/><circle cx="168" cy="219" r="1" opacity="0.4"/><circle cx="212" cy="217" r="0.55" opacity="0.6"/><circle cx="456" cy="200" r="1.4" opacity="0.4"/><circle cx="291" cy="396" r="0.55" opacity="0.6"/><circle cx="278" cy="290" r="1" opacity="0.6"/><circle cx="391" cy="314" r="1" opacity="0.4"/><circle cx="28" cy="37" r="0.55" opacity="0.6"/><circle cx="224" cy="177" r="1.4" opacity="0.85"/><circle cx="438" cy="397" r="1" opacity="0.6"/><circle cx="283" cy="208" r="0.75" opacity="0.4"/><circle cx="180" cy="351" r="1.4" opacity="0.6"/><circle cx="359" cy="309" r="0.55" opacity="0.85"/><circle cx="300" cy="44" r="0.55" opacity="0.6"/><circle cx="442" cy="125" r="1.4" opacity="0.6"/><circle cx="135" cy="383" r="0.55" opacity="0.85"/><circle cx="348" cy="394" r="1.4" opacity="0.4"/><circle cx="334" cy="324" r="1" opacity="0.85"/><circle cx="306" cy="307" r="0.55" opacity="0.4"/><circle cx="166" cy="108" r="1" opacity="0.85"/><circle cx="67" cy="219" r="0.75" opacity="0.4"/><circle cx="418" cy="170" r="1" opacity="0.4"/><circle cx="351" cy="71" r="0.55" opacity="0.6"/><circle cx="350" cy="236" r="0.55" opacity="0.6"/><circle cx="449" cy="89" r="1" opacity="0.85"/><circle cx="5" cy="383" r="1.4" opacity="0.4"/><circle cx="186" cy="335" r="1.4" opacity="0.4"/><circle cx="248" cy="148" r="1.4" opacity="0.85"/><circle cx="239" cy="13" r="1" opacity="0.4"/><circle cx="170" cy="98" r="1.4" opacity="0.6"/><circle cx="424" cy="295" r="0.55" opacity="0.4"/><circle cx="259" cy="94" r="1" opacity="0.85"/><circle cx="454" cy="328" r="1.4" opacity="0.4"/><circle cx="387" cy="291" r="1" opacity="0.4"/><circle cx="373" cy="325" r="0.55" opacity="0.4"/><circle cx="454" cy="284" r="1" opacity="0.85"/><circle cx="397" cy="352" r="1.4" opacity="0.4"/><circle cx="433" cy="359" r="1" opacity="0.6"/><circle cx="177" cy="291" r="0.75" opacity="0.6"/><circle cx="366" cy="157" r="1.4" opacity="0.6"/><circle cx="441" cy="319" r="1.4" opacity="0.85"/><circle cx="212" cy="200" r="0.55" opacity="0.6"/><circle cx="129" cy="425" r="0.75" opacity="0.85"/><circle cx="442" cy="173" r="1.4" opacity="0.85"/><circle cx="422" cy="28" r="0.75" opacity="0.6"/><circle cx="367" cy="355" r="1" opacity="0.85"/><circle cx="150" cy="75" r="1.4" opacity="0.6"/><circle cx="7" cy="302" r="1" opacity="0.4"/><circle cx="173" cy="147" r="0.75" opacity="0.85"/><circle cx="24" cy="15" r="0.75" opacity="0.6"/><circle cx="460" cy="85" r="0.75" opacity="0.85"/><circle cx="497" cy="312" r="1" opacity="0.4"/><g stroke="#f5ce86" fill="none" opacity=".5"><circle cx="250" cy="220" r="201"/><circle cx="250" cy="220" r="192" stroke-dasharray="1 9"/><ellipse cx="250" cy="220" rx="248" ry="120" transform="rotate(-28 250 220)"/></g></svg><svg class="oracle o1" viewBox="0 0 200 310" fill="#b5eeff" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="sky1" x2="0" y2="1"><stop stop-color="#172756"/><stop offset=".44" stop-color="#397998"/><stop offset=".72" stop-color="#b5eeff"/><stop offset="1" stop-color="#091830"/></linearGradient></defs>
+ <rect x="1" y="1" width="198" height="308" rx="13" fill="#091830" stroke="#b5eeff" stroke-width="2"/>
+ <rect x="7" y="7" width="186" height="296" rx="9" fill="url(#sky1)"/>
+ <g transform="translate(12 13)"><circle cx="157" cy="55" r="1.4" opacity="0.85"/><circle cx="123" cy="133" r="1" opacity="0.85"/><circle cx="116" cy="7" r="0.55" opacity="0.4"/><circle cx="88" cy="33" r="1" opacity="0.85"/><circle cx="14" cy="43" r="0.55" opacity="0.6"/><circle cx="58" cy="112" r="0.75" opacity="0.4"/><circle cx="32" cy="35" r="1" opacity="0.85"/><circle cx="165" cy="81" r="1.4" opacity="0.4"/><circle cx="85" cy="71" r="0.75" opacity="0.4"/><circle cx="173" cy="141" r="1.4" opacity="0.6"/><circle cx="112" cy="63" r="0.75" opacity="0.4"/><circle cx="114" cy="165" r="1.4" opacity="0.4"/><circle cx="88" cy="151" r="0.75" opacity="0.4"/><circle cx="20" cy="8" r="0.55" opacity="0.4"/><circle cx="122" cy="101" r="1" opacity="0.6"/><circle cx="60" cy="14" r="1.4" opacity="0.6"/><circle cx="36" cy="47" r="0.75" opacity="0.85"/><circle cx="84" cy="164" r="1" opacity="0.85"/><circle cx="48" cy="121" r="0.75" opacity="0.85"/><circle cx="122" cy="89" r="0.75" opacity="0.6"/><circle cx="51" cy="154" r="1" opacity="0.4"/><circle cx="167" cy="108" r="0.55" opacity="0.6"/><circle cx="96" cy="19" r="1" opacity="0.4"/><circle cx="166" cy="102" r="0.75" opacity="0.6"/><circle cx="153" cy="60" r="1" opacity="0.4"/><circle cx="48" cy="159" r="1.4" opacity="0.6"/><circle cx="109" cy="58" r="0.75" opacity="0.4"/><circle cx="143" cy="85" r="0.75" opacity="0.4"/><circle cx="71" cy="112" r="1" opacity="0.85"/><circle cx="105" cy="24" r="0.55" opacity="0.4"/><circle cx="144" cy="20" r="1.4" opacity="0.6"/><circle cx="66" cy="48" r="1" opacity="0.85"/><circle cx="157" cy="121" r="1" opacity="0.85"/><circle cx="40" cy="46" r="1" opacity="0.4"/><circle cx="15" cy="164" r="1.4" opacity="0.6"/><circle cx="5" cy="170" r="1.4" opacity="0.85"/><circle cx="118" cy="122" r="0.75" opacity="0.85"/><circle cx="174" cy="163" r="1.4" opacity="0.85"/><circle cx="55" cy="154" r="1" opacity="0.4"/><circle cx="63" cy="67" r="1.4" opacity="0.85"/><circle cx="6" cy="128" r="1" opacity="0.4"/><circle cx="86" cy="67" r="0.55" opacity="0.6"/><circle cx="147" cy="150" r="0.55" opacity="0.85"/><circle cx="9" cy="8" r="1.4" opacity="0.85"/><circle cx="167" cy="8" r="1.4" opacity="0.85"/><circle cx="133" cy="33" r="1" opacity="0.85"/><circle cx="26" cy="103" r="1.4" opacity="0.85"/><circle cx="1" cy="149" r="0.55" opacity="0.6"/><circle cx="139" cy="106" r="0.75" opacity="0.85"/><circle cx="161" cy="138" r="0.55" opacity="0.6"/><circle cx="64" cy="74" r="0.75" opacity="0.4"/><circle cx="139" cy="97" r="1" opacity="0.4"/><circle cx="121" cy="30" r="1.4" opacity="0.4"/><circle cx="104" cy="10" r="1.4" opacity="0.6"/><circle cx="32" cy="53" r="1.4" opacity="0.85"/><circle cx="77" cy="116" r="1" opacity="0.85"/><circle cx="62" cy="115" r="1.4" opacity="0.4"/><circle cx="148" cy="62" r="1.4" opacity="0.4"/><circle cx="139" cy="26" r="1" opacity="0.85"/><circle cx="124" cy="56" r="0.75" opacity="0.4"/><circle cx="161" cy="71" r="1" opacity="0.4"/><circle cx="86" cy="41" r="0.55" opacity="0.6"/><circle cx="103" cy="102" r="0.55" opacity="0.85"/><circle cx="24" cy="15" r="0.55" opacity="0.85"/><circle cx="92" cy="5" r="1" opacity="0.6"/><circle cx="79" cy="101" r="0.75" opacity="0.4"/><circle cx="168" cy="31" r="0.55" opacity="0.85"/><circle cx="119" cy="98" r="1" opacity="0.4"/><circle cx="91" cy="156" r="1" opacity="0.4"/><circle cx="3" cy="33" r="0.55" opacity="0.4"/><circle cx="84" cy="76" r="1" opacity="0.85"/><circle cx="163" cy="10" r="0.55" opacity="0.4"/><circle cx="65" cy="65" r="0.75" opacity="0.6"/><circle cx="122" cy="113" r="1.4" opacity="0.85"/><circle cx="174" cy="130" r="1.4" opacity="0.6"/><circle cx="169" cy="30" r="1" opacity="0.85"/><circle cx="9" cy="22" r="0.75" opacity="0.4"/><circle cx="123" cy="174" r="1" opacity="0.4"/><circle cx="19" cy="90" r="1" opacity="0.85"/><circle cx="37" cy="126" r="0.75" opacity="0.6"/><circle cx="84" cy="103" r="0.55" opacity="0.6"/><circle cx="124" cy="110" r="0.75" opacity="0.6"/><circle cx="60" cy="41" r="0.55" opacity="0.4"/><circle cx="96" cy="26" r="1" opacity="0.4"/><circle cx="55" cy="135" r="0.75" opacity="0.6"/><circle cx="27" cy="33" r="1" opacity="0.4"/><circle cx="86" cy="95" r="0.55" opacity="0.4"/></g>
+ <g fill="none" stroke="#b5eeff" stroke-width=".8" opacity=".85"><path transform="rotate(0 100 119)" d="M100 56v22"/><path transform="rotate(6 100 119)" d="M100 56v14"/><path transform="rotate(12 100 119)" d="M100 56v14"/><path transform="rotate(18 100 119)" d="M100 56v14"/><path transform="rotate(24 100 119)" d="M100 56v14"/><path transform="rotate(30 100 119)" d="M100 56v22"/><path transform="rotate(36 100 119)" d="M100 56v14"/><path transform="rotate(42 100 119)" d="M100 56v14"/><path transform="rotate(48 100 119)" d="M100 56v14"/><path transform="rotate(54 100 119)" d="M100 56v14"/><path transform="rotate(60 100 119)" d="M100 56v22"/><path transform="rotate(66 100 119)" d="M100 56v14"/><path transform="rotate(72 100 119)" d="M100 56v14"/><path transform="rotate(78 100 119)" d="M100 56v14"/><path transform="rotate(84 100 119)" d="M100 56v14"/><path transform="rotate(90 100 119)" d="M100 56v22"/><path transform="rotate(96 100 119)" d="M100 56v14"/><path transform="rotate(102 100 119)" d="M100 56v14"/><path transform="rotate(108 100 119)" d="M100 56v14"/><path transform="rotate(114 100 119)" d="M100 56v14"/><path transform="rotate(120 100 119)" d="M100 56v22"/><path transform="rotate(126 100 119)" d="M100 56v14"/><path transform="rotate(132 100 119)" d="M100 56v14"/><path transform="rotate(138 100 119)" d="M100 56v14"/><path transform="rotate(144 100 119)" d="M100 56v14"/><path transform="rotate(150 100 119)" d="M100 56v22"/><path transform="rotate(156 100 119)" d="M100 56v14"/><path transform="rotate(162 100 119)" d="M100 56v14"/><path transform="rotate(168 100 119)" d="M100 56v14"/><path transform="rotate(174 100 119)" d="M100 56v14"/><path transform="rotate(180 100 119)" d="M100 56v22"/><path transform="rotate(186 100 119)" d="M100 56v14"/><path transform="rotate(192 100 119)" d="M100 56v14"/><path transform="rotate(198 100 119)" d="M100 56v14"/><path transform="rotate(204 100 119)" d="M100 56v14"/><path transform="rotate(210 100 119)" d="M100 56v22"/><path transform="rotate(216 100 119)" d="M100 56v14"/><path transform="rotate(222 100 119)" d="M100 56v14"/><path transform="rotate(228 100 119)" d="M100 56v14"/><path transform="rotate(234 100 119)" d="M100 56v14"/><path transform="rotate(240 100 119)" d="M100 56v22"/><path transform="rotate(246 100 119)" d="M100 56v14"/><path transform="rotate(252 100 119)" d="M100 56v14"/><path transform="rotate(258 100 119)" d="M100 56v14"/><path transform="rotate(264 100 119)" d="M100 56v14"/><path transform="rotate(270 100 119)" d="M100 56v22"/><path transform="rotate(276 100 119)" d="M100 56v14"/><path transform="rotate(282 100 119)" d="M100 56v14"/><path transform="rotate(288 100 119)" d="M100 56v14"/><path transform="rotate(294 100 119)" d="M100 56v14"/><path transform="rotate(300 100 119)" d="M100 56v22"/><path transform="rotate(306 100 119)" d="M100 56v14"/><path transform="rotate(312 100 119)" d="M100 56v14"/><path transform="rotate(318 100 119)" d="M100 56v14"/><path transform="rotate(324 100 119)" d="M100 56v14"/><path transform="rotate(330 100 119)" d="M100 56v22"/><path transform="rotate(336 100 119)" d="M100 56v14"/><path transform="rotate(342 100 119)" d="M100 56v14"/><path transform="rotate(348 100 119)" d="M100 56v14"/><path transform="rotate(354 100 119)" d="M100 56v14"/><circle cx="100" cy="119" r="72"/><circle cx="100" cy="119" r="44"/><path d="M18 189Q100 -120 182 189M18 50Q100 260 182 50" opacity=".5"/></g>
+ <path d="M111 86a34 34 0 1 0 20 51A35 35 0 0 1 111 86"/><path d="M118 98l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4Z"/>
+ <path d="M7 186l36 -32 37 36 20 -18 18 11 45 -46 30 35V300H7" fill="#172756" opacity=".52"/>
+ <path d="M7 207l49 -35 36 30 36 -15 33 15 32 -39v130H7" fill="#172756" opacity=".8"/>
+ <path d="M7 183l28 18 16 -5 40 26 46 -15 17 4 39 -27v110q0 9 -9 9H16q-9 0 -9 -9Z" fill="#091830"/>
+ <g fill="none" stroke="#b5eeff"><path d="M13 37Q37 36 37 13H163Q163 36 187 37V273Q163 274 163 297H37Q37 274 13 273Z"/><path d="M20 266L100 239 180 266 100 289Z M31 266H169M100 221v73" opacity=".65"/></g>
+ <path d="M100 237l7 22 23 7 -23 6 -7 19 -7 -19 -23 -6 23 -7Z"/>
+ <path id="gem1" d="M23 12l3 8 7 3 -7 3 -3 8 -3 -8 -7 -3 7 -3Z"/><use href="#gem1" x="154"/><use href="#gem1" y="264"/><use href="#gem1" x="154" y="264"/>
+ </svg><svg class="oracle o2" viewBox="0 0 200 310" fill="#ffdb91" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="sky2" x2="0" y2="1"><stop stop-color="#531f46"/><stop offset=".44" stop-color="#ce6053"/><stop offset=".72" stop-color="#ffdb91"/><stop offset="1" stop-color="#2b1129"/></linearGradient></defs>
+ <rect x="1" y="1" width="198" height="308" rx="13" fill="#2b1129" stroke="#ffdb91" stroke-width="2"/>
+ <rect x="7" y="7" width="186" height="296" rx="9" fill="url(#sky2)"/>
+ <g transform="translate(12 13)"><circle cx="83" cy="83" r="0.55" opacity="0.6"/><circle cx="29" cy="0" r="0.75" opacity="0.6"/><circle cx="156" cy="157" r="1.4" opacity="0.85"/><circle cx="94" cy="65" r="0.75" opacity="0.6"/><circle cx="125" cy="69" r="1" opacity="0.4"/><circle cx="35" cy="66" r="1.4" opacity="0.4"/><circle cx="138" cy="43" r="1" opacity="0.4"/><circle cx="25" cy="171" r="0.75" opacity="0.85"/><circle cx="130" cy="172" r="0.75" opacity="0.6"/><circle cx="143" cy="37" r="0.55" opacity="0.85"/><circle cx="104" cy="161" r="1.4" opacity="0.4"/><circle cx="59" cy="122" r="0.55" opacity="0.4"/><circle cx="140" cy="29" r="1.4" opacity="0.6"/><circle cx="112" cy="139" r="0.75" opacity="0.85"/><circle cx="13" cy="88" r="1.4" opacity="0.4"/><circle cx="94" cy="128" r="0.75" opacity="0.85"/><circle cx="156" cy="137" r="0.75" opacity="0.85"/><circle cx="46" cy="120" r="1" opacity="0.6"/><circle cx="127" cy="168" r="1.4" opacity="0.6"/><circle cx="110" cy="87" r="1.4" opacity="0.85"/><circle cx="21" cy="120" r="1" opacity="0.4"/><circle cx="158" cy="81" r="0.55" opacity="0.6"/><circle cx="97" cy="107" r="1" opacity="0.85"/><circle cx="32" cy="77" r="0.75" opacity="0.4"/><circle cx="126" cy="59" r="1.4" opacity="0.4"/><circle cx="83" cy="5" r="1" opacity="0.85"/><circle cx="119" cy="132" r="0.55" opacity="0.6"/><circle cx="41" cy="47" r="0.75" opacity="0.6"/><circle cx="155" cy="158" r="1.4" opacity="0.85"/><circle cx="38" cy="30" r="1" opacity="0.4"/><circle cx="170" cy="3" r="1" opacity="0.85"/><circle cx="12" cy="160" r="0.75" opacity="0.4"/><circle cx="24" cy="133" r="1" opacity="0.4"/><circle cx="170" cy="31" r="0.75" opacity="0.6"/><circle cx="144" cy="59" r="1" opacity="0.85"/><circle cx="65" cy="31" r="0.75" opacity="0.4"/><circle cx="59" cy="107" r="0.55" opacity="0.4"/><circle cx="91" cy="3" r="1.4" opacity="0.85"/><circle cx="67" cy="103" r="0.55" opacity="0.4"/><circle cx="49" cy="85" r="1" opacity="0.85"/><circle cx="159" cy="113" r="1" opacity="0.6"/><circle cx="44" cy="17" r="1.4" opacity="0.4"/><circle cx="9" cy="39" r="0.55" opacity="0.6"/><circle cx="8" cy="82" r="0.55" opacity="0.4"/><circle cx="82" cy="177" r="0.55" opacity="0.85"/><circle cx="155" cy="79" r="0.75" opacity="0.85"/><circle cx="89" cy="164" r="0.55" opacity="0.6"/><circle cx="133" cy="144" r="1" opacity="0.4"/><circle cx="125" cy="7" r="1.4" opacity="0.6"/><circle cx="163" cy="45" r="1.4" opacity="0.85"/><circle cx="101" cy="139" r="1.4" opacity="0.85"/><circle cx="11" cy="79" r="0.55" opacity="0.4"/><circle cx="154" cy="113" r="1.4" opacity="0.4"/><circle cx="68" cy="158" r="0.75" opacity="0.4"/><circle cx="91" cy="72" r="0.55" opacity="0.4"/><circle cx="172" cy="137" r="1" opacity="0.6"/><circle cx="175" cy="53" r="1.4" opacity="0.4"/><circle cx="139" cy="51" r="1.4" opacity="0.4"/><circle cx="63" cy="8" r="0.55" opacity="0.4"/><circle cx="12" cy="96" r="1" opacity="0.4"/><circle cx="49" cy="120" r="1.4" opacity="0.4"/><circle cx="135" cy="19" r="0.75" opacity="0.85"/><circle cx="124" cy="43" r="0.75" opacity="0.4"/><circle cx="30" cy="73" r="1" opacity="0.6"/><circle cx="13" cy="146" r="0.55" opacity="0.85"/><circle cx="17" cy="118" r="0.55" opacity="0.6"/><circle cx="95" cy="94" r="0.75" opacity="0.6"/><circle cx="93" cy="140" r="0.55" opacity="0.85"/><circle cx="0" cy="137" r="1.4" opacity="0.6"/><circle cx="101" cy="4" r="1" opacity="0.4"/><circle cx="76" cy="159" r="0.75" opacity="0.4"/><circle cx="61" cy="93" r="1.4" opacity="0.85"/><circle cx="133" cy="71" r="0.55" opacity="0.6"/><circle cx="170" cy="46" r="0.55" opacity="0.4"/><circle cx="162" cy="24" r="0.75" opacity="0.6"/><circle cx="150" cy="97" r="0.75" opacity="0.4"/><circle cx="102" cy="155" r="0.75" opacity="0.4"/><circle cx="20" cy="161" r="1" opacity="0.6"/><circle cx="79" cy="133" r="1" opacity="0.4"/><circle cx="152" cy="72" r="0.75" opacity="0.4"/><circle cx="17" cy="155" r="0.55" opacity="0.6"/><circle cx="166" cy="53" r="0.55" opacity="0.4"/><circle cx="20" cy="138" r="0.75" opacity="0.85"/><circle cx="108" cy="29" r="1.4" opacity="0.85"/><circle cx="46" cy="29" r="0.55" opacity="0.4"/><circle cx="143" cy="171" r="0.75" opacity="0.85"/><circle cx="89" cy="130" r="0.55" opacity="0.6"/></g>
+ <g fill="none" stroke="#ffdb91" stroke-width=".8" opacity=".85"><path transform="rotate(0 100 119)" d="M100 56v22"/><path transform="rotate(6 100 119)" d="M100 56v14"/><path transform="rotate(12 100 119)" d="M100 56v14"/><path transform="rotate(18 100 119)" d="M100 56v14"/><path transform="rotate(24 100 119)" d="M100 56v14"/><path transform="rotate(30 100 119)" d="M100 56v22"/><path transform="rotate(36 100 119)" d="M100 56v14"/><path transform="rotate(42 100 119)" d="M100 56v14"/><path transform="rotate(48 100 119)" d="M100 56v14"/><path transform="rotate(54 100 119)" d="M100 56v14"/><path transform="rotate(60 100 119)" d="M100 56v22"/><path transform="rotate(66 100 119)" d="M100 56v14"/><path transform="rotate(72 100 119)" d="M100 56v14"/><path transform="rotate(78 100 119)" d="M100 56v14"/><path transform="rotate(84 100 119)" d="M100 56v14"/><path transform="rotate(90 100 119)" d="M100 56v22"/><path transform="rotate(96 100 119)" d="M100 56v14"/><path transform="rotate(102 100 119)" d="M100 56v14"/><path transform="rotate(108 100 119)" d="M100 56v14"/><path transform="rotate(114 100 119)" d="M100 56v14"/><path transform="rotate(120 100 119)" d="M100 56v22"/><path transform="rotate(126 100 119)" d="M100 56v14"/><path transform="rotate(132 100 119)" d="M100 56v14"/><path transform="rotate(138 100 119)" d="M100 56v14"/><path transform="rotate(144 100 119)" d="M100 56v14"/><path transform="rotate(150 100 119)" d="M100 56v22"/><path transform="rotate(156 100 119)" d="M100 56v14"/><path transform="rotate(162 100 119)" d="M100 56v14"/><path transform="rotate(168 100 119)" d="M100 56v14"/><path transform="rotate(174 100 119)" d="M100 56v14"/><path transform="rotate(180 100 119)" d="M100 56v22"/><path transform="rotate(186 100 119)" d="M100 56v14"/><path transform="rotate(192 100 119)" d="M100 56v14"/><path transform="rotate(198 100 119)" d="M100 56v14"/><path transform="rotate(204 100 119)" d="M100 56v14"/><path transform="rotate(210 100 119)" d="M100 56v22"/><path transform="rotate(216 100 119)" d="M100 56v14"/><path transform="rotate(222 100 119)" d="M100 56v14"/><path transform="rotate(228 100 119)" d="M100 56v14"/><path transform="rotate(234 100 119)" d="M100 56v14"/><path transform="rotate(240 100 119)" d="M100 56v22"/><path transform="rotate(246 100 119)" d="M100 56v14"/><path transform="rotate(252 100 119)" d="M100 56v14"/><path transform="rotate(258 100 119)" d="M100 56v14"/><path transform="rotate(264 100 119)" d="M100 56v14"/><path transform="rotate(270 100 119)" d="M100 56v22"/><path transform="rotate(276 100 119)" d="M100 56v14"/><path transform="rotate(282 100 119)" d="M100 56v14"/><path transform="rotate(288 100 119)" d="M100 56v14"/><path transform="rotate(294 100 119)" d="M100 56v14"/><path transform="rotate(300 100 119)" d="M100 56v22"/><path transform="rotate(306 100 119)" d="M100 56v14"/><path transform="rotate(312 100 119)" d="M100 56v14"/><path transform="rotate(318 100 119)" d="M100 56v14"/><path transform="rotate(324 100 119)" d="M100 56v14"/><path transform="rotate(330 100 119)" d="M100 56v22"/><path transform="rotate(336 100 119)" d="M100 56v14"/><path transform="rotate(342 100 119)" d="M100 56v14"/><path transform="rotate(348 100 119)" d="M100 56v14"/><path transform="rotate(354 100 119)" d="M100 56v14"/><circle cx="100" cy="119" r="72"/><circle cx="100" cy="119" r="44"/><path d="M18 189Q100 -120 182 189M18 50Q100 260 182 50" opacity=".5"/></g>
+ <circle cx="100" cy="119" r="30"/><circle cx="100" cy="119" r="35" stroke="#ffe6ac" fill="none"/>
+ <path d="M7 186l36 -32 37 36 20 -18 18 11 45 -46 30 35V300H7" fill="#531f46" opacity=".52"/>
+ <path d="M7 207l49 -35 36 30 36 -15 33 15 32 -39v130H7" fill="#531f46" opacity=".8"/>
+ <path d="M7 183l28 18 16 -5 40 26 46 -15 17 4 39 -27v110q0 9 -9 9H16q-9 0 -9 -9Z" fill="#2b1129"/>
+ <g fill="none" stroke="#ffdb91"><path d="M13 37Q37 36 37 13H163Q163 36 187 37V273Q163 274 163 297H37Q37 274 13 273Z"/><path d="M20 266L100 239 180 266 100 289Z M31 266H169M100 221v73" opacity=".65"/></g>
+ <path d="M100 237l7 22 23 7 -23 6 -7 19 -7 -19 -23 -6 23 -7Z"/>
+ <path id="gem2" d="M23 12l3 8 7 3 -7 3 -3 8 -3 -8 -7 -3 7 -3Z"/><use href="#gem2" x="154"/><use href="#gem2" y="264"/><use href="#gem2" x="154" y="264"/>
+ </svg><svg class="oracle o3" viewBox="0 0 200 310" fill="#ffdb92" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="sky3" x2="0" y2="1"><stop stop-color="#101b45"/><stop offset=".44" stop-color="#3052a1"/><stop offset=".72" stop-color="#ffdb92"/><stop offset="1" stop-color="#080f2d"/></linearGradient></defs>
+ <rect x="1" y="1" width="198" height="308" rx="13" fill="#080f2d" stroke="#ffdb92" stroke-width="2"/>
+ <rect x="7" y="7" width="186" height="296" rx="9" fill="url(#sky3)"/>
+ <g transform="translate(12 13)"><circle cx="95" cy="74" r="0.75" opacity="0.4"/><circle cx="31" cy="50" r="0.55" opacity="0.6"/><circle cx="133" cy="159" r="0.75" opacity="0.4"/><circle cx="29" cy="130" r="1" opacity="0.85"/><circle cx="166" cy="170" r="0.55" opacity="0.4"/><circle cx="68" cy="7" r="0.75" opacity="0.85"/><circle cx="70" cy="126" r="1" opacity="0.4"/><circle cx="96" cy="40" r="0.55" opacity="0.4"/><circle cx="124" cy="26" r="1.4" opacity="0.6"/><circle cx="90" cy="126" r="1.4" opacity="0.4"/><circle cx="164" cy="23" r="0.55" opacity="0.6"/><circle cx="76" cy="174" r="1" opacity="0.85"/><circle cx="32" cy="21" r="1.4" opacity="0.4"/><circle cx="3" cy="75" r="0.75" opacity="0.85"/><circle cx="56" cy="29" r="0.75" opacity="0.4"/><circle cx="103" cy="85" r="0.75" opacity="0.4"/><circle cx="129" cy="126" r="1" opacity="0.85"/><circle cx="158" cy="114" r="0.55" opacity="0.4"/><circle cx="38" cy="72" r="0.75" opacity="0.85"/><circle cx="153" cy="108" r="1.4" opacity="0.4"/><circle cx="155" cy="169" r="0.55" opacity="0.85"/><circle cx="46" cy="113" r="1.4" opacity="0.4"/><circle cx="10" cy="42" r="0.55" opacity="0.6"/><circle cx="20" cy="148" r="1.4" opacity="0.4"/><circle cx="129" cy="134" r="1.4" opacity="0.85"/><circle cx="131" cy="102" r="1" opacity="0.4"/><circle cx="156" cy="8" r="0.75" opacity="0.6"/><circle cx="24" cy="159" r="1.4" opacity="0.4"/><circle cx="156" cy="66" r="1.4" opacity="0.6"/><circle cx="27" cy="51" r="0.55" opacity="0.4"/><circle cx="107" cy="80" r="0.55" opacity="0.85"/><circle cx="110" cy="64" r="1.4" opacity="0.4"/><circle cx="119" cy="108" r="0.75" opacity="0.85"/><circle cx="29" cy="13" r="0.55" opacity="0.6"/><circle cx="77" cy="150" r="0.75" opacity="0.85"/><circle cx="5" cy="131" r="1.4" opacity="0.85"/><circle cx="39" cy="173" r="1.4" opacity="0.6"/><circle cx="63" cy="114" r="1.4" opacity="0.4"/><circle cx="25" cy="96" r="0.55" opacity="0.6"/><circle cx="12" cy="128" r="1.4" opacity="0.4"/><circle cx="29" cy="77" r="0.75" opacity="0.6"/><circle cx="166" cy="114" r="1.4" opacity="0.6"/><circle cx="54" cy="149" r="1.4" opacity="0.4"/><circle cx="159" cy="20" r="0.75" opacity="0.85"/><circle cx="5" cy="125" r="0.75" opacity="0.6"/><circle cx="80" cy="109" r="1" opacity="0.6"/><circle cx="120" cy="23" r="0.75" opacity="0.4"/><circle cx="123" cy="176" r="1" opacity="0.4"/><circle cx="63" cy="173" r="0.75" opacity="0.6"/><circle cx="125" cy="152" r="0.75" opacity="0.4"/><circle cx="100" cy="27" r="1.4" opacity="0.6"/><circle cx="60" cy="31" r="1" opacity="0.4"/><circle cx="154" cy="102" r="0.55" opacity="0.4"/><circle cx="130" cy="22" r="0.55" opacity="0.6"/><circle cx="66" cy="25" r="0.55" opacity="0.85"/><circle cx="160" cy="125" r="1" opacity="0.4"/><circle cx="117" cy="6" r="0.55" opacity="0.4"/><circle cx="133" cy="123" r="0.75" opacity="0.4"/><circle cx="55" cy="95" r="1.4" opacity="0.6"/><circle cx="30" cy="101" r="1" opacity="0.4"/><circle cx="40" cy="15" r="0.55" opacity="0.85"/><circle cx="165" cy="129" r="0.75" opacity="0.4"/><circle cx="8" cy="49" r="1.4" opacity="0.6"/><circle cx="146" cy="73" r="1.4" opacity="0.6"/><circle cx="155" cy="150" r="0.75" opacity="0.6"/><circle cx="29" cy="21" r="1" opacity="0.85"/><circle cx="66" cy="64" r="0.55" opacity="0.85"/><circle cx="122" cy="137" r="1.4" opacity="0.85"/><circle cx="70" cy="160" r="0.55" opacity="0.4"/><circle cx="24" cy="160" r="0.75" opacity="0.6"/><circle cx="155" cy="149" r="0.75" opacity="0.6"/><circle cx="26" cy="82" r="1" opacity="0.85"/><circle cx="160" cy="119" r="0.55" opacity="0.6"/><circle cx="121" cy="172" r="0.55" opacity="0.4"/><circle cx="32" cy="8" r="0.55" opacity="0.85"/><circle cx="124" cy="121" r="1" opacity="0.85"/><circle cx="28" cy="42" r="1.4" opacity="0.6"/><circle cx="17" cy="73" r="0.75" opacity="0.6"/><circle cx="77" cy="61" r="1.4" opacity="0.4"/><circle cx="91" cy="108" r="1" opacity="0.85"/><circle cx="172" cy="126" r="1" opacity="0.85"/><circle cx="18" cy="28" r="1" opacity="0.4"/><circle cx="152" cy="124" r="0.55" opacity="0.6"/><circle cx="91" cy="143" r="1.4" opacity="0.6"/><circle cx="23" cy="19" r="0.55" opacity="0.85"/><circle cx="17" cy="43" r="1.4" opacity="0.4"/><circle cx="12" cy="47" r="0.75" opacity="0.6"/></g>
+ <g fill="none" stroke="#ffdb92" stroke-width=".8" opacity=".85"><path transform="rotate(0 100 119)" d="M100 56v22"/><path transform="rotate(6 100 119)" d="M100 56v14"/><path transform="rotate(12 100 119)" d="M100 56v14"/><path transform="rotate(18 100 119)" d="M100 56v14"/><path transform="rotate(24 100 119)" d="M100 56v14"/><path transform="rotate(30 100 119)" d="M100 56v22"/><path transform="rotate(36 100 119)" d="M100 56v14"/><path transform="rotate(42 100 119)" d="M100 56v14"/><path transform="rotate(48 100 119)" d="M100 56v14"/><path transform="rotate(54 100 119)" d="M100 56v14"/><path transform="rotate(60 100 119)" d="M100 56v22"/><path transform="rotate(66 100 119)" d="M100 56v14"/><path transform="rotate(72 100 119)" d="M100 56v14"/><path transform="rotate(78 100 119)" d="M100 56v14"/><path transform="rotate(84 100 119)" d="M100 56v14"/><path transform="rotate(90 100 119)" d="M100 56v22"/><path transform="rotate(96 100 119)" d="M100 56v14"/><path transform="rotate(102 100 119)" d="M100 56v14"/><path transform="rotate(108 100 119)" d="M100 56v14"/><path transform="rotate(114 100 119)" d="M100 56v14"/><path transform="rotate(120 100 119)" d="M100 56v22"/><path transform="rotate(126 100 119)" d="M100 56v14"/><path transform="rotate(132 100 119)" d="M100 56v14"/><path transform="rotate(138 100 119)" d="M100 56v14"/><path transform="rotate(144 100 119)" d="M100 56v14"/><path transform="rotate(150 100 119)" d="M100 56v22"/><path transform="rotate(156 100 119)" d="M100 56v14"/><path transform="rotate(162 100 119)" d="M100 56v14"/><path transform="rotate(168 100 119)" d="M100 56v14"/><path transform="rotate(174 100 119)" d="M100 56v14"/><path transform="rotate(180 100 119)" d="M100 56v22"/><path transform="rotate(186 100 119)" d="M100 56v14"/><path transform="rotate(192 100 119)" d="M100 56v14"/><path transform="rotate(198 100 119)" d="M100 56v14"/><path transform="rotate(204 100 119)" d="M100 56v14"/><path transform="rotate(210 100 119)" d="M100 56v22"/><path transform="rotate(216 100 119)" d="M100 56v14"/><path transform="rotate(222 100 119)" d="M100 56v14"/><path transform="rotate(228 100 119)" d="M100 56v14"/><path transform="rotate(234 100 119)" d="M100 56v14"/><path transform="rotate(240 100 119)" d="M100 56v22"/><path transform="rotate(246 100 119)" d="M100 56v14"/><path transform="rotate(252 100 119)" d="M100 56v14"/><path transform="rotate(258 100 119)" d="M100 56v14"/><path transform="rotate(264 100 119)" d="M100 56v14"/><path transform="rotate(270 100 119)" d="M100 56v22"/><path transform="rotate(276 100 119)" d="M100 56v14"/><path transform="rotate(282 100 119)" d="M100 56v14"/><path transform="rotate(288 100 119)" d="M100 56v14"/><path transform="rotate(294 100 119)" d="M100 56v14"/><path transform="rotate(300 100 119)" d="M100 56v22"/><path transform="rotate(306 100 119)" d="M100 56v14"/><path transform="rotate(312 100 119)" d="M100 56v14"/><path transform="rotate(318 100 119)" d="M100 56v14"/><path transform="rotate(324 100 119)" d="M100 56v14"/><path transform="rotate(330 100 119)" d="M100 56v22"/><path transform="rotate(336 100 119)" d="M100 56v14"/><path transform="rotate(342 100 119)" d="M100 56v14"/><path transform="rotate(348 100 119)" d="M100 56v14"/><path transform="rotate(354 100 119)" d="M100 56v14"/><circle cx="100" cy="119" r="72"/><circle cx="100" cy="119" r="44"/><path d="M18 189Q100 -120 182 189M18 50Q100 260 182 50" opacity=".5"/></g>
+ <path d="M100 57L110 106 143 119 110 131 100 181 90 131 57 119 90 106Z"/><path d="M100 84L105 114 126 119 105 124 100 154 95 124 74 119 95 114Z" fill="#fffbe9"/>
+ <path d="M7 186l36 -32 37 36 20 -18 18 11 45 -46 30 35V300H7" fill="#101b45" opacity=".52"/>
+ <path d="M7 207l49 -35 36 30 36 -15 33 15 32 -39v130H7" fill="#101b45" opacity=".8"/>
+ <path d="M7 183l28 18 16 -5 40 26 46 -15 17 4 39 -27v110q0 9 -9 9H16q-9 0 -9 -9Z" fill="#080f2d"/>
+ <g fill="none" stroke="#ffdb92"><path d="M13 37Q37 36 37 13H163Q163 36 187 37V273Q163 274 163 297H37Q37 274 13 273Z"/><path d="M20 266L100 239 180 266 100 289Z M31 266H169M100 221v73" opacity=".65"/></g>
+ <path d="M100 237l7 22 23 7 -23 6 -7 19 -7 -19 -23 -6 23 -7Z"/>
+ <path id="gem3" d="M23 12l3 8 7 3 -7 3 -3 8 -3 -8 -7 -3 7 -3Z"/><use href="#gem3" x="154"/><use href="#gem3" y="264"/><use href="#gem3" x="154" y="264"/>
+ </svg></div>
     <div class="menu-deck-copy">
-      <strong>常规对局：每回合至多 3 张候选 · 选 1 张 · 1–10 张卡组</strong>
+      <strong>常规对局：每回合从最多 3 张候选中选 1 张 · 卡组 1–10 张</strong>
     </div>
   </div>
 </div>
@@ -3344,71 +3452,54 @@ function closeWxGuide(){
     </div>
     <div class="rp-body" id="ruleBody">
       <div class="rp-lead">
-        <b>怎么玩：</b>每回合从候选中秘密锁定 1 张，双方同时部署，按位置同时登记、统一结算；先把对方大本营打到 0 的一方获胜。<br><br>
-        <b>术语：</b>「攻」是攻击力，「♥」是生命，「费」是费用；「部署」是把卡牌放到战场，「登场」是卡牌进入战场时；「准备状态」是登场当回合不能主动行动；「牌堆」是未部署的卡，「墓地」是已阵亡的卡；训练营的「卡池」是全部可选卡牌。
+        <b>目标：</b>把对方大本营打到 0。每回合双方各抽至多 3 张候选，秘密选 1 张并同时部署，再按位置结算。牌堆是未部署的牌，墓地是已阵亡的牌；训练营的「卡池」是全部可选卡牌。
       </div>
 
       <section class="rp-sec">
-        <h3><span>01</span> 组建卡组</h3>
+        <h3><span>01</span> 组牌</h3>
         <ul>
-          <li>1–10 张卡，至少 1 张；总费用 ≤ 50；同名最多 3 张。锁定后本局不能再改。</li>
-          <li>选牌页可按分类筛选；长按卡牌可查看完整技能。</li>
+          <li>卡组 1–10 张，总费用 ≤ 50，同名最多 3 张；锁定后本局不能修改。</li>
+          <li>选牌页可按分类筛选，长按卡牌可看完整技能。</li>
         </ul>
       </section>
 
       <section class="rp-sec">
-        <h3><span>02</span> 每回合流程</h3>
+        <h3><span>02</span> 回合流程</h3>
         <ol class="rp-ol">
-          <li><b>秘密选牌：</b>双方各抽至多 3 张候选，各选 1 张并点「秘密锁定」；锁定前可改，对方看不到你的选择。</li>
-          <li><b>同时揭晓：</b>双方都锁定后，卡牌同时落到各自最左空位。</li>
-          <li><b>同位置行动：</b>同一位置双方同时登记行动，再统一结算。</li>
-          <li>战场已满或牌堆为空时，该方自动跳过部署；另一方正常选牌。</li>
+          <li><b>秘密选牌：</b>从至多 3 张候选中选 1 张并锁定；双方都锁定后同时揭晓。</li>
+          <li><b>同时部署：</b>卡牌落到各自最左空位；战场已满或牌堆为空的一方自动跳过。</li>
+          <li><b>同位置结算：</b>位置 1→5；同一位置先结算中毒，再同时登记技能和普攻，最后统一结算。</li>
         </ol>
-        <div class="rp-note">登场回合为<b>准备状态</b>：不能使用主动技能、不能普攻，但仍可被攻击；「登场时」技能照常触发。带「突袭」的卡例外，会立即行动一次。</div>
+        <div class="rp-note">新登场的卡牌当回合为准备状态，不能主动行动，但可被攻击；「登场时」技能和「突袭」照常触发。</div>
       </section>
 
       <section class="rp-sec">
-        <h3><span>03</span> 结算顺序</h3>
-        <ol class="rp-ol">
-          <li><b>回合开始：</b>处理准备状态、眩晕与失明计时；中毒要等该卡本回合行动时再触发。</li>
-          <li><b>按位置推进：</b>位置 1→5；同一位置双方先结算中毒，再同时登记主动技能与普攻，没有先后手。</li>
-          <li><b>本次结算：</b>同一位置登记完后，按固定顺序统一应用：先治疗，再结算大本营伤害、控制与属性变化，最后结算卡牌伤害、阵亡与亡语。攻击力加成：技能阶段获得的，本批次普攻立刻使用；命中伤害结算后获得的，从下一批次起生效，不回溯已登记的普攻。</li>
-          <li><b>回合末：</b>正常对局先让双方大本营各回复 5 点（上限 30），再处理逐退与向左补位；双方场上全灭且牌堆为空时进入疲劳，不再回血。</li>
-        </ol>
-        <div class="rp-note">「同时」指同一批登记后统一结算，不是动画同步。治疗先结算，但已经登记的伤害仍会扣除；治疗只能补生命，不能撤销伤害。</div>
-      </section>
-
-      <section class="rp-sec">
-        <h3><span>04</span> 伤害与状态</h3>
+        <h3><span>03</span> 伤害与状态</h3>
         <ul>
-          <li>伤害分<b>普攻伤害</b>和<b>技能伤害</b>；正常命中至少造成 1 点伤害；虚无、幻步、失明落空、法反、荆棘等完全免伤的情况不造成伤害。</li>
-          <li><b>硬甲</b>让每次伤害减去技能等级（最低 1 点），普攻和技能都生效，同名只取最高；<b>庇护</b>把伤害固定为 1 点；<b>虚无</b>挡非虚无单位的普攻；<b>穿甲</b>无视硬甲和庇护，普攻同时无视荆棘，但普攻仍不能穿透虚无。</li>
-          <li>只有普攻打空位能伤到大本营；技能伤害只作用于卡牌。</li>
-          <li><b>眩晕</b>：下回合不能行动；已眩晕时不再叠加，也不会延长。<b>失明</b>：下回合普攻 50% 落空，不叠层。<b>中毒</b>：该卡每次行动时受 1 点技能伤害；多次施加会累加持续回合，但每次行动仍只受 1 点伤害；被眩晕或处于准备状态而无法行动时不触发，持续时间也不减少。</li>
-          <li><b>净体</b>免疫中毒、眩晕、失明、破甲、挫锐、威压、逐退；不免疫伤害。</li>
-          <li><b>法反</b>：受到敌方主动技能直接伤害时免伤，并反弹实际伤害；<b>荆棘</b>：受到普攻时免伤，并反弹实际伤害。反弹仍受攻击者减伤影响，不二次反弹；法反只反主动技能，荆棘只反普攻，穿甲普攻不触发荆棘；反弹不取消眩晕等控制。</li>
-          <li><b>逐退 / 招魂 / 回魂</b>：都以初始状态进入牌堆；逐退在回合末处理，目标已阵亡则失效。</li>
+          <li>伤害分普攻和技能，正常命中至少造成 1 点。只有普攻打空位能伤到大本营，技能伤害只作用于卡牌。</li>
+          <li>硬甲每次减伤（最低 1 点）；庇护把该次伤害降为 1；虚无免疫非虚无普攻；穿甲无视硬甲、庇护和荆棘；普攻仍不能穿透虚无。</li>
+          <li>眩晕：下回合不能行动，不叠加；失明：下回合普攻 50% 落空，不叠加；中毒：每次行动受 1 点技能伤害，持续回合可叠加；无法行动时不触发，也不减回合。</li>
+          <li>法反只反主动技能伤害，荆棘只反普攻；两者都先免伤再反弹，不二次反弹。净体免疫负面状态，不免疫伤害。</li>
+          <li>技能获得的攻击加成，本批次普攻立即生效；命中后获得的加成，从下一批次生效。逐退、招魂、回魂都以初始状态进入牌堆，逐退在回合末处理，目标已阵亡则失效。</li>
+        </ul>
+        <div class="rp-note">「同时」指同一批登记后统一结算，不是动画同步；治疗先结算，但已经登记的伤害仍会扣除。</div>
+      </section>
+
+      <section class="rp-sec">
+        <h3><span>04</span> 回合末与胜负</h3>
+        <ul>
+          <li>回合末双方大本营各回复 5 点（上限 30），再处理逐退和向左补位。</li>
+          <li>一方大本营归零，另一方获胜；同时归零平局。第 60 回合结束仍未分胜负，判平局。</li>
+          <li>只有一方场上全灭且牌堆为空时，该方判负。双方都满足时进入疲劳：每回合双方大本营同时受到递增伤害，不再回血，先归零者负。</li>
         </ul>
       </section>
 
       <section class="rp-sec">
-        <h3><span>05</span> 胜负</h3>
+        <h3><span>05</span> 训练营</h3>
         <ul>
-          <li>一方大本营归零，另一方获胜；同时归零则平局。</li>
-          <li>只有一方场上全灭且牌堆为空时，该方判负。</li>
-          <li>双方都满足「场上全灭且牌堆为空」时，进入<b>疲劳阶段</b>：双方大本营每回合同时扣血且伤害逐回合增加，先归零者负；同时归零则平局。</li>
-          <li>第 60 回合结束仍未分胜负，判平局。</li>
-        </ul>
-      </section>
-
-      <section class="rp-sec">
-        <h3><span>06</span> 训练营</h3>
-        <ul>
-          <li>同一设备控制红蓝双方，无需组建卡组；每回合双方各从全卡池选 1 张部署。</li>
-          <li>手牌区可按分类筛选，卡牌按费用从低到高排列。</li>
-          <li>顶部会累计双方已用费用，方便对比练习。</li>
-          <li>训练营不设牌堆，不会因牌堆耗尽判负，也没有疲劳；只有大本营归零才结束。</li>
-          <li>战斗中可点【卡池/墓地】查看全卡池和双方墓地；战场卡牌右上角显示费用。</li>
+          <li>同一设备控制红蓝双方，不用组牌；每回合双方各从全卡池选 1 张，候选区可按分类筛选并按费用排序。</li>
+          <li>训练营不设牌堆，也没有疲劳；不会因无牌判负，只有大本营归零才结束。</li>
+          <li>顶部累计双方已用费用；点【卡池/墓地】可查看全卡池和双方墓地，战场卡牌右上角显示费用。</li>
         </ul>
       </section>
     </div>
@@ -3417,7 +3508,7 @@ function closeWxGuide(){
 
 
 <div id="netPanel" class="hide">
-  <h2>联机对战 · 双人对局</h2>
+  <h2>联机房间</h2>
   <div class="net-card">
     <div class="net-field" id="netServerRow">
       <label for="netServer">服务器</label>
@@ -3433,7 +3524,7 @@ function closeWxGuide(){
       </div>
       <div class="net-side-hint" id="netSideHint">观战不占对局席。</div>
     </div>
-    <button class="btn-online net-create" id="netCreateBtn" onclick="netCreate()">创建房间<small>创建后把 4 位房号发给对方</small></button>
+    <button class="btn-online net-create" id="netCreateBtn" onclick="netCreate()">创建房间</button>
     <div class="net-join" id="netJoinRow">
       <input id="netRoomInput" type="text" inputmode="numeric" placeholder="输入 4 位房号">
       <button id="netJoinBtn" onclick="netJoin()">加入房间</button>
@@ -3449,13 +3540,13 @@ function closeWxGuide(){
       <div class="net-seats" id="netSeats" aria-label="房间座位"></div>
       <div class="net-role-pick hide" id="netRolePick">
         <div class="net-role-title">选择身份</div>
-        <div class="net-role-sub" id="netRoleSub">房主已选身份，请选择你的身份。</div>
+        <div class="net-role-sub" id="netRoleSub">开局前可更换；观战不占对局席。</div>
         <div class="net-role-actions">
           <button type="button" class="net-role-btn side-p1" id="netPickBlue" onclick="netPickSide(1)">
-            <span class="nr-ico" aria-hidden="true">🔵</span><b>蓝方</b><small>秘密同时选牌</small>
+            <span class="nr-ico" aria-hidden="true">🔵</span><b>蓝方</b><small>参战 · 对局席</small>
           </button>
           <button type="button" class="net-role-btn side-p2" id="netPickRed" onclick="netPickSide(2)">
-            <span class="nr-ico" aria-hidden="true">🔴</span><b>红方</b><small>秘密同时选牌</small>
+            <span class="nr-ico" aria-hidden="true">🔴</span><b>红方</b><small>参战 · 对局席</small>
           </button>
           <button type="button" class="net-role-btn spec" id="netPickSpec" onclick="netPickSpec()">
             <span class="nr-ico" aria-hidden="true">👁</span><b>观战</b><small>看对局 · 发表情</small>
@@ -3496,7 +3587,7 @@ function closeWxGuide(){
   </div>
   <div class="draft-player-tag" id="draftPlayerTag"></div>
   <h2>组建卡组</h2>
-  <div class="draft-info">已选 <b id="draftCount">0</b> 张 / 最多 <span id="draftSize">10</span> 张 · <span id="draftSameLabel">同名 ≤</span><span id="draftSame">3</span> · 费用 <b id="draftCost">0</b>/<span id="draftMaxCost">50</span></div>
+  <div class="draft-info">已选 <b id="draftCount">0</b>/<span id="draftSize">10</span> 张 · <span id="draftSameLabel">同名上限</span><span id="draftSame">3</span> · 费用 <b id="draftCost">0</b>/<span id="draftMaxCost">50</span></div>
   <div class="draft-budget"><i id="draftBudgetFill"></i></div>
   <div class="draft-filter" id="draftFilter"></div>
   <div id="tutorDraftTip" class="tutor-tip hide"></div>
@@ -3647,7 +3738,7 @@ function closeWxGuide(){
 <div id="undoConfirmMask" class="confirm-mask hide" onclick="onUndoMaskClick(event)">
   <div class="confirm-box">
     <div class="confirm-title">⚠️ 再次确认回退？</div>
-    <div class="confirm-desc" id="undoConfirmDesc">回退会撤销最近一次双方部署，并恢复到该回合重新选牌；已累计的费用、墓地和战报也会一并恢复。</div>
+    <div class="confirm-desc" id="undoConfirmDesc">回退会撤销最近一次双方部署，回到该回合重新选牌；大本营、卡牌、费用、墓地和战报都会恢复到那次部署之前。回退后不能重做这次部署。</div>
     <div class="confirm-btns">
       <button class="confirm-cancel" onclick="closeUndoConfirm()">继续对局</button>
       <button class="confirm-ok" onclick="confirmUndo()">再次确认回退</button>
@@ -3657,13 +3748,13 @@ function closeWxGuide(){
 <div id="sideMask" class="confirm-mask hide" onclick="onSideMaskClick(event)">
   <div class="confirm-box side-box">
     <div class="confirm-title">选择人机阵营</div>
-    <div class="confirm-desc">蓝方奇数回合先手，红方偶数回合先手。</div>
+    <div class="confirm-desc">选边只影响阵营，双方规则和卡池相同。</div>
     <div class="side-choices">
       <button type="button" class="side-choice p1" onclick="startSingle(1)">
-        <b>🔵 蓝方</b><span>秘密同时选牌</span>
+        <b>🔵 蓝方</b><span>蓝方阵营</span>
       </button>
       <button type="button" class="side-choice p2" onclick="startSingle(2)">
-        <b>🔴 红方</b><span>秘密同时选牌</span>
+        <b>🔴 红方</b><span>红方阵营</span>
       </button>
     </div>
     <div class="confirm-btns">
@@ -3679,20 +3770,20 @@ const ACT_TRIG = ['ACT', 'DEPLOY', 'ENDACT'];
 
 const SKILL_DEFS = {
   S02:{ name:'流矢', trig:'ACT', short:'行动时：对随机 1 名敌人造成 {L} 点技能伤害', text:'行动时：对随机 1 名敌人造成 {L} 点技能伤害。' },
-  S07:{ name:'斩首', trig:'ACT', short:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害', text:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害；按本回合行动开始时的生命值判定，同批次技能伤害不参与比较，生命并列时随机选择。' },
+  S07:{ name:'斩首', trig:'ACT', short:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害', text:'行动时：对当前生命最低的敌人造成 {L} 点技能伤害；按本回合行动开始时的生命高低判定，同批次技能伤害不参与比较，生命并列时随机选择。' },
   S28:{ name:'殉爆', trig:'DEATH', short:'阵亡时：对敌方全体存活单位各造成 {L} 点技能伤害', text:'阵亡时：对敌方全体存活单位各造成 {L} 点技能伤害（最低 1 点）；可连锁触发亡语，不伤害大本营。' },
   S03:{ name:'燎原', trig:'ACT', short:'行动时：对敌方全体各造成 {L} 点技能伤害', text:'行动时：对敌方全体各造成 {L} 点技能伤害（每份最低 1 点）。' },
   S49:{ name:'穿甲', trig:'PASSIVE', short:'常驻：普攻与技能伤害无视硬甲、庇护；普攻无视荆棘；普攻无法穿透虚无', text:'常驻：自身造成的普攻与技能伤害无视硬甲、庇护等减伤效果；普攻同时无视荆棘；普攻无法穿透虚无（技能伤害不受虚无影响）；命中时实际伤害最低 1 点，被完全免伤或法反时除外。' },
   S33:{ name:'幻步', trig:'DODGE', short:'被普攻命中判定时：50% 概率完全闪避，所有命中后效果不触发', text:'被普攻命中判定时：50% 概率完全闪避；闪避后不触发任何命中后效果（淬毒、破甲、挫锐、愈勇、嗜血、战意、迷魂等均不触发）；技能伤害不可闪避。' },
-  S23:{ name:'硬甲', trig:'DR', short:'常驻：每次受到伤害 -{L}（最低 1 点；同名不叠加）', text:'常驻：每次受到伤害时，该次伤害 −{L}（最低 1 点）；普攻与技能伤害均生效；多张同名减伤只取最高等级。' },
+  S23:{ name:'硬甲', trig:'DR', short:'常驻：每次受到伤害 −{L}（最低 1 点；同名只取最高）', text:'常驻：每次受到伤害时，该次伤害 −{L}（最低 1 点）；普攻与技能伤害均生效；多张同名减伤只取最高等级。' },
   S21:{ name:'净体', trig:'IMMUNE', short:'常驻：免疫中毒、眩晕、失明、破甲、挫锐、威压、逐退等负面状态', text:'常驻：免疫中毒、眩晕、失明、破甲、挫锐、威压、逐退等负面状态；不免疫伤害。' },
   S22:{ name:'法反', trig:'SKILLHURT', short:'受到敌方主动技能直接伤害时：免伤并反弹实际伤害', text:'受到来自敌方主动技能的直接伤害时：免伤，并将实际伤害 100% 反弹给施法者；反弹伤害仍受施法者减伤影响；不二次反弹；中毒、反弹、自伤、亡语不触发；施法者已阵亡不触发。' },
-  S25:{ name:'荆棘', trig:'HURT', short:'受到普攻时：自身免伤并反弹实际伤害；穿甲不触发', text:'被普攻命中时：自身免伤，并反弹本次普攻的实际伤害；反弹属于技能伤害，仍受对方减伤影响，不触发法反和嗜血；被闪避、失明落空、虚无挡下或穿甲不触发。' },
+  S25:{ name:'荆棘', trig:'HURT', short:'被普攻命中时：自身免伤并反弹实际伤害；穿甲不触发', text:'被普攻命中时：自身免伤，并反弹本次普攻的实际伤害；反弹属于技能伤害，仍受对方减伤影响，不触发法反和嗜血；被闪避、失明落空、虚无挡下或穿甲不触发。' },
   S47:{ name:'虚无', trig:'PASSIVE', short:'常驻：非虚无单位的普攻对其无效', text:'常驻：非虚无单位的普攻对其无效，优先级高于穿甲；技能伤害与同为虚无单位的普攻不受影响。' },
   S34:{ name:'庇护', trig:'DMG', short:'受到伤害时：该次伤害降为 1 点（普攻与技能均生效）', text:'受到伤害时：该次伤害降为 1 点；普攻与技能伤害均生效。' },
   S43:{ name:'迷魂', trig:'COMBAT', short:'普攻命中卡牌，或受到卡牌普攻命中时：使对方下回合普攻 50% 落空', text:'普攻命中卡牌，或受到卡牌普攻命中时：使对方下回合普攻有 50% 概率落空；虚无、幻步、失明落空不触发；被荆棘挡下 0 伤仍算命中并触发；同一位置互打可分别触发，失明只刷新不叠加；净体免疫。' },
   S18:{ name:'破甲', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：目标生命上限永久 −{L}', text:'普攻命中卡牌并造成伤害时：目标生命上限永久 −{L}，超出部分在回合末裁掉；净体免疫；被闪避、失明落空、虚无挡下或荆棘挡下 0 伤不触发。' },
-  S30:{ name:'威压', trig:'DEPLOY', short:'登场时：正对面敌人永久 -{L} 攻击力', text:'登场时：正对面敌人永久 −{L} 攻击力，按登场后的实时位置判定；净体免疫；空位不触发。' },
+  S30:{ name:'威压', trig:'DEPLOY', short:'登场时：正对面敌人永久 −{L} 攻击力', text:'登场时：正对面敌人永久 −{L} 攻击力，按登场后的实时位置判定；净体免疫；空位不触发。' },
   S40:{ name:'挫锐', trig:'ATTACK', short:'普攻命中卡牌并造成伤害时：目标永久 −{L} 攻击力、−{L} 生命上限', text:'普攻命中卡牌并造成伤害时：目标永久 −{L} 攻击力、−{L} 生命上限，超出部分在回合末裁掉；净体免疫；被闪避、失明落空、虚无挡下或荆棘挡下 0 伤不触发。' },
   S04:{ name:'缚魂', trig:'ACT', short:'行动时：随机 1 名敌人受 {L} 点技能伤害，50% 眩晕 1 回合', text:'行动时：随机 1 名敌人受到 {L} 点技能伤害，并有 50% 概率眩晕 1 回合；净体免疫。' },
   S36:{ name:'易位', trig:'ACT', short:'行动时：与随机 1 名其他友军交换位置', text:'行动时：与随机 1 名其他友军交换位置，按新位置结算本次技能与普攻；无友军不触发。' },
@@ -3857,9 +3948,9 @@ const CARD_POOL = [
   { id:'c59', name:'铁布衫', atk:3, hp:9, cost:3, skills:[{s:'S21',lv:1}] },
 
   { id:'c04', name:'不死鸟', atk:2, hp:4, cost:5, skills:[{s:'S28',lv:2}, {s:'S27',lv:1}] },
-  { id:'c05', name:'炸药包', atk:2, hp:5, cost:3, skills:[{s:'S29',lv:1}, {s:'S28',lv:2}] },
+  { id:'c05', name:'炸药包', atk:2, hp:6, cost:3, skills:[{s:'S29',lv:1}, {s:'S28',lv:2}] },
 
-  { id:'c06', name:'滑头鬼', atk:3, hp:7, cost:3, skills:[{s:'S33',lv:1}] },
+  { id:'c06', name:'滑头鬼', atk:3, hp:6, cost:3, skills:[{s:'S33',lv:1}] },
   { id:'c07', name:'反弹镜', atk:4, hp:8, cost:5, skills:[{s:'S22',lv:1}] },
   { id:'c08', name:'刺猬球', atk:0, hp:3, cost:7, skills:[{s:'S25',lv:1}] },
   { id:'c09', name:'透明人', atk:1, hp:4, cost:5, skills:[{s:'S47',lv:1}] },
@@ -4758,11 +4849,62 @@ function cleanup(me){
 }
 
 
+const mix53={music:100,sfx:85};
+try{
+ const saved=JSON.parse(localStorage.getItem('53.audio.v1'));
+ for(const k of Object.keys(mix53)) if(Number.isFinite(saved?.[k])) mix53[k]=Math.max(0,Math.min(100,saved[k]));
+}catch{}
+function setupMixer53(){
+ const panel=document.createElement('dialog');
+ panel.id='mix53';
+ panel.setAttribute('aria-label','声音设置');
+ panel.innerHTML='<form method="dialog"><button aria-label="关闭">×</button><strong>声音设置</strong></form>';
+ document.body.append(panel);
+ const buttons=[];
+ for(const parent of ['#modePanel .brand','#hud']){
+  const button=document.createElement('button');
+  button.className='listen53';
+  button.setAttribute('aria-label','声音设置');
+  button.title='声音设置';
+  button.onclick=()=>panel.showModal();
+  document.querySelector(parent).append(button);
+  buttons.push(button);
+ }
+ function refresh(){
+  for(const audio of document.querySelectorAll('#bgmMenu,#bgmBattle'))audio.muted=!mix53.music;
+  for(const b of buttons)b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M3 9h4l5 -5v16l-5 -5H3Z '+(mix53.music||mix53.sfx?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6M22 9l-6 6')+'"/></svg>';
+ }
+ for(const [key,name] of [['music','背景音乐'],['sfx','操作与战斗音效']]){
+  const label=document.createElement('label');
+  label.innerHTML=name+'<output></output><input type="range" aria-label="'+name+'" min="0" max="100">';
+  const input=label.querySelector('input'),out=label.querySelector('output');
+  input.value=mix53[key];out.value=input.value+'%';
+  input.oninput=()=>{
+   mix53[key]=+input.value;out.value=input.value+'%';
+   refresh();
+   if(key==='music') BGM.adjust();
+   try{ localStorage.setItem('53.audio.v1',JSON.stringify(mix53)); }catch{}
+  };
+  input.onchange=()=>{if(key==='sfx')SND.select()};
+  panel.append(label);
+ }
+ panel.onclick=e=>{if(e.target===panel && !panel.matches(':hover'))panel.close()};
+ refresh();
+}
+function sigil53(el,color){
+ if(!el || NO_DECOR || !el.animate)return;
+ const ring=document.createElement('span');
+ ring.className='seal53';ring.style.color=color;
+ ring.setAttribute('aria-hidden','true');
+ el.append(ring);
+ ring.animate([{opacity:0,transform:'scale(.35) rotate(-40deg)'},{opacity:.9,offset:.22},{opacity:0,transform:'scale(1.27) rotate(35deg)'}],{duration:530,easing:'ease-out'}).onfinish=()=>ring.remove();
+}
+
 const FX = Object.freeze({
   shake: 1,
   particles: 1,
   screen: 1,
-  sound: 1,
+  get sound(){return mix53.sfx/100},
   slowmo: true
 });
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5063,8 +5205,8 @@ function blip(o){
 }
 
 const SND = {
-  attack(){ blip({ type:'sawtooth', freq:240, to:90, dur:.11, gain:.13, noise:true, filter:'lowpass', q:.8 }); },
-  crit(){ blip({ type:'square', freq:520, to:120, dur:.2, gain:.16 });
+  attack(){ blip({ type:'sine', freq:185, to:59, dur:.18, gain:.18 }); blip({noise:true,freq:1900,to:380,dur:.095,gain:.12,q:.65}); },
+  crit(){ blip({ type:'triangle', freq:280, to:50, dur:.32, gain:.23 });
           blip({ noise:true, freq:2600, to:500, dur:.16, gain:.12, delay:.02 }); },
   skill(){ blip({ type:'triangle', freq:420, to:1100, dur:.13, gain:.14 });
            blip({ type:'sine', freq:880, to:1500, dur:.2, gain:.1, delay:.06 }); },
@@ -5075,7 +5217,7 @@ const SND = {
   death(){ blip({ type:'sawtooth', freq:180, to:45, dur:.34, gain:.15, noise:true, filter:'lowpass' }); },
   revive(){ blip({ type:'triangle', freq:180, to:1400, dur:.34, gain:.15 });
             blip({ noise:true, freq:600, to:2400, dur:.3, gain:.1, delay:.05 }); },
-  base(){ blip({ type:'square', freq:150, to:60, dur:.3, gain:.17 });
+  base(){ blip({ type:'sine', freq:155, to:46, dur:.42, gain:.24 });
           blip({ noise:true, freq:800, to:120, dur:.26, gain:.13 }); },
   thunder(){ blip({ noise:true, freq:5200, to:900, dur:.2, gain:.15, q:2.4 });
              blip({ type:'sawtooth', freq:90, to:38, dur:.3, gain:.14 }); },
@@ -5084,7 +5226,7 @@ const SND = {
   deploy(){ blip({ type:'triangle', freq:300, to:520, dur:.1, gain:.11 }); },
   prepare(){ blip({ type:'sine', freq:300, to:620, dur:.3, gain:.1 });
              blip({ type:'triangle', freq:620, to:940, dur:.22, gain:.07, delay:.12 }); },
-  select(){ blip({ type:'sine', freq:760, dur:.05, gain:.08 }); },
+  select(){ blip({noise:true,freq:2600,to:750,dur:.105,gain:.065}); blip({type:'sine',freq:659,dur:.14,gain:.07}); blip({type:'sine',freq:988,delay:.045,dur:.17,gain:.045}); },
   tap(){ blip({ type:'sine', freq:880, dur:.035, gain:.045 }); },
   regen(){ blip({ type:'sine', freq:520, to:760, dur:.16, gain:.08 });
            blip({ type:'triangle', freq:780, to:1040, dur:.18, gain:.05, delay:.07 }); },
@@ -5256,7 +5398,7 @@ const BGM = (() => {
           blocked = true;
         });
       }
-      fade(audio, levels[mode] || 0.28, fadeMs);
+      fade(audio, levels[mode]*mix53.music/100, fadeMs);
     }catch(e){ active = ''; blocked = true; }
   }
   function sync(force){
@@ -5290,9 +5432,10 @@ const BGM = (() => {
     });
     setTimeout(() => sync(true), 0);
   }
-  return { init, unlock, sync };
+  return { init, unlock, sync, adjust(){if(active) fade(tracks[active], levels[active]*mix53.music/100, 90)} };
 })();
 BGM.init();
+setupMixer53();
 
 function unlockAudio(){
   const c = ac();
@@ -5327,7 +5470,7 @@ const TUTORIAL_AI_DECK_SIZE = TUTORIAL_DECK_SIZE;
 const TUTOR_TOTAL = 8;
 const TUTOR_FLOW  = '每回合双方各抽至多 3 张候选并秘密锁定 1 张；同时揭晓后，按位置 1→5 登记技能与普攻，再统一结算，最后处理大本营回复、逐退与补位。';
 const TUTOR_CLICK = {
-  '#draftPool .dc:not(.disabled)':'【卡池】里可选的卡牌',
+  '#draftPool .dc:not(.disabled)':'下方卡牌列表中的可选卡牌',
   '#btnConfirmDraft':'页面最下方【确认卡组】',
   '#btnDeckLock':'卡组确认框里的【🔒 锁定卡组】',
   '#btnDeckEdit':'卡组确认框里的【返回修改】',
@@ -5485,14 +5628,14 @@ function tutorInstruction(){
   if(gameState === 'draft'){
     const n = tempDraft.length;
     if(n === 0) return C(1, '选第 1 张卡',
-      `点【卡池】里的 ${TUTORIAL_POOL_IDS.length} 张固定卡（白板兵 / 神箭手 / 大盾兵 / 补刀手），依次选入上方【已选卡位】；总费用 ${TUTORIAL_POOL_COST}，不会超预算。长按卡牌可以查看完整技能说明。`,
+      `点下方卡牌列表中的 ${TUTORIAL_POOL_IDS.length} 张固定卡（白板兵 / 神箭手 / 大盾兵 / 补刀手），依次加入上方空位；总费用 ${TUTORIAL_POOL_COST}，不会超预算。长按卡牌可以查看完整技能说明。`,
       '#draftPool .dc:not(.disabled)');
     if(deckConfirmOpen) return C(4, '核对并锁定卡组',
       `再看一遍清单里的 ${tempDraft.length} 张卡和 ${cost} 费：确认无误就点【🔒 锁定卡组】，锁定后本局再也不能改；想换牌就点【返回修改】。`,
       '#btnDeckLock');
-    if(n < DS()) return C(2, '可以确认，也可以继续加牌',
-      `已选 ${n}/最多 ${DS()} 张、费用 ${cost}/${MC()}。至少 1 张就能确认；点【确认卡组】进入核对，想加牌可在核对框点【返回修改】。`,
-      '#btnConfirmDraft');
+    if(n < DS()) return C(2, isTutorial() ? '继续加牌' : '可以确认，也可以继续加牌',
+      `已选 ${n}/${DS()} 张、费用 ${cost}/${MC()}。${isTutorial() ? `教学需要选满 ${DS()} 张才能确认。` : '至少 1 张就能确认；'}点【确认卡组】进入核对，想加牌可在核对框点【返回修改】。`,
+      isTutorial() ? '#draftPool .dc:not(.disabled)' : '#btnConfirmDraft');
     return C(3, '再确认一次',
       '卡组已选好 → 点页面最下方【确认卡组】，会弹出一张清单让你最后核对一次（教学期间只放行高亮的按钮）。', '#btnConfirmDraft');
   }
@@ -5501,7 +5644,7 @@ function tutorInstruction(){
     '#btnResultAgain');
   if(!g) return C(4, '教学准备中', '稍等，正在载入教学对局…', '');
   if(animating || g.turnPhase === 'resolve') return C(7, '看懂结算',
-    '现在不用点任何按钮。看下方【🎓 战斗解说】区：每条对应屏幕上的动作（技能 → 普攻 → 扣血 → 阵亡 → 补位 → 回血），卡面 ♥ 与小血条会同步变化。结算完自动进入下一回合。',
+    '现在不用点任何按钮。看下方【🎓 战斗解说】区：每条对应屏幕上的动作（技能 → 普攻 → 扣血 / 治疗 → 阵亡 → 补位 → 回合末回血），卡面 ♥ 与小血条会同步变化。结算完自动进入下一回合。',
     '#tutorNarr');
   const roundInfo = `（第 ${g.turn} 回合）`;
   const offers = offerCards(humanSide);
@@ -5525,7 +5668,7 @@ function updateTutorTip(){
   const info = tutorInstruction();
   tutorStep = info.step;
   const last = tutorLog.length ? tutorLog[tutorLog.length - 1].text : '';
-  const html = `<span class="step">教学 ${info.step}/${TUTOR_TOTAL}</span><b>${info.title}</b>：${esc(info.body)}`
+  const html = `<span class="step">教学 ${info.step}/${TUTOR_TOTAL}</span> · <b>${info.title}</b>：${esc(info.body)}`
     + (last ? `<span class="tutor-now">🎬 刚才发生：${esc(last)}</span>` : '')
     + `<span class="tutor-now">🔒 教学期间只能按高亮按钮操作 · 右上角【✕ 退出教学】随时可退出</span>`;
   if(dt) dt.innerHTML = html;
@@ -6229,7 +6372,7 @@ function skillCodexEntry(id){
     .sort((x, y) => x.cost - y.cost || x.id.localeCompare(y.id))
     .map(u => `${esc(u.name)} Lv${u.lv}`).join('、');
   const v = SKILL_VFX[id] || {};
-  const text = esc(d.text.replace(/\{L\}/g, 'L'));
+  const text = esc(d.text.replace(/\{L\}/g, 'X'));
   return `<article class="cx-card cx-skill" style="--tone:${a.color}" data-sid="${id}"
       onclick="previewCodexSound('skill','${id}',this)" role="button" tabindex="0" aria-label="${esc(d.name)}，点击试听">
     <div class="cx-art cx-skill-art">
@@ -6257,7 +6400,7 @@ function renderCodex(){
     ? `<div class="cx-metrics"><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${Object.keys(SKILL_DEFS).length}</b> 条技能</span><span><b>${CARD_ARCHETYPES.length}</b> 卡牌分类</span></div>
        <div class="cx-note">按费用排序 · 点卡面看详情</div>`
     : `<div class="cx-metrics"><span><b>${total}</b> 条技能</span><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${SKILL_ARCHETYPES.length}</b> 大流派</span></div>
-       <div class="cx-note">按编号排序 · 点技能试听</div>`;
+       <div class="cx-note">按编号排序 · 点技能试听 · X=技能等级</div>`;
 
   const archList = codexTab === 'card' ? CARD_ARCHETYPES : SKILL_ARCHETYPES;
   const archItems = [['全部','全部'], ...archList.map(a => [a.id, `${a.icon} ${a.name}`])];
@@ -6316,19 +6459,20 @@ function renderDraft(){
   $('draftCount').textContent = tempDraft.length;
   $('draftCost').textContent = cost;
   $('draftSize').textContent = DS();
-  $('draftSameLabel').textContent = MSC() === 1 ? '互不重复 · 同名 ≤' : '同名 ≤';
+  $('draftSameLabel').textContent = '同名上限';
   $('draftSame').textContent = MSC();
   $('draftMaxCost').textContent = MC();
-  $('btnConfirmDraft').disabled = tempDraft.length < 1 || draftLocked;
+  $('btnConfirmDraft').disabled = tempDraft.length < (isTutorial() ? DS() : 1) || draftLocked;
   const _rand = $('btnRandom');
   if(_rand){ _rand.disabled = draftLocked; _rand.classList.toggle('hide', isTutorial()); }
   updateTutorTip();
 
+  const minDraft = isTutorial() ? DS() : 1;
   $('draftCur').textContent = draftLocked
     ? '🔒 卡组已锁定'
-    : tempDraft.length
-      ? '💡 可以确认；也可以继续加牌'
-      : '💡 至少选择 1 张卡才能确认';
+    : tempDraft.length < minDraft
+      ? `💡 还需选择 ${minDraft - tempDraft.length} 张才能确认`
+      : '💡 可以确认；也可以继续加牌';
 
   let pool = draftPool().slice();
   if(!isTutorial()){
@@ -6381,7 +6525,7 @@ function renderDraft(){
       <div class="dslot-cost">${c.cost} 费</div>
     </div>`).join('')
     + (tempDraft.length < DS()
-      ? `<div class="dslot" title="卡组最多 ${DS()} 张">${tempDraft.length ? `+ 可再选 ${DS() - tempDraft.length} 张` : '至少选 1 张'}</div>`
+      ? `<div class="dslot" title="卡组最多 ${DS()} 张">${tempDraft.length ? `+ 可再选 ${DS() - tempDraft.length} 张` : `还需选 ${isTutorial() ? DS() : 1} 张`}</div>`
       : '');
   if(isTutorial()) applyTutorTarget();
 }
@@ -6449,7 +6593,8 @@ function genTutorialAIDeck(){
 
 function draftDeckCost(){ return tempDraft.reduce((s, c) => s + c.cost, 0); }
 function draftDeckError(){
-  if(tempDraft.length < 1) return '请至少选择 1 张卡';
+  const minDraft = isTutorial() ? DS() : 1;
+  if(tempDraft.length < minDraft) return isTutorial() ? `教学关卡需要选满 ${DS()} 张卡` : '请至少选择 1 张卡';
   if(tempDraft.length > DS()) return `卡组最多 ${DS()} 张`;
   if(draftDeckCost() > MC()) return `费用超出上限（${MC()}）`;
   const count = {};
@@ -6651,7 +6796,7 @@ function requestUndo(){
   if(undoConfirmOpen) return;
   undoConfirmOpen = true;
   $('undoConfirmDesc').textContent =
-    '回退会撤销最近一次双方部署，回到该回合重新选牌；大本营、卡牌、费用、墓地和战报会恢复到回退前。回退后不能前进到原来的结果。';
+    '回退会撤销最近一次双方部署，回到该回合重新选牌；大本营、卡牌、费用、墓地和战报都会恢复到那次部署之前。回退后不能重做这次部署。';
   $('undoConfirmMask').classList.remove('hide');
 }
 function restoreDeployStateAfterUndo(priorPicks){
@@ -6924,7 +7069,7 @@ function renderHand(){
         g.turnPhase === 'deploy' ? (own.queue.length ? '本回合暂无候选' : '牌堆为空') : '结算中'
       }</div></div>`;
       return `<div class="spec-hand">
-        <div class="spec-hand-head"><span>${n === 1 ? '🔵' : '🔴'} ${sideName(n)}手牌</span><small>${hand.length} 张</small></div>
+        <div class="spec-hand-head"><span>${n === 1 ? '🔵' : '🔴'} ${sideName(n)}候选</span><small>${hand.length} 张</small></div>
         <div class="spec-hand-cards">${handHTML}</div>
       </div>`;
     };
@@ -6934,7 +7079,7 @@ function renderHand(){
     $('btnCancel').classList.add('hide');
     $('handTitle').textContent = g.turnPhase === 'resolve'
       ? '👁 观战 · 同位置结算中'
-      : '👁 观战 · 双方手牌';
+      : '👁 观战 · 双方候选';
     $('turnInfo').textContent = g.turnPhase === 'deploy'
       ? '等两名玩家锁定'
       : '结算中';
@@ -7278,7 +7423,7 @@ function renderBattle(){
   $('handTitle').textContent = g.turnPhase === 'resolve'
     ? '同位置同时结算中'
     : netIsSpec()
-      ? '👁 观战 · 双方手牌'
+      ? '👁 观战 · 双方候选'
       : gameMode === 'training'
         ? `🏕 训练营 · ${sideName(currentSideNo())}全卡池 ${_offN} 张 · 按费用排序`
         : `${sideName(netIsOnline() ? (NET.mySide || currentSideNo()) : currentSideNo())} · 本回合候选 ${_offN} 张`;
@@ -8229,7 +8374,7 @@ function playEvent(ev){
         doShake(heavy ? 'mid' : 'light', Math.min(1, (ev.atk || 4) / 12), ev.side === 2 ? -1 : 1);
         SND[heavy ? 'crit' : 'attack']();
         buzz(heavy ? [22,18,22] : 12);
-        if(heavy) screenFx('chroma');
+        if(heavy){ screenFx('chroma'); sigil53(cellOf(ev.target),'#ffb779'); }
       }
       break;
     }
@@ -8466,6 +8611,7 @@ function deployFx(card, pos, srcRect){
   setTimeout(() => {
   const el = cellOf(card.instId);
   if(!el) return;
+  sigil53(el, card.ready ? '#ffda8a' : '#8af2ff');
   if(srcRect) flyDeployCard(card, el, srcRect);
 
   if(!card.ready){
