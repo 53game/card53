@@ -102,6 +102,14 @@ const roleName = role => role === 'host' ? '房主' : role === 'guest' ? '对局
 const sideName = side => side === 1 ? '蓝方' : side === 2 ? '红方' : '观战';
 const connsOf = room => ROLE_LIST.map(r => room[r]).filter(isOpen);
 const specSeatOf = role => SPEC_ROLES.indexOf(role) + 1;
+function waitingForRole(room, role) {
+  if (role === 'guest' || role === 'guest2') return !!room[role + 'Awaiting'];
+  return isSpecRole(role) && !!room.specAwaiting[role];
+}
+function setWaitingForRole(room, role, value) {
+  if (role === 'guest' || role === 'guest2') room[role + 'Awaiting'] = value;
+  else if (isSpecRole(role)) room.specAwaiting[role] = value;
+}
 function roomRoster(room){
   return {
     t:'room', room:room.code,
@@ -226,9 +234,7 @@ function detach(ws) {
   if (role === 'host') clearAbsence(old);
   const peer = peerOf(old, ws);
   old[role] = null;
-  if (role === 'guest') old.guestAwaiting = false;
-  else if (role === 'guest2') old.guest2Awaiting = false;
-  else if (isSpecRole(role) && old.specAwaiting) old.specAwaiting[role] = false;
+  setWaitingForRole(old, role, false);
   if (role === 'host') {
     for (const seat of ['guest', 'guest2']) {
       const target = old[seat];
@@ -314,16 +320,12 @@ function handle(ws, raw) {
         return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对房号' });
 
       if (room.host === ws)
-        return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '你已在此房间，请将房号发给好友' });
+        return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '你已在此房间' });
 
       const existing = roleOf(room, ws);
       if (existing) {
         const side = sideOfRole(room, existing);
-        const awaitingRole = existing === 'guest'
-          ? !!room.guestAwaiting
-          : existing === 'guest2'
-            ? !!room.guest2Awaiting
-            : (isSpecRole(existing) && !!room.specAwaiting[existing]);
+        const awaitingRole = waitingForRole(room, existing);
         send(ws, { t: 'joined', room: code, role: existing, seat: specSeatOf(existing), side,
                   sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
                   inGame: !!room.snapshot, view: viewOf(room, existing),
@@ -352,9 +354,7 @@ function handle(ws, raw) {
       detach(ws);
       attach(ws, room, role, token());
       const awaitingRole = !m.spectate && !room.snapshot && !room.hostSpectator;
-      if (role === 'guest') room.guestAwaiting = awaitingRole;
-      else if (role === 'guest2') room.guest2Awaiting = awaitingRole;
-      else if (isSpecRole(role)) room.specAwaiting[role] = awaitingRole;
+      setWaitingForRole(room, role, awaitingRole);
       const side = sideOfRole(room, role);
       send(ws, { t: 'joined', room: code, role, seat: specSeatOf(role), side,
                   sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
@@ -377,7 +377,7 @@ function handle(ws, raw) {
       const room = rooms.get(ws.netRoom);
       if (!room || room[ws.netRole] !== ws) return;
       if (ws.netRole === 'host')
-        return send(ws, { t: 'error', code: 'HOST_ROLE_LOCKED', msg: '创建房间后，房主不能更换身份' });
+        return send(ws, { t: 'error', code: 'HOST_ROLE_LOCKED', msg: '房主不能更换身份' });
       if (room.snapshot)
         return send(ws, { t: 'error', code: 'ROLE_LOCKED', msg: '对局已开始，不能更换身份' });
       let target = null;
@@ -401,10 +401,8 @@ function handle(ws, raw) {
         console.log(`[room ${room.code}] ${roleName(oldRole)} → ${roleName(target)}（身份选择）`);
       }
 
-      if (target === 'guest' || oldRole === 'guest') room.guestAwaiting = false;
-      if (target === 'guest2' || oldRole === 'guest2') room.guest2Awaiting = false;
-      if (isSpecRole(target)) room.specAwaiting[target] = false;
-      if (isSpecRole(oldRole) && oldRole !== target) room.specAwaiting[oldRole] = false;
+      setWaitingForRole(room, oldRole, false);
+      if (oldRole !== target) setWaitingForRole(room, target, false);
       if ((target === 'guest' || target === 'guest2') && isOpen(room.host))
         send(room.host, { t: 'peer', on: true });
       const side = sideOfRole(room, target);
@@ -426,19 +424,10 @@ function handle(ws, raw) {
       attach(ws, room, role, m.token);
       if (role === 'guest' || role === 'guest2') ensureHostAbsence(room);
       const side = sideOfRole(room, role);
-      const awaiting = role === 'guest'
-        ? !!room.guestAwaiting
-        : role === 'guest2'
-          ? !!room.guest2Awaiting
-          : (isSpecRole(role) && !!room.specAwaiting[role]);
-      const ack = { t: 'resumed', room: room.code, role, side, seat: specSeatOf(role), token: m.token,
-                    sides: { host: room.sides.host, guest: room.sides.guest, guest2: room.sides.guest2 },
-                    players: { host: !room.hostSpectator && isOpen(room.host), guest: isOpen(room.guest), guest2: isOpen(room.guest2) },
-                    specs: { spec1: isOpen(room.spec1), spec2: isOpen(room.spec2) },
-                    hostSpectator: !!room.hostSpectator,
+      const ack = { ...roomRoster(room), t: 'resumed', role, side, seat: specSeatOf(role), token: m.token,
                     guestAwaiting: !!room.guestAwaiting,
                     guest2Awaiting: !!room.guest2Awaiting,
-                    awaitingRole: awaiting };
+                    awaitingRole: waitingForRole(room, role) };
       if (room.snapshot) ack.snapshot = snapshotFor(room, role);
       else ack.view = viewOf(room, role);
       send(ws, ack);
@@ -449,7 +438,7 @@ function handle(ws, raw) {
 
       if (isPlayerRole(role))
         send(ws, { t: 'peer', on });
-      if (on && !awaiting) send(peer, { t: 'peer', on: true });
+      if (on && !ack.awaitingRole) send(peer, { t: 'peer', on: true });
       broadcastRoom(room);
       console.log(`[room ${room.code}] ${roleName(role)} 重连成功`);
       break;
@@ -525,7 +514,7 @@ wss.on('connection', ws => {
     if (role === 'host' && (isOpen(room.guest) || isOpen(room.guest2)))
       scheduleHostAbsence(room);
     broadcastRoom(room);
-    console.log(`[room ${room.code}] ${roleName(role)} 掉线${role === 'host' ? ' · 房主重连宽限 ' + (PROMOTE_GRACE / 1000) + 's' : ''}`);
+    console.log(`[room ${room.code}] ${roleName(role)} 离线${role === 'host' ? ' · 房主重连宽限 ' + (PROMOTE_GRACE / 1000) + 's' : ''}`);
   });
   ws.on('error', () => {});
 });

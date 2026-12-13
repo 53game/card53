@@ -1577,9 +1577,6 @@ body::after{
   radial-gradient(circle at 50% 28%,var(--tone),transparent 65%),
   linear-gradient(155deg,rgba(255,255,255,.075),rgba(0,0,0,.38));}
 .cx-skill .cx-glyph{font-size:33px;transform:rotate(0);}
-.cx-id{position:absolute;right:5px;top:5px;z-index:4;padding:1px 4px;border-radius:4px;
-  background:rgba(6,9,14,.58);border:1px solid rgba(255,255,255,.1);color:var(--faint);font-size:8px;font-family:ui-monospace,monospace;}
-.cx-trigger{font-size:8.5px;color:var(--faint);}
 .cx-users{margin-top:1px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.09);font-size:9px;line-height:1.5;color:var(--faint);
   overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 .cx-skill .cx-desc{-webkit-line-clamp:4;font-size:10px;line-height:1.58;}
@@ -3387,6 +3384,36 @@ body:after{display:none}
 }
 @media(max-height:600px){#modePanel .brand:before{display:none}#modePanel .brand .brand-sub{font-size:10px}}
 
+.mark53{width:1.2em;height:1.2em;display:inline-block;vertical-align:-.22em;pointer-events:none;flex:none}
+.mark53.badge53{box-sizing:border-box;width:1.62em;height:1.62em;padding:.23em;border:1px solid currentColor;border-radius:50%;background:radial-gradient(circle at 50% 32%,#28374b,#060e1b 74%);box-shadow:inset 0 0 0 2px #080f1d,0 2px 6px #0008}
+.cx-glyph .badge53{width:1.85em;height:1.85em;padding:.32em;filter:drop-shadow(0 0 6px currentColor)}
+.dsk-row .mark53,.csk-row .mark53,.csk-tag .mark53{margin-right:.18em}
+#arena .csk-tag{white-space:nowrap}
+#arena .cell.drop-target .ci:before,#arena .cell.drop-target .ci:after{visibility:hidden}
+.ghost53{position:absolute;inset:2px;border-radius:inherit;overflow:hidden;opacity:.62;pointer-events:none;mask-image:linear-gradient(black 60%,transparent)}
+.ghost53 .portrait53{width:auto;height:104%;min-width:104%}
+#arena .cell.drop-target:after{background:linear-gradient(#fff0bd,#e9b158);color:#362312}
+#battlePanel .hc.pend{transform:translateY(-2px)}
+.holding53{filter:brightness(1.16);-webkit-touch-callout:none}
+.hc,.dc,.dslot,.cell .ci{-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hitRune53{position:absolute;inset:12% 5%;pointer-events:none;z-index:4;border:2px solid;border-radius:50%;box-shadow:inset 0 0 16px currentColor,0 0 8px currentColor}
+.hitRune53.control{border-style:dashed}
+.hitRune53.wall,.hitRune53.burst{border-radius:20%}
+.hitRune53.venom{border-style:dotted;border-width:4px}
+@media(prefers-reduced-motion:no-preference){
+.holding53{scale:.974;transition:scale 65ms ease-out}
+.holding53 .portrait53{animation:hold53 370ms ease-out both}
+@keyframes hold53{0%,28%{filter:none}100%{filter:brightness(1.42) saturate(1.2)}}
+.arrive53,.ghost53,.playing .cx-glyph{animation:arrive53 .23s cubic-bezier(.2,.8,.3,1.3)}
+@keyframes arrive53{from{scale:.86;translate:0 5px;filter:brightness(1.55)}to{scale:1;translate:0 0}}
+.hitRune53{animation:sigilHit .62s ease-out forwards}
+@keyframes sigilHit{0%{scale:.42;rotate:-20deg;opacity:0}24%{opacity:.9}100%{scale:1.24;rotate:15deg;opacity:0}}
+.hitRune53.sustain{animation-name:rising53}
+@keyframes rising53{from{translate:0 20%;scale:.65}to{translate:0 -30%;opacity:0}}
+#btnConfirm:enabled{animation:arrive53 .18s ease-out}
+}
+@media(max-width:520px){#arena .csk-tag .mark53{display:none}.cx-glyph .badge53{width:1.48em;height:1.48em;padding:.22em}}
+
 </style><div id="modePanel">
   <div class="sky53" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="brand">
@@ -3433,7 +3460,7 @@ body:after{display:none}
       <button class="rp-back" onclick="closeRules()">← 返回</button>
     </div>
     <div class="rp-body" id="ruleBody">
-      <div class="rp-lead"><b>获胜目标</b>　摧毁对方大本营即可获胜。双方大本营各有 30 点生命。卡牌普攻正对面的敌人，若对面无人存活，就攻击大本营。</div>
+      <div class="rp-lead"><b>获胜目标</b>　双方大本营各有 30 点生命。摧毁对方大本营即可获胜。普攻只看同一位置，正对面没有存活卡牌时，直接攻击大本营。</div>
       <section class="rp-sec">
         <h3><span>01</span> 组建卡组</h3>
         <ul>
@@ -3444,16 +3471,16 @@ body:after{display:none}
       <section class="rp-sec">
         <h3><span>02</span> 回合流程</h3>
         <ol class="rp-ol">
-          <li><b>选牌</b>　每回合从牌堆随机抽取最多 3 张候选牌。选 1 张锁定，其余留在牌堆。场上已满或牌堆为空时跳过部署。</li>
-          <li><b>部署</b>　双方同时揭晓，卡牌自动放入最左侧空位。新卡可受击并触发登场技能，一般从下回合开始行动。有「突袭」的卡本回合就能行动。</li>
+          <li><b>选牌</b>　从牌堆随机抽出最多 3 张候选牌。点击 1 张预览落位，再点【锁定】。其余牌留在牌堆。场上已满或牌堆为空时自动跳过。</li>
+          <li><b>部署</b>　双方锁定后同时揭晓，新卡自动进入最左侧空位。新卡能受击、触发登场技能，下回合开始行动。有「突袭」的卡当回合就能行动。</li>
           <li><b>行动</b>　先处理「易位」，再从 1 号位到 5 号位依次结算。每个位置先结算中毒，再由双方能行动的卡牌同时使用技能和普攻。动画播放顺序不影响结果。</li>
-          <li><b>回合结束</b>　大本营若未被摧毁，回复 5 点生命，上限 30 点。疲劳时不回复。随后处理「逐退」，存活卡牌向左补位。</li>
+          <li><b>回合结束</b>　大本营若未被摧毁，回复 5 点生命，上限 30 点。随后处理「逐退」，存活卡牌向左补位。</li>
         </ol>
       </section>
       <section class="rp-sec">
         <h3><span>03</span> 伤害与状态</h3>
         <ul>
-          <li>只有普攻能直接攻击大本营。对卡牌造成的伤害经减伤后最低为 1 点，免伤或未命中除外。同一位置先治疗，再扣除已计入的伤害。</li>
+          <li>同一位置先治疗，再扣除伤害。除免伤和未命中外，卡牌每次受伤至少失去 1 点生命。</li>
           <li>硬甲减少伤害，庇护把伤害降到 1 点。穿甲无视硬甲、庇护和荆棘。只有同样拥有虚无的卡牌才能用普攻命中虚无目标。</li>
           <li>荆棘反弹普攻，法反反弹敌方主动技能的直接伤害。反弹不会再次触发反弹。</li>
           <li>眩晕使目标下回合无法行动。失明使目标下回合普攻卡牌时有 50% 概率落空。两者的持续时间都不叠加。</li>
@@ -3466,15 +3493,15 @@ body:after{display:none}
         <ul>
           <li>回合结束时，大本营生命归零的一方落败，双方同时归零则平局。</li>
           <li>仅一方场上无存活卡牌且牌堆为空时，该方落败。</li>
-          <li>双方场上均无存活卡牌且牌堆都为空时，进入疲劳。双方大本营首次各失去 3 点生命，之后每回合多失去 2 点。</li>
+          <li>双方场上均无存活卡牌且牌堆都为空时，进入疲劳。大本营停止回复，双方首次各失去 3 点生命，之后每回合多失去 2 点。</li>
           <li>第 60 回合结束仍未分出胜负，判为平局。</li>
         </ul>
       </section>
       <section class="rp-sec">
         <h3><span>05</span> 训练营</h3>
         <ul>
-          <li>你控制双方，无需组牌。每回合从全部卡牌中为有空位的每一方选 1 张。费用仅作统计。</li>
-          <li>训练营不受牌堆和回合数限制，没有疲劳。只有大本营生命归零才结束。</li>
+          <li>你控制双方，无需组牌。每方有空位时，可从全部卡牌中选 1 张。费用仅作统计。</li>
+          <li>不限回合，没有疲劳。大本营生命归零时结束。</li>
         </ul>
       </section>
     </div>
@@ -3709,9 +3736,9 @@ body:after{display:none}
 <div id="undoConfirmMask" class="confirm-mask hide" onclick="onUndoMaskClick(event)">
   <div class="confirm-box">
     <div class="confirm-title">⚠️ 回到上次部署前？</div>
-    <div class="confirm-desc" id="undoConfirmDesc">双方将重新选牌。回退后无法恢复当前进度。</div>
+    <div class="confirm-desc" id="undoConfirmDesc"></div>
     <div class="confirm-btns">
-      <button class="confirm-cancel" onclick="closeUndoConfirm()">继续对局</button>
+      <button class="confirm-cancel" onclick="closeUndoConfirm()">取消</button>
       <button class="confirm-ok" onclick="confirmUndo()">确认回退</button>
     </div>
   </div>
@@ -3768,7 +3795,7 @@ const SKILL_DEFS = {
   S24:{ name:'愈勇', trig:'HURTDMG', short:'受到普攻伤害时：攻击力 +{L}（永久）', text:'受到普攻伤害时：自身永久 +{L} 攻击力；本次普攻不受此加成影响。' },
   S39:{ name:'战意', trig:'ATTACK', short:'普攻对卡牌造成伤害时：自身攻击力永久 +{L}', text:'普攻对卡牌造成伤害时：自身永久 +{L} 攻击力；本次普攻不受此加成影响。' },
   S01:{ name:'血怒', trig:'COND', short:'当前生命低于生命上限 50% 时：攻击力 +{L}', text:'在场且当前生命低于生命上限的 50% 时：攻击力 +{L}；回到 50% 及以上时失效。' },
-  S50:{ name:'舍身', trig:'PASSIVE', short:'常驻：普攻造成双倍伤害（按普攻结算）；命中卡牌并造成伤害后，自身受该次实际伤害一半的反噬', text:'常驻：普攻造成双倍伤害。对卡牌造成伤害后，自身受到实际伤害一半的反噬（向上取整，可减伤）。攻击大本营不会反噬。' },
+  S50:{ name:'舍身', trig:'PASSIVE', short:'普攻造成双倍伤害。对卡牌造成伤害后，承受实际伤害一半的反噬（向上取整，可减伤）', text:'常驻：普攻造成双倍伤害。对卡牌造成伤害后，自身受到实际伤害一半的反噬（向上取整，可减伤）。攻击大本营不会反噬。' },
   S15:{ name:'战嚎', trig:'ACT', short:'行动时：我方全体各受 {L} 点技能伤害，并各永久 +{L} 攻击力', text:'行动时：我方全体（含自身）各受到 {L} 点技能伤害（受各自减伤影响），并各永久 +{L} 攻击力；攻击力加成本回合立即生效。' },
   S20:{ name:'吞噬', trig:'OPPDIE', short:'正对面的敌人阵亡后：永久 +{L} 攻击力、+{L} 生命上限，并回复 {L} 点生命', text:'正对面的敌人阵亡后：自身永久 +{L} 攻击力、+{L} 生命上限；若自身存活，再回复 {L} 点生命。双方同时阵亡仍获得加成。' },
   S19:{ name:'复仇', trig:'ALLYDIE', short:'每有 1 名友军阵亡：自身攻击力永久 +{L}', text:'友军阵亡时：每阵亡 1 名友军，自身永久 +{L} 攻击力；只对存活复仇者生效；自身阵亡不触发。' },
@@ -3786,51 +3813,51 @@ const SKILL_DEFS = {
 };
 
 const SKILL_VFX = {
-  S01:{icon:'😤',tone:'#ff6b4a',burst:'rage',    note:392,wave:'sawtooth'},
-  S02:{icon:'🏹',tone:'#ffd24a',burst:'arrow',   note:587,wave:'triangle'},
-  S03:{icon:'🔥',tone:'#ff7a1f',burst:'fire',    note:330,wave:'sawtooth'},
-  S04:{icon:'⛓️',tone:'#b388ff',burst:'hex',     note:494,wave:'triangle'},
-  S05:{icon:'❄️', tone:'#7fd6ff',burst:'ice',     note:698,wave:'sine'},
-  S06:{icon:'🩸',tone:'#e0526b',burst:'drain',   note:440,wave:'triangle'},
-  S07:{icon:'⚔️', tone:'#ffb454',burst:'blade',   note:349,wave:'square'},
-  S08:{icon:'☠️', tone:'#8fd14f',burst:'spores',  note:466,wave:'triangle'},
-  S09:{icon:'🦠', tone:'#6fbf3a',burst:'venom',   note:311,wave:'sawtooth'},
-  S10:{icon:'💫',tone:'#b388ff',burst:'hex',     note:523,wave:'sine'},
-  S11:{icon:'💚',tone:'#40c9a8',burst:'heal',    note:659,wave:'sine'},
-  S12:{icon:'🌧️',tone:'#6ee7a8',burst:'regen',   note:587,wave:'sine'},
-  S13:{icon:'🪦',tone:'#9fb6ff',burst:'soul',    note:294,wave:'triangle'},
-  S14:{icon:'💉',tone:'#c0445e',burst:'blood',   note:370,wave:'sawtooth'},
-  S15:{icon:'📯',tone:'#ff9f43',burst:'banner',  note:262,wave:'square'},
-  S16:{icon:'🌀',tone:'#a0a8ff',burst:'swap',    note:415,wave:'sine'},
-  S17:{icon:'🧛',tone:'#e77a8f',burst:'drain',   note:494,wave:'triangle'},
-  S18:{icon:'🔨',tone:'#c9d3e8',burst:'shield',  note:233,wave:'square'},
-  S19:{icon:'😡',tone:'#ff6b3d',burst:'rage',    note:330,wave:'sawtooth'},
-  S20:{icon:'🕳️',tone:'#a679ff',burst:'soul',    note:277,wave:'triangle'},
-  S21:{icon:'🧿',tone:'#d9f2ff',burst:'frost',   note:784,wave:'sine'},
-  S22:{icon:'🪞',tone:'#8fd6ff',burst:'mirror',  note:622,wave:'sine'},
-  S23:{icon:'🧱',tone:'#5aa9e6',burst:'shield',  note:294,wave:'triangle'},
-  S24:{icon:'📈', tone:'#f0c04a',burst:'blade',   note:440,wave:'square'},
-  S25:{icon:'🌵',tone:'#79c267',burst:'spores',  note:523,wave:'triangle'},
-  S26:{icon:'🌱',tone:'#5ede9a',burst:'regen',   note:622,wave:'sine'},
-  S27:{icon:'🕯️',tone:'#ffd9a0',burst:'soul',    note:349,wave:'sine'},
-  S28:{icon:'💥',tone:'#ff4a1a',burst:'fire',    note:196,wave:'sawtooth'},
-  S29:{icon:'💔',tone:'#d06a8a',burst:'blood',   note:415,wave:'sawtooth'},
-  S30:{icon:'⬇️', tone:'#b388ff',burst:'hex',     note:247,wave:'square'},
-  S31:{icon:'🚩',tone:'#f0c04a',burst:'banner',  note:330,wave:'square'},
-  S33:{icon:'💨',tone:'#a9e8ff',burst:'dodge',   note:740,wave:'sine'},
-  S34:{icon:'🛡️',tone:'#7fc8ff',burst:'shield',  note:349,wave:'sine'},
-  S35:{icon:'🥁',tone:'#c79bff',burst:'drum',    note:220,wave:'square'},
-  S36:{icon:'🔄',tone:'#7fd6e0',burst:'swap',    note:466,wave:'sine'},
-  S39:{icon:'💪',tone:'#f0c04a',burst:'blade',   note:415,wave:'square'},
-  S40:{icon:'📉',tone:'#c9d3e8',burst:'shield',  note:311,wave:'square'},
-  S42:{icon:'⏳',tone:'#ffb454',burst:'arrow',   note:523,wave:'triangle'},
-  S43:{icon:'😵',tone:'#b388ff',burst:'hex',     note:587,wave:'sine'},
-  S44:{icon:'🌫️',tone:'#a0a8ff',burst:'frost',   note:466,wave:'sine'},
-  S45:{icon:'👥',tone:'#f0c04a',burst:'banner',  note:349,wave:'square'},
-  S47:{icon:'🌌',tone:'#8f9bb3',burst:'shield',  note:233,wave:'sine'},
-  S48:{icon:'⚡',tone:'#ffd24a',burst:'blade',   note:698,wave:'sawtooth'},
-  S49:{icon:'🗡️',tone:'#ff7a5c',burst:'blade',   note:494,wave:'square'},
-  S50:{icon:'☄️',tone:'#ff4a1a',burst:'blood',   note:196,wave:'sawtooth'},
+  S01:{icon:'😤',tone:'#ff6b4a',burst:'rage',    note:392},
+  S02:{icon:'🏹',tone:'#ffd24a',burst:'arrow',   note:587},
+  S03:{icon:'🔥',tone:'#ff7a1f',burst:'fire',    note:330},
+  S04:{icon:'⛓️',tone:'#b388ff',burst:'hex',     note:494},
+  S05:{icon:'❄️', tone:'#7fd6ff',burst:'ice',     note:698},
+  S06:{icon:'🩸',tone:'#e0526b',burst:'drain',   note:440},
+  S07:{icon:'⚔️', tone:'#ffb454',burst:'blade',   note:349},
+  S08:{icon:'☠️', tone:'#8fd14f',burst:'spores',  note:466},
+  S09:{icon:'🦠', tone:'#6fbf3a',burst:'venom',   note:311},
+  S10:{icon:'💫',tone:'#b388ff',burst:'hex',     note:523},
+  S11:{icon:'💚',tone:'#40c9a8',burst:'heal',    note:659},
+  S12:{icon:'🌧️',tone:'#6ee7a8',burst:'regen',   note:587},
+  S13:{icon:'🪦',tone:'#9fb6ff',burst:'soul',    note:294},
+  S14:{icon:'💉',tone:'#c0445e',burst:'blood',   note:370},
+  S15:{icon:'📯',tone:'#ff9f43',burst:'banner',  note:262},
+  S16:{icon:'🌀',tone:'#a0a8ff',burst:'swap',    note:415},
+  S17:{icon:'🧛',tone:'#e77a8f',burst:'drain',   note:494},
+  S18:{icon:'🔨',tone:'#c9d3e8',burst:'shield',  note:233},
+  S19:{icon:'😡',tone:'#ff6b3d',burst:'rage',    note:330},
+  S20:{icon:'🕳️',tone:'#a679ff',burst:'soul',    note:277},
+  S21:{icon:'🧿',tone:'#d9f2ff',burst:'frost',   note:784},
+  S22:{icon:'🪞',tone:'#8fd6ff',burst:'mirror',  note:622},
+  S23:{icon:'🧱',tone:'#5aa9e6',burst:'shield',  note:294},
+  S24:{icon:'📈', tone:'#f0c04a',burst:'blade',   note:440},
+  S25:{icon:'🌵',tone:'#79c267',burst:'spores',  note:523},
+  S26:{icon:'🌱',tone:'#5ede9a',burst:'regen',   note:622},
+  S27:{icon:'🕯️',tone:'#ffd9a0',burst:'soul',    note:349},
+  S28:{icon:'💥',tone:'#ff4a1a',burst:'fire',    note:196},
+  S29:{icon:'💔',tone:'#d06a8a',burst:'blood',   note:415},
+  S30:{icon:'⬇️', tone:'#b388ff',burst:'hex',     note:247},
+  S31:{icon:'🚩',tone:'#f0c04a',burst:'banner',  note:330},
+  S33:{icon:'💨',tone:'#a9e8ff',burst:'dodge',   note:740},
+  S34:{icon:'🛡️',tone:'#7fc8ff',burst:'shield',  note:349},
+  S35:{icon:'🥁',tone:'#c79bff',burst:'drum',    note:220},
+  S36:{icon:'🔄',tone:'#7fd6e0',burst:'swap',    note:466},
+  S39:{icon:'💪',tone:'#f0c04a',burst:'blade',   note:415},
+  S40:{icon:'📉',tone:'#c9d3e8',burst:'shield',  note:311},
+  S42:{icon:'⏳',tone:'#ffb454',burst:'arrow',   note:523},
+  S43:{icon:'😵',tone:'#b388ff',burst:'hex',     note:587},
+  S44:{icon:'🌫️',tone:'#a0a8ff',burst:'frost',   note:466},
+  S45:{icon:'👥',tone:'#f0c04a',burst:'banner',  note:349},
+  S47:{icon:'🌌',tone:'#8f9bb3',burst:'shield',  note:233},
+  S48:{icon:'⚡',tone:'#ffd24a',burst:'blade',   note:698},
+  S49:{icon:'🗡️',tone:'#ff7a5c',burst:'blade',   note:494},
+  S50:{icon:'☄️',tone:'#ff4a1a',burst:'blood',   note:196},
 };
 
 const SKILL_ARCHETYPES = [
@@ -3845,7 +3872,7 @@ const SKILL_ARCHETYPES = [
 
 const CARD_ARCHETYPES = [
   ...SKILL_ARCHETYPES.filter(a => a.id !== 'negative'),
-  { id:'blank', name:'白板', icon:'⬜', color:'#c9d2e0', desc:'无技能，用基础身材作为卡牌属性的标尺。' },
+  { id:'blank', name:'白板', icon:'⬜', color:'#c9d2e0', desc:'没有技能，依靠攻击和生命作战。' },
 ];
 
 const SKILL_ARCH = {
@@ -3896,13 +3923,59 @@ const SKILL_ARCH = {
   S29:'negative',
 };
 
-const TRIG_LABEL = {
-  COND:'条件 · 在场时', ACT:'行动时', DEPLOY:'登场时', ENDACT:'行动结束后',
-  ATTACK:'普攻命中并造成伤害时', HITCARD:'普攻命中卡牌时', DEAL:'普攻命中并造成伤害时', HURTDMG:'被卡牌普攻命中并受到伤害时', ALLYDIE:'友军阵亡时', OPPDIE:'正对面的敌人阵亡后',
-  IMMUNE:'常驻 · 免疫', SKILLHURT:'受到敌方主动技能直接伤害时', DR:'常驻 · 减伤',
-  HURT:'被普攻命中时', DMG:'受到伤害时', DEATH:'阵亡时', AURA:'常驻 · 光环',
-  DODGE:'被普攻命中判定时', PASSIVE:'常驻', COMBAT:'普攻命中/被命中时',
+const skillPaths = {
+  S01:'M12 2Q11 8 17 11L18 7Q26 20 12 22Q1 21 5 9L8 13ZM12 13L9 18L12 21L15 18Z',
+  S02:'M3 21L21 3M12 5L21 3L19 12M4 14L4 20L10 20M3 8L7 4M16 21L20 17',
+  S03:'M12 2L14 9L20 6L17 13L22 15L15 16L12 22L9 16L2 15L7 13L4 6L10 9Z',
+  S04:'M9 13Q5 10 9 6L12 3Q16 0 20 4Q23 8 19 12L16 15M15 11Q19 14 15 18L12 21Q8 24 4 20Q1 16 5 12L8 9M8 16L16 8',
+  S05:'M12 2V22M3 7L21 17M3 17L21 7M9 4L12 7L15 4M9 20L12 17L15 20M3 11L7 9L6 5M18 19L17 15L21 13',
+  S06:'M12 2Q-2 21 12 22Q26 21 12 2ZM9 12L12 16L15 12',
+  S07:'M4 3L10 5L19 15L15 19L5 9ZM12 20L20 12M18 18L22 22M15 4L21 4L21 10',
+  S08:'M3 20L13 10M6 21L3 18M8 7L17 16M12 8L18 2L22 6L16 12ZM19 17Q14 23 19 22Q23 22 19 17',
+  S09:'M9 3H15M10 3V9L4 18Q2 22 7 22H17Q22 22 20 18L14 9V3M7 14Q11 11 17 14M10 18H11M14 16H15',
+  S10:'M12 3A9 9 0 1 0 12.1 3M9 7V17M15 7V17M2 12H6M18 12H22',
+  S11:'M12 21L4 13C-2 5 7 1 12 7C17 1 26 5 20 13ZM9 12H15M12 9V15',
+  S12:'M5 13C0 11 2 6 7 6Q12 -1 17 6C22 5 24 12 19 13H5M7 16L5 20M13 16L11 22M19 16L17 20',
+  S13:'M6 21V11Q6 3 12 3Q18 3 18 11V21L15 18L12 21L9 18ZM10 10V12M14 10V12M2 9V4M22 9V4',
+  S14:'M12 2Q-1 20 12 18Q25 20 12 2ZM5 21H19M9 11H15M12 8V14',
+  S15:'M3 11L16 5V19L3 14ZM6 15L8 21H11L10 16M19 8L22 5M19 12H23M19 16L22 19',
+  S16:'M3 6L9 12L3 18M10 6L16 12L10 18M21 3V21',
+  S17:'M2 5Q12 9 22 5L18 18L15 8M6 18L2 5M6 18L9 8M12 14Q7 22 12 22Q17 22 12 14',
+  S18:'M10 3L4 6V13L10 20L8 14L13 10L9 8ZM15 3L20 6V13L13 21L16 14L13 13L17 9Z',
+  S19:'M3 21L17 7M21 21L7 7M3 3L9 5L5 9ZM21 3L15 5L19 9ZM3 15L9 21M15 21L21 15',
+  S20:'M21 7A10 10 0 1 0 21 17L11 12ZM7 6L9 7M19 10L21 12L19 14L17 12Z',
+  S21:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9ZM4 3V7M2 5H6M20 17V21M18 19H22',
+  S22:'M12 2L21 6Q21 17 12 22Q3 17 3 6ZM7 11L12 7V11Q17 11 17 16L12 14V16Z',
+  S23:'M12 2L21 6Q21 17 12 22Q3 17 3 6ZM12 6L17 8Q17 14 12 17Q7 14 7 8Z',
+  S24:'M12 21V5M6 11L12 5L18 11M4 14L12 21L20 14M7 3H17',
+  S25:'M5 5L12 8L19 5V14L12 22L5 14ZM5 10L1 7M19 10L23 7M5 14L2 16M19 14L22 16M12 8V2',
+  S26:'M21 12A9 9 0 1 1 15 4L19 7M19 2V7H14M8 13H16M12 9V17',
+  S27:'M4 11A8 8 0 1 1 9 20M2 6L4 11L9 9M12 7Q4 17 12 17Q20 17 12 7Z',
+  S28:'M12 2L15 8L22 5L19 12L22 18L15 17L12 22L9 17L2 18L5 12L2 5L9 8ZM10 11L14 15M14 11L10 15',
+  S29:'M12 21L4 13C-2 4 7 1 11 7L9 11L14 13L12 17M15 5C22 1 25 10 19 14L15 18',
+  S30:'M3 5L7 10L12 3L17 10L21 5L19 14H5ZM6 17L12 22L18 17',
+  S31:'M5 22V2M6 4Q10 1 14 5Q17 7 21 4V14Q17 17 13 14Q10 11 6 14',
+  S33:'M4 16Q1 11 8 4L12 2Q15 9 9 13ZM5 19L7 17L9 20L7 22ZM14 13Q12 8 18 6Q23 6 20 12L17 16ZM15 18L18 19L16 22L13 21Z',
+  S34:'M2 14Q3 3 12 3Q21 3 22 14Q17 10 12 14Q7 10 2 14ZM12 3V19Q12 23 8 20',
+  S35:'M12 2L15 8L22 9L17 14L18 21L12 17L6 21L7 14L2 9L9 8ZM2 4L4 6M20 6L22 4',
+  S36:'M3 8H21L16 3M21 16H3L8 21M5 6L3 8M19 18L21 16',
+  S39:'M12 2L16 7L14 14H10L8 7ZM5 13L12 19L19 13M12 19V22M3 3L5 7M21 3L19 7',
+  S40:'M3 4L10 11L7 14L14 21M10 4L17 11L14 14L21 21M3 15V21H9',
+  S42:'M4 21L20 5M7 5Q17 0 22 15L17 20Q6 22 4 9ZM12 4L20 5L19 12',
+  S43:'M2 12Q12 0 22 12Q12 24 2 12ZM12 16C3 9 12 8 12 11C12 8 21 9 12 16',
+  S44:'M2 8Q8 4 14 8Q20 12 22 7M2 13Q8 9 14 13Q20 17 22 12M4 18Q9 15 14 18Q18 21 20 18',
+  S45:'M12 2L16 7L12 11L8 7ZM5 7L2 11L5 15L8 11ZM19 7L16 11L19 15L22 11ZM5 21Q12 6 19 21Z',
+  S47:'M17 3A10 10 0 1 0 21 16Q6 18 17 3ZM18 6V12M15 9H21',
+  S48:'M14 2L4 14H11L9 22L21 9H13Z',
+  S49:'M3 6L11 2L20 6V11M4 11Q5 17 12 22L16 19M2 21L21 3M12 6L21 3L19 12',
+  S50:'M5 19Q0 12 9 7L21 2L17 14Q14 24 5 19ZM6 17L9 11L13 15L7 18M3 4L6 2M20 20L22 17'
 };
+function skillMark(id, badge=false){
+  if(!Object.prototype.hasOwnProperty.call(skillPaths,id)) return '';
+  const color=archOfSkill(id).color;
+  return `<svg class="mark53${badge?' badge53':''}" aria-hidden="true" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:${color}"><path d="${skillPaths[id]}"/></svg>`;
+}
+
 function archOf(id){ return CARD_ARCHETYPES.find(a => a.id === id) || CARD_ARCHETYPES[0]; }
 function archOfSkill(id){ return SKILL_ARCHETYPES.find(a => a.id === SKILL_ARCH[id]) || SKILL_ARCHETYPES[0]; }
 
@@ -3961,7 +4034,7 @@ const CARD_POOL = [
   { id:'c55', name:'碎盾者', atk:4, hp:8, cost:5, skills:[{s:'S49',lv:1}] },
   { id:'c42', name:'急救医', atk:3, hp:7, cost:3, skills:[{s:'S11',lv:2}] },
   { id:'c43', name:'吸血刀', atk:3, hp:8, cost:5, skills:[{s:'S17',lv:1}] },
-  { id:'c44', name:'吸血刺', atk:3, hp:6, cost:5, skills:[{s:'S06',lv:2}] },
+  { id:'c44', name:'赤影刺', atk:3, hp:6, cost:5, skills:[{s:'S06',lv:2}] },
   { id:'c45', name:'回血藤', atk:3, hp:6, cost:3, skills:[{s:'S26',lv:3}] },
   { id:'c46', name:'招魂幡', atk:4, hp:8, cost:5, skills:[{s:'S13',lv:1}] },
 
@@ -5148,6 +5221,16 @@ const SND = {
   prepare(){ blip({ type:'sine', freq:300, to:620, dur:.3, gain:.1 });
              blip({ type:'triangle', freq:620, to:940, dur:.22, gain:.07, delay:.12 }); },
   select(){ blip({noise:true,freq:2600,to:750,dur:.105,gain:.065}); blip({type:'sine',freq:659,dur:.14,gain:.07}); blip({type:'sine',freq:988,delay:.045,dur:.17,gain:.045}); },
+  pick(add){
+    const f=add?490:650;
+    blip({key:'pick'+add,type:'triangle',freq:f,to:add?700:365,dur:.09,gain:.057});
+    blip({key:'paper'+add,noise:true,freq:1900,to:660,dur:.065,gain:.038});
+  },
+  lock(){
+    blip({key:'latch',noise:true,freq:1500,to:200,dur:.075,gain:.09});
+    blip({key:'seal',type:'triangle',freq:392,to:196,dur:.13,gain:.09});
+    blip({key:'sealTop',type:'sine',freq:784,dur:.2,delay:.047,gain:.045});
+  },
   tap(){ blip({ type:'triangle', freq:720, to:410, dur:.07, gain:.05 }); },
   regen(){ blip({ type:'sine', freq:520, to:760, dur:.16, gain:.08 });
            blip({ type:'triangle', freq:780, to:1040, dur:.18, gain:.05, delay:.07 }); },
@@ -5242,14 +5325,25 @@ SND.card = function(id, soft){
   try{ fn.call(this); }catch(e){} finally { SFX_SCALE = old; }
 };
 
+const skillVoices = {
+  burst:[1.5, .5, .08], wall:[1, 2.01, .24], control:[1.06, .75, .26],
+  venom:[1.19, .53, .17], growth:[1.25, 1.5, .2], sustain:[1.5, 2, .34], negative:[.75, .5, .19]
+};
+function soundSkill(sid,light=false){
+  const v=skillVfxOf(sid), type=SKILL_ARCH[sid] || 'burst';
+  const [first,last,tail]=skillVoices[type] || skillVoices.burst;
+  const f=v.note || 440, vol=light ? .036 : .074;
+  const key='cast:'+sid;
+  blip({key:key+'a',type:type==='wall'?'sine':'triangle',freq:f*first,to:f,dur:.13,gain:vol});
+  blip({key:key+'b',type:'sine',freq:f*last,dur:tail,delay:.055,atk:.012,gain:vol*.72});
+  if(light) return;
+  if(type==='sustain'||type==='growth'||type==='wall')
+    blip({key:key+'c',type:'sine',freq:f*(type==='wall'?3.04:1.25),dur:.29,delay:.102,gain:.024});
+  else
+    blip({key:key+'c',noise:true,freq:type==='control'?520:2100,to:type==='control'?2900:340,q:1.8,dur:.12,gain:.046});
+}
 SND.skillPreview = function(sid){
-  const v = SKILL_VFX[sid] || {};
-  const fn = this[SKILL_SOUND[v.burst]] || this.skill;
-  try{ fn.call(this); }catch(e){}
-  try{
-    blip({ key:'preview-skill:' + sid, type:v.wave || 'triangle', freq:v.note || 520,
-           to:Math.round((v.note || 520) * 1.5), dur:.13, gain:.045, delay:.03 });
-  }catch(e){}
+  soundSkill(sid);
 };
 
 const BGM = (() => {
@@ -5365,7 +5459,7 @@ function unlockAudio(){
 
 document.addEventListener('pointerdown', function uiTap(e){
   if(!e.target || !e.target.closest) return;
-  if(e.target.closest('button')) SND.tap();
+  if(e.target.closest('button:enabled:not(#btnConfirm):not(#btnCancel):not(#btnDeckLock):not(.cx-sound)')) SND.tap();
 }, { passive:true });
 
 const DECK_SIZE = 10;
@@ -5453,10 +5547,10 @@ function tutorEventText(ev){
     case 'skill':    return `⚡ ${sd(ev.side)}的【${ev.name}】发动主动技能「${ev.skill}」：${sh}。`;
     case 'sktrigger':return `🛡 【${N(ev.card)}】触发被动「${ev.skill || ''}」：${sh}。`;
     case 'attack':   return ev.target
-      ? `⚔️ 【${N(ev.card)}】在位置${(ev.from || 0) + 1}普攻【${N(ev.target)}】（攻击力 ${ev.atk}）。`
-      : `⚔️ 【${N(ev.card)}】在位置${(ev.from || 0) + 1}普攻大本营（攻击力 ${ev.atk}）。`;
-    case 'dmg':      return `↘ 【${N(ev.card)}】承受 ${ev.amount} 点${ev.kind === 'skill' ? '技能' : '普通'}伤害。`;
-    case 'basehit':  return `🏰 ${sd(ev.side)}普攻打空位 → ${sd(3 - ev.side)}大本营 -${ev.amount}。`;
+      ? `⚔️ 【${N(ev.card)}】在 ${(ev.from || 0) + 1} 号位普攻【${N(ev.target)}】（攻击力 ${ev.atk}）。`
+      : `⚔️ 【${N(ev.card)}】在 ${(ev.from || 0) + 1} 号位普攻大本营（攻击力 ${ev.atk}）。`;
+    case 'dmg':      return `↘ 【${N(ev.card)}】承受 ${ev.amount} 点${ev.kind === 'skill' ? '技能' : '普攻'}伤害。`;
+    case 'basehit':  return `🏰 ${sd(ev.side)}普攻命中${sd(3 - ev.side)}大本营，造成 ${ev.amount} 点伤害。`;
     case 'baseregen':return `🏥 回合末：${sd(ev.owner)}大本营回复 ${ev.amount} 点（${ev.from}→${ev.to}/${BASE_MAX_HP}）。`;
     case 'fatigue':  return `🔥 疲劳第 ${ev.round} 回合：${sd(ev.owner)}大本营 -${ev.amount}（${ev.from}→${ev.to}）。`;
     case 'heal':     return `💚 【${N(ev.card)}】回复 ${ev.amount} 点生命。`;
@@ -5533,8 +5627,8 @@ function tutorInstruction(){
   if(gameState === 'draft'){
     const n = tempDraft.length;
     if(deckConfirmOpen) return step(4, '锁定卡组', '核对卡组后点【锁定卡组】开始对战。', '#btnDeckLock');
-    if(!n) return step(1, '选择卡牌', '点任意一张高亮卡牌。教学需要选齐全部 ' + DS() + ' 张。', '#draftPool .dc:not(.disabled)');
-    if(n < DS()) return step(2, '继续选牌', '还需选 ' + (DS() - n) + ' 张，每张选一次。', '#draftPool .dc:not(.disabled)');
+    if(!n) return step(1, '选择卡牌', '点击高亮卡牌，选齐 ' + DS() + ' 张。', '#draftPool .dc:not(.disabled)');
+    if(n < DS()) return step(2, '继续组牌', '还需选 ' + (DS() - n) + ' 张，每种各选 1 张。', '#draftPool .dc:not(.disabled)');
     return step(3, '确认卡组', '点【确认卡组】查看清单。', '#btnConfirmDraft');
   }
   if(gameState === 'ended') return step(8, '教学完成', '返回主菜单，选择对战模式。', '#btnResultAgain');
@@ -5543,7 +5637,7 @@ function tutorInstruction(){
     return step(7, '观察战斗', '同一位置的卡牌同时行动。对面没有卡牌时，普攻直接攻击大本营。', '#tutorNarr');
   if(!canDeploySide(humanSide)) return step(5, '跳过部署', '场上已满或牌堆为空。', '#tutorNarr');
   if(pendingIdx === null) return step(5, '选一张候选牌', '点击选牌，长按查看技能。', '#handCards .hc:not(.off)');
-  return step(6, '锁定选牌', '点【锁定】确认。双方锁定后，卡牌自动部署到最左边的空位。', '#btnConfirm');
+  return step(6, '锁定选牌', '半透明卡牌显示落位。点【锁定】确认，锁定前可改选。', '#btnConfirm');
 }
 function updateTutorTip(){
   const tip = $('tutorTip'), dt = $('tutorDraftTip');
@@ -5601,8 +5695,7 @@ let codexCostFilter = '全部';
 let animating = false;
 let displayG = null;
 let resolveToken = 0;
-let lpSuppressUntil = 0;
-let lpTimer = null, lpTarget = null, lpStart = null;
+let press53=null, blocked53=null;
 function G(){ return displayG || g; }
 
 function $(id){ return document.getElementById(id); }
@@ -5722,9 +5815,8 @@ function openCardSheet(c, opts){
     if(hasSkill(c, 'S34')) state.push('庇护：受到伤害降为 1');
   }
   const skillHtml = skills.map(sk => {
-    const v = vfxOfSkill(sk) || {};
     return `<div class="sheet-skill">
-      <div class="sh"><span>${v.icon || '✦'}</span>${esc(sk.name)}<em>${sk.lv} 级</em></div>
+      <div class="sh">${skillMark(sk.id,true)}${esc(sk.name)}<em>${sk.lv} 级</em></div>
       <div class="st">${esc(skillTextOf(sk))}</div>
     </div>`;
   }).join('');
@@ -6117,13 +6209,12 @@ function codexSoundMeta(kind, id){
     const c = poolCardById(id);
     return { label: c ? cardSfxLabel(c) : '试听' };
   }
-  const v = SKILL_VFX[id] || {};
-  return { label: SOUND_LABELS[SKILL_SOUND[v.burst] || 'bell'] || '试听' };
+  return { label:'技能' };
 }
 function codexSoundButton(kind, id){
   const meta = codexSoundMeta(kind, id);
   return `<button type="button" class="cx-sound" title="试听${esc(meta.label)}" onclick="event.stopPropagation();previewCodexSound('${kind}','${id}',this.closest('.cx-card'))" aria-label="试听${esc(meta.label)}">
-    <span class="cx-eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(meta.label)}</span>
+    <span class="cx-eq" aria-hidden="true"><i></i><i></i><i></i></span><span>${kind === 'skill' ? '试听' : esc(meta.label)}</span>
   </button>`;
 }
 function previewCodexSound(kind, id, el){
@@ -6164,20 +6255,18 @@ function skillCodexEntry(id){
   const users = usage.slice()
     .sort((x, y) => x.cost - y.cost || x.id.localeCompare(y.id))
     .map(u => `${esc(u.name)} ${u.lv} 级`).join('、');
-  const v = SKILL_VFX[id] || {};
   const text = esc(d.text.replace(/\{L\}/g, 'X'));
   return `<article class="cx-card cx-skill" style="--tone:${a.color}" data-sid="${id}"
       onclick="previewCodexSound('skill','${id}',this)" role="button" tabindex="0" aria-label="${esc(d.name)}，点击试听">
     <div class="cx-art cx-skill-art">
       <span class="cx-art-orbit"></span>
-      <span class="cx-glyph">${v.icon || '✦'}</span>
-      <span class="cx-id">${id}</span>
+      <span class="cx-glyph">${skillMark(id,true)}</span>
     </div>
     <div class="cx-body">
       <div class="cx-title"><span class="cx-name">${d.name}</span></div>
-      <div class="cx-tags"><span class="arch-tag" style="color:${a.color}">${a.icon}${a.name}</span><span class="cx-trigger">⏱ ${TRIG_LABEL[d.trig] || d.trig}</span></div>
+      <div class="cx-tags"><span class="arch-tag" style="color:${a.color}">${a.icon}${a.name}</span></div>
       <div class="cx-desc">${text}</div>
-      <div class="cx-users">拥有此技能的卡牌　${users || '暂无'}</div>
+      <div class="cx-users">关联卡牌　${users || '暂无'}</div>
       <div class="cx-foot">${codexSoundButton('skill', id)}</div>
     </div>
   </article>`;
@@ -6188,12 +6277,12 @@ function renderCodex(){
   $('codexTabs').innerHTML = [['card','🃏 卡牌'],['skill','✨ 技能']].map(([id, label]) =>
     `<button class="${codexTab === id ? 'on' : ''}" onclick="switchCodexTab('${id}')">${label}</button>`).join('');
 
-  const total = codexTab === 'card' ? CARD_POOL.length : Object.keys(SKILL_DEFS).length;
+  const skillCount = Object.keys(SKILL_DEFS).length;
   $('codexSummary').innerHTML = codexTab === 'card'
-    ? `<div class="cx-metrics"><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${Object.keys(SKILL_DEFS).length}</b> 个技能</span><span><b>${CARD_ARCHETYPES.length}</b> 类卡牌</span></div>
-       <div class="cx-note">分类内按费用排序 · 点击卡牌查看详情</div>`
-    : `<div class="cx-metrics"><span><b>${total}</b> 个技能</span><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${SKILL_ARCHETYPES.length}</b> 个流派</span></div>
-       <div class="cx-note">X 表示技能等级 · 点击技能试听</div>`;
+    ? `<div class="cx-metrics"><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${skillCount}</b> 个技能</span><span><b>${CARD_ARCHETYPES.length}</b> 类卡牌</span></div>
+       <div class="cx-note">同类卡牌按费用排序，点击查看详情</div>`
+    : `<div class="cx-metrics"><span><b>${skillCount}</b> 个技能</span><span><b>${CARD_POOL.length}</b> 张卡</span><span><b>${SKILL_ARCHETYPES.length}</b> 个流派</span></div>
+       <div class="cx-note">X 代表技能等级，点击技能可试听</div>`;
 
   const archList = codexTab === 'card' ? CARD_ARCHETYPES : SKILL_ARCHETYPES;
   const archItems = [['全部','全部'], ...archList.map(a => [a.id, `${a.icon} ${a.name}`])];
@@ -6259,7 +6348,7 @@ function renderDraft(){
   for(const card of tempDraft) counts.set(card.id, (counts.get(card.id) || 0) + 1);
   const full = tempDraft.length >= DS();
   const canAdd = !full && draftPool().some(c => cost + c.cost <= MC() && (counts.get(c.id) || 0) < MSC());
-  $('draftCur').textContent = draftLocked ? '卡组已锁定，等待对方锁定'
+  $('draftCur').textContent = draftLocked ? '已锁定卡组，等待对方'
     : isTutorial() ? '' : !tempDraft.length ? '至少选 1 张，长按查看技能'
     : !canAdd ? (full ? '卡组已满，可确认或移除卡牌' : '剩余费用不足，可确认或移除卡牌')
     : '点击已选卡牌可移除';
@@ -6300,7 +6389,7 @@ function renderDraft(){
       <div class="nm" style="color:${cardColor(c)}">${c.name}</div>
       <div class="st"><span class="a">攻${c.atk}</span> <span class="h">♥${c.hp}</span></div>
       <div class="skl">${(c._sk || []).map(sk =>
-        `<div class="dsk-row"><b>${esc(sk.name)} ${sk.lv} 级</b> ${esc(sk.short)}</div>`).join('') || esc(c.brief)}</div>
+        `<div class="dsk-row"><b>${skillMark(sk.id)}${esc(sk.name)} ${sk.lv} 级</b> ${esc(sk.short)}</div>`).join('') || esc(c.brief)}</div>
     </div>`;
   }).join('');
 
@@ -6323,9 +6412,16 @@ function addDraftCard(id){
   if(tempDraft.filter(x => x.id === id).length >= MSC()){ toast(`同名卡最多 ${MSC()} 张`); return; }
   if(draftDeckCost() + c.cost > MC()){ toast(`总费用不能超过 ${MC()}`); return; }
   tempDraft.push(c);
+  SND.pick(true); buzz(5);
   renderDraft();
+  const added = $('draftSlots').querySelector('.filled:last-of-type') || $('draftSlots').querySelectorAll('.filled')[tempDraft.length-1];
+  if(added){
+    added.classList.add('arrive53');
+    const box=$('draftSlots');
+    if(box.scrollWidth>box.clientWidth) box.scrollLeft=box.scrollWidth;
+  }
 }
-function removeDraftCard(i){ if(draftLocked) return; tempDraft.splice(i,1); renderDraft(); }
+function removeDraftCard(i){ if(draftLocked) return; SND.pick(false); buzz(4); tempDraft.splice(i,1); renderDraft(); }
 
 function randomDeckIds(size, budget, maxSame){
   const pool = draftPool();
@@ -6362,8 +6458,7 @@ function randomDraft(){
   if(draftLocked) return;
   const ids = randomDeckIds(DS(), MC(), MSC());
   if(!ids.length){ toast('随机组牌失败，请手动组牌'); return; }
-  const byId = new Map(draftPool().map(c => [c.id, c]));
-  tempDraft = ids.map(id => byId.get(id)).filter(Boolean);
+  tempDraft = ids.map(poolCardById);
   renderDraft();
 }
 function genRandomDeck(){ return randomDeckIds(DS(), MC(), MSC()); }
@@ -6430,6 +6525,7 @@ function lockDraft(){
     renderDraft();
     return;
   }
+  SND.lock(); buzz(10);
   draftLocked = true;
   closeDeckConfirm();
   commitDraft();
@@ -6443,14 +6539,14 @@ function commitDraft(){
     $('btnConfirmDraft').disabled = true;
     if(NET.role === 'guest' || NET.role === 'guest2'){
       netToPeer({ type:'deck', deck });
-      netSetStatus('卡组已锁定，等待对方锁定', 'ok');
-      toast('卡组已锁定，等待对方锁定');
+      netSetStatus('已锁定卡组，等待对方', 'ok');
+      toast('已锁定卡组，等待对方');
     } else if(NET.role === 'host' && !NET.hostSpectator){
       if(NET.mySide === 1) p1Draft = deck; else p2Draft = deck;
       if(NET.guestDeck) netStartOnlineBattle();
       else {
-        netSetStatus('卡组已锁定，等待对方锁定', 'ok');
-        toast('卡组已锁定，等待对方锁定');
+        netSetStatus('已锁定卡组，等待对方', 'ok');
+        toast('已锁定卡组，等待对方');
       }
     }
     return;
@@ -6576,10 +6672,13 @@ function requestUndo(){
   if(!historyStack.length){ toast('没有可回退的步骤'); return; }
   if(autoPlay || animating){ toast(autoPlay ? '请先停止自动演示' : '请等结算结束后再回退'); return; }
   if(gameState === 'playing' && currentRoundHasInput()){
-    toast('本回合已开始选牌，请先完成本回合');
+    toast('本回合结束后可回退');
     return;
   }
   if(undoConfirmOpen) return;
+  $('undoConfirmDesc').textContent = isAI
+    ? '你可以重新选牌，电脑保留原选择。回退后无法恢复当前进度。'
+    : '双方可以重新选牌。回退后无法恢复当前进度。';
   undoConfirmOpen = true;
   $('undoConfirmMask').classList.remove('hide');
 }
@@ -6626,11 +6725,10 @@ function undoStep(){
   resolveToken++;
   displayG = null;
   const s = JSON.parse(historyStack.pop());
-  const priorPicks = s.g && s.g.deployPicks ? JSON.parse(JSON.stringify(s.g.deployPicks)) : null;
   g = s.g; logLines = s.logLines; pendingIdx = s.pendingIdx;
   if(typeof s.viewSide === 'number') viewSide = s.viewSide;
   if(Array.isArray(s.tutorLog)) tutorLog = s.tutorLog;
-  if(g && g.turnPhase === 'deploy') restoreDeployStateAfterUndo(priorPicks);
+  if(g && g.turnPhase === 'deploy') restoreDeployStateAfterUndo(g.deployPicks);
   gameState = 'playing';
   BGM.sync();
   stopAutoPlay();
@@ -6721,7 +6819,6 @@ function lockDeployLocal(sideNo, idx){
   g.deployPicks[sideNo] = { iid:chosen.instId };
   g.deployLocked[sideNo] = true;
   pendingIdx = null;
-  try{ SND.deploy(); }catch(_){}
   if(allSimLocked()){ revealSimDeploy(); return true; }
   if(gameMode === 'local-pvp' || gameMode === 'training'){
     if(!g.deployLocked[1]){ g.simLocalSide = 1; viewSide = 1; }
@@ -6799,7 +6896,7 @@ function setTrainingFilter(name){
   renderHand();
 }
 
-function renderHand(){
+function renderHand(selectionOnly=false){
   const sideNo = currentSideNo() || 1, owner = sideOf(sideNo);
   const handArea = $('handArea');
   if(handArea) handArea.classList.toggle('training', gameMode === 'training');
@@ -6812,7 +6909,7 @@ function renderHand(){
   if(trainingView && pendingIdx !== null && !displayOffers.some(x => x.i === pendingIdx))
     pendingIdx = null;
   const trainingBar = $('trainingFilter');
-  if(trainingBar){
+  if(trainingBar && !selectionOnly){
     trainingBar.classList.toggle('hide', !trainingView);
     if(trainingView){
       const names = ['全部', ...CARD_ARCHETYPES.map(a => a.name)];
@@ -6837,7 +6934,7 @@ function renderHand(){
           <div class="nm" style="color:${cardColor(c)}">${c.name}</div>
           <div class="st"><span class="a">攻${effAtk(c, ctx)}</span> <span class="h">♥${c.hp}</span></div>
           <div class="cskill"><div class="cskill-b">${(c.skills || []).map(sk =>
-            `<div class="csk-row"><b>${esc(sk.name)} ${sk.lv} 级</b> ${esc(sk.short)}</div>`).join('')}</div></div>
+            `<div class="csk-row"><b>${skillMark(sk.id)}${esc(sk.name)} ${sk.lv} 级</b> ${esc(sk.short)}</div>`).join('')}</div></div>
         </div>`;
       }).join('') : `<div class="hc off empty-hint"><div class="nm">${
         g.turnPhase === 'deploy' ? (own.queue.length ? '本回合暂无候选' : '牌堆为空') : '结算中'
@@ -6876,12 +6973,18 @@ function renderHand(){
     : skipped ? '牌堆为空' : locked ? '已锁定' : '暂无候选牌';
   const emptyNote = netWaiting ? `房间 ${NET.room}` : resolving ? ''
     : skipped ? '本回合跳过部署' : locked ? '等待对方锁定' : '';
-  cards.innerHTML = netWaiting
+  if(selectionOnly){
+    for(const el of cards.querySelectorAll('.hc[data-offer]')){
+      const selected = Number(el.dataset.offer) === pendingIdx;
+      el.classList.toggle('pend',selected);
+      el.setAttribute('aria-pressed',String(selected));
+    }
+  }else cards.innerHTML = netWaiting
     ? `<div class="hc off empty-hint"><div class="nm">${emptyTitle}</div><div class="st">${emptyNote}</div></div>`
     : displayOffers.length && !skipped && !resolving
     ? displayOffers.map(({ c, i }) => {
       const skCls = c.active ? 'cskill act-skill' : 'cskill';
-      return `<div class="hc ${off ? 'off' : ''} ${pendingIdx === i ? 'pend' : ''}" onclick="selectFromHand(${i})" data-card-id="${c.id}" data-iid="${c.instId}" title="${esc(c.desc)}">
+      return `<div class="hc ${off ? 'off' : ''} ${pendingIdx === i ? 'pend' : ''}" data-offer="${i}" role="button" aria-pressed="${pendingIdx===i}" onclick="selectFromHand(${i})" data-card-id="${c.id}" data-iid="${c.instId}" title="${esc(c.desc)}">
         <div class="hc-art" style="--tone:${cardTone(c)}">${portrait53(c)}
           <span class="hc-cost">${c.cost}</span>
         </div>
@@ -6889,7 +6992,7 @@ function renderHand(){
         <div class="st"><span class="a">攻${effAtk(c, ctx)}</span> <span class="h">♥${c.hp}</span></div>
         <div class="${skCls}">
           <div class="cskill-b">${(c.skills || []).map(sk =>
-            `<div class="csk-row"><b>${esc(sk.name)} ${sk.lv} 级</b> ${esc(sk.short)}</div>`).join('')}</div>
+            `<div class="csk-row"><b>${skillMark(sk.id)}${esc(sk.name)} ${sk.lv} 级</b> ${esc(sk.short)}</div>`).join('')}</div>
         </div>
 
       </div>`;
@@ -6921,6 +7024,7 @@ function renderHand(){
   if(pending) markDropTarget(); else clearDropTarget();
 }
 function clearDropTarget(){
+  document.querySelectorAll('.ghost53').forEach(el=>el.remove());
   document.querySelectorAll('.cell.drop-target,.cell.preview-target').forEach(el => {
     el.classList.remove('drop-target','preview-target');
     el.removeAttribute('data-drop-label');
@@ -6938,6 +7042,14 @@ function markDropTarget(){
   if(cell){
     cell.classList.add('drop-target');
     cell.dataset.dropLabel = `落位 ${pos + 1}`;
+    const card=offerCards(sideNo)[pendingIdx];
+    if(card){
+      const ghost=document.createElement('div');
+      ghost.className='ghost53';
+      ghost.setAttribute('aria-hidden','true');
+      ghost.innerHTML=portrait53(card);
+      cell.querySelector('.ci')?.append(ghost);
+    }
   }
 
   const enemyNo = other(sideNo);
@@ -6958,12 +7070,12 @@ function selectFromHand(i){
   if(!canManualDeploy()) return;
   if(!Number.isInteger(i) || i < 0 || i >= offerCards(currentSideNo()).length) return;
   pendingIdx = (pendingIdx === i) ? null : i;
-  SND.select();
+  pendingIdx===null ? SND.pick(false) : SND.select();
   buzz(6);
-  renderHand();
+  renderHand(true);
 }
 function cancelDeploy(){
-  pendingIdx = null; renderHand();
+  pendingIdx = null; SND.pick(false); renderHand(true);
   if(netIsOnline() && NET.role === 'host') netBroadcast();
 }
 
@@ -6973,13 +7085,13 @@ function confirmDeploy(){
   const sideNo = currentSideNo(), offers = offerCards(sideNo);
   const chosen = offers[pendingIdx];
   if(!chosen) return;
+  SND.lock(); buzz(12);
   if(netIsSeatPlayer()){
     if(!NET.mySide || sideNo !== NET.mySide) return;
     netToPeer({ type:'deploy', i:pendingIdx, iid:chosen.instId });
     g.deployPicks[sideNo] = { iid:chosen.instId };
     g.deployLocked[sideNo] = true;
     pendingIdx = null;
-    try{ SND.deploy(); }catch(_){}
     renderAll();
     toast('已锁定，等待对方');
     return;
@@ -7015,7 +7127,7 @@ function barHtml(c, ctx){
   const buffTxt = buff ? `<div class="cbuff">${buff}</div>` : '';
   const skCls = c.active ? 'cskill act-skill' : 'cskill';
   const skTags = (c.skills || []).map(sk =>
-    `<span class="csk-tag${sk.trig === 'ACT' ? ' act' : ''}">${esc(sk.name)}<i>${sk.lv}</i></span>`).join('');
+    `<span class="csk-tag${sk.trig === 'ACT' ? ' act' : ''}">${skillMark(sk.id)}${esc(sk.name)}<i>${sk.lv}</i></span>`).join('');
   return `<div class="${cls.join(' ')}" data-iid="${c.instId}" data-card-id="${c.id}" style="--tone:${cardTone(c)}" title="${esc(c.desc || '')}">
     <span class="ci-cost">${c.cost}</span>
     <div class="cart">${portrait53(c)}</div>
@@ -7688,7 +7800,7 @@ function showActionBanner(opts){
   currentBannerKind = opts.kind === 'attack' ? 'attack' : (opts.light ? 'passive' : 'skill');
   lastBannerCard = opts.card || null;
   box.style.setProperty('--tone', opts.tone || '#ffd18a');
-  const icon = opts.icon ? `<span class="si">${esc(opts.icon)}</span>` : '';
+  const icon = opts.icon ? `<span class="si">${opts.sid ? skillMark(opts.sid) : esc(opts.icon)}</span>` : '';
   const pos = opts.pos != null && opts.pos >= 0 ? opts.pos : -1;
   const rail = pos >= 0
     ? `<div class="ab-rail">${[0,1,2,3,4].map(i => `<i class="${i < pos ? 'done' : i === pos ? 'now' : ''}"></i>`).join('')}</div>`
@@ -7726,7 +7838,7 @@ function combatTag(id, kind, text, tone, ms){
   setTimeout(() => tag.remove(), ms || 1000);
 }
 
-function showCardSkillName(id, text, icon, tone, light, ms){
+function showCardSkillName(id, text, sid, tone, light, ms){
   if(!id || !text) return;
   const L = layerOf(id); if(!L) return;
   L.querySelectorAll('.skillname').forEach(n => n.remove());
@@ -7737,7 +7849,7 @@ function showCardSkillName(id, text, icon, tone, light, ms){
   tag.style.animationDuration = (life / 1000).toFixed(2) + 's';
   tag.setAttribute('aria-hidden', 'true');
   const i = document.createElement('span');
-  i.className = 'si'; i.textContent = icon || '✦';
+  i.className = 'si'; i.innerHTML = skillMark(sid);
   const label = document.createElement('span');
   label.textContent = text;
   tag.append(i, label);
@@ -7770,7 +7882,7 @@ async function playActionIntro(ev, token){
     const actor = ev.card ? focusName(ev.card) : '';
     box.style.setProperty('--tone', tone);
     box.innerHTML = `<div class="ai-card"><div class="ai-kicker">${kicker}</div>`
-      + `<div class="ai-title"><span class="ai-icon">${esc(v.icon || '✦')}</span>${esc(label)}</div>`
+      + `<div class="ai-title"><span class="ai-icon">${isSkill ? skillMark(ev.sid) : esc(v.icon)}</span>${esc(label)}</div>`
       + `<div class="ai-rule"></div><div class="ai-actor">${esc(shortOf(ev.side || 1))}`
       + `${pos >= 0 ? ' · ' + (pos + 1) + '号位' : ''}${actor ? ' · ' + esc(actor) : ''}</div></div>`;
     box.classList.add('on');
@@ -7976,7 +8088,7 @@ function clearFxLayers(){
 }
 
 function skillVfxOf(sid){
-  return SKILL_VFX[sid] || { icon:'✦', tone:'#ffb454', burst:'shockOrb', note:520, wave:'triangle' };
+  return SKILL_VFX[sid] || { icon:'✦', tone:'#ffb454', burst:'shockOrb', note:520 };
 }
 function renderSkillVfx(ev, light){
   const v = skillVfxOf(ev.sid);
@@ -7991,7 +8103,7 @@ function renderSkillVfx(ev, light){
   if(!keepMain && !intro){
     showActionBanner({
       kind:'skill', kicker: light ? '被动触发' : '技能发动',
-      title: label, icon: v.icon, detail: effect ? '效果：' + effect : '',
+      title: label, sid:ev.sid, icon: v.icon, detail: effect ? '效果：' + effect : '',
       tone: v.tone, light, ms: holdMs, card:ev.card,
       actor: focusName(ev.card), side: ev.side || 0,
       targets: Array.isArray(ev.targets) ? ev.targets : [],
@@ -8000,11 +8112,11 @@ function renderSkillVfx(ev, light){
   }
   if(!light && !intro) lastSkillBanner = { card: ev.card, ts: Date.now() };
   if(!intro && (!keepMain || !lastSkillBanner || String(ev.card) !== String(lastSkillBanner.card)))
-    showCardSkillName(ev.card, label || '技能', v.icon, v.tone, light, holdMs + 250);
+    showCardSkillName(ev.card, label || '技能', ev.sid, v.tone, light, holdMs + 250);
   if(L){
     L.style.setProperty('--sk', v.tone);
     const sig = document.createElement('div');
-    sig.className = 'sksig'; sig.textContent = v.icon;
+    sig.className = 'sksig'; sig.innerHTML = skillMark(ev.sid,true);
     L.appendChild(sig); setTimeout(() => sig.remove(), 3200);
     if(!light){
       const r = document.createElement('div');
@@ -8021,22 +8133,28 @@ function renderSkillVfx(ev, light){
     el.classList.add('skv'); setTimeout(() => el.classList.remove('skv'), 1400);
   }
   const fn = BURST[v.burst];
-  if(fn && ev.card) fn(ev.card, v.tone);
+  if(!REDUCED && fn && ev.card) fn(ev.card, v.tone);
+  if(!REDUCED && !light){
+    for(const id of new Set(ev.targets || [])){
+      const layer=layerOf(id);
+      if(!layer) continue;
+      const rune=document.createElement('span');
+      rune.className='hitRune53 '+SKILL_ARCH[ev.sid];
+      rune.style.color=archOfSkill(ev.sid).color;
+      layer.append(rune);
+      setTimeout(()=>rune.remove(),680);
+    }
+  }
   if(!light){
     shockwave(ev.card, 'skv');
-    screenFx('skl'); ringAt(ev.card);
+    if(!REDUCED) ringAt(ev.card);
     shakeCell(ev.card, 'mid');
-    doShake('mid', .45, ev.side === 2 ? -1 : 1);
-    buzz(18);
+    if(!REDUCED) buzz(9);
   } else {
     shakeCell(ev.card, 'tiny');
   }
 
-  const sk = 'sk:' + (ev.sid || '?') + ':' + (ev.card || 'x') + ':' + (light ? 'p' : 'a');
-  blip({ key:sk + ':1', type:v.wave || 'triangle', freq:v.note, to:Math.round(v.note * 1.55),
-         dur:.15, gain:light ? .07 : .13 });
-  blip({ key:sk + ':2', type:'sine', freq:Math.round(v.note * 1.5), to:Math.round(v.note * 2),
-         dur:.18, gain:light ? .04 : .08, delay:.05 });
+  soundSkill(ev.sid, light);
 }
 
 function basePulse(barId, cls, ms, floatCls, text){
@@ -8802,12 +8920,12 @@ function openNetPanel(){
   $('netServerRow').classList.toggle('hide', auto);
   $('netInviteBtn').classList.toggle('hide', !netIsHosted());
   if(srv) $('netServer').value = srv;
-  netApplyInvite();
+  const invite = netApplyInvite(room);
   netRenderSidePick();
   $('modePanel').classList.add('hide');
   $('netPanel').classList.remove('hide');
 
-  if(room) netSetStatus(`已填入房号 ${$('netRoomInput').value}，点击【加入房间】`, 'ok');
+  if(invite && (auto || srv)) netSetStatus('房号已填入，点击【加入房间】', 'ok');
   else netSetStatus(auto ? '创建房间，或输入房号加入'
                          : '填写服务器地址后创建或加入房间', '');
 }
@@ -8843,7 +8961,7 @@ function netPeerBadgeText(){
     const guest2InRoom = !!(NET.roster.players && NET.roster.players.guest2);
     if(guestInRoom || guest2InRoom) return '● 对局席已有玩家 · 等待另一位玩家';
     const specN = NET.specCount || 0;
-    if(NET.hadGuest && !specN) return '○ 另一位玩家掉线，等待重连…';
+    if(NET.hadGuest && !specN) return '○ 对方已离线，等待重连…';
     return specN ? `○ 等待对方加入… · 观战 ${specN}/2` : '○ 等待对方加入…';
   }
   if(gameState === 'playing') return netIsSeatPlayer() ? '● 房主在线 · 对局进行中' : '● 对方在线 · 对局进行中';
@@ -9100,15 +9218,15 @@ function netToPeer(data){
   return ok;
 }
 function netCreate(){
-  if(netIsOnline()){ toast('你已在房间里 · 先退出房间才能新建'); return; }
+  if(netIsOnline()){ toast('请先退出当前房间，再创建房间'); return; }
   if(!netCheckServerInput()) return;
   netConnect({ t:'create', side:netHostSide });
 }
 function netJoin(){
-  if(netIsOnline()){ toast('你已在房间里 · 先退出房间才能加入别的房号'); return; }
-  const room = ($('netRoomInput').value || '').replace(/\D/g,'').slice(0, NET_ROOM_LEN);
+  if(netIsOnline()){ toast('请先退出当前房间，再加入其他房间'); return; }
+  const room = roomDigits($('netRoomInput').value);
   if(room.length !== NET_ROOM_LEN){
-    netSetStatus(`请输入完整的 ${NET_ROOM_LEN} 位房号`, 'warn'); return;
+    netSetStatus(`请输入 ${NET_ROOM_LEN} 位数字房号`, 'warn'); return;
   }
   if(!netCheckServerInput()) return;
 
@@ -9144,10 +9262,10 @@ function netRenderSidePick(){
   b.classList.toggle('on', netHostSide === 2);
   if(c) c.classList.toggle('on', netHostSide === 0);
   if(hint) hint.textContent = netHostSide === 1
-    ? '房主执蓝，加入方补红方；可另坐观战席。'
+    ? '你是蓝方，其他玩家可选红方或观战。'
     : netHostSide === 2
-      ? '房主执红，加入方补蓝方；可另坐观战席。'
-      : '房主观战，不占对局席；两名玩家分别执蓝、红，房主保留结算权限。';
+      ? '你是红方，其他玩家可选蓝方或观战。'
+      : '你将观战，另需两名玩家对战。';
 }
 function netCheckServerInput(){
   const inp = $('netServer');
@@ -9319,7 +9437,7 @@ function netOnMessage(m){
         } else {
           netSetStatus('等待房主重连，超时后尝试接管对局', 'warn');
         }
-        toast('房主可能刷新或断线了，正在等待重连');
+        toast('房主已离线，等待重连');
         netArmPeerGone();
       } else if(NET.role === 'host' && !NET.hadGuest){
         netSetStatus(netPeerBadgeText(), '');
@@ -9542,7 +9660,7 @@ function netStartOnlineBattle(){
     $('netPanel').classList.add('hide');
     $('modePanel').classList.add('hide');
     $('draftPanel').classList.add('hide');
-    netSetStatus('对局开始 · 你以房主观战 · 双方卡组已锁定', 'ok');
+    netSetStatus('对局开始，你正在观战', 'ok');
     netUpdateBadge();
     startBattle();
     return;
@@ -9554,7 +9672,7 @@ function netStartOnlineBattle(){
   else p1Draft = NET.guestDeck.slice();
   viewSide = netViewSide();
   $('draftPanel').classList.add('hide');
-  netSetStatus(`对局开始 · 你是${sideName(NET.mySide)} · 双方卡组已锁定`, 'ok');
+  netSetStatus(`对局开始，你是${sideName(NET.mySide)}`, 'ok');
   netUpdateBadge();
   startBattle();
 }
@@ -9761,7 +9879,7 @@ function netRestartRoom(){
   if(NET.role !== 'host'){
     if(netIsSpec()){ toast('观战席不能发起新局 · 等房主开下一局'); return; }
     netToPeer({ type:'restart-ask' });
-    toast('已请求再来一局，等房主确认');
+    toast('已请求再战，等待房主确认');
     return;
   }
   if(NET.hostSpectator){
@@ -9843,48 +9961,29 @@ function netCopyInvite(){
   const base = location.href.split('?')[0].split('#')[0];
   const q = new URLSearchParams();
   q.set('room', NET.room);
-  netCopyText(base + '?' + q.toString(), '邀请链接已复制 · 对方打开后点高亮的【加入房间】');
+  netCopyText(base + '?' + q.toString(), '邀请链接已复制');
 }
 
-function netApplyInvite(){
-  const q = new URLSearchParams(location.search);
-  const raw = q.get('room');
-  const btn = document.querySelector('.net-join button');
-  if(!btn) return;
-  if(raw){
-    const room = raw.replace(/\D/g,'').slice(0, NET_ROOM_LEN);
-    $('netRoomInput').value = room;
-    btn.textContent = `👉 进入 ${room}`;
-    btn.classList.add('invite-hi');
-  } else {
-    btn.textContent = '加入房间';
-    btn.classList.remove('invite-hi');
+function roomDigits(value){
+  return String(value || '').replace(/\D/g,'').slice(0, NET_ROOM_LEN);
+}
+function netApplyInvite(raw){
+  const valid = !!raw && raw.length === NET_ROOM_LEN && roomDigits(raw) === raw;
+  if(valid) $('netRoomInput').value = raw;
+  $('netJoinBtn').classList.toggle('invite-hi', valid);
+  return valid;
+}
+$('netRoomInput').addEventListener('input', e => {
+  e.target.value = roomDigits(e.target.value);
+  const button = $('netJoinBtn');
+  if(button.classList.contains('invite-hi')){
+    button.classList.remove('invite-hi');
+    netSetStatus('输入房号后点击【加入房间】', '');
   }
-}
-
-(function bindRoomInput(){
-  const el = $('netRoomInput'); if(!el) return;
-  el.addEventListener('input', () => {
-    const v = el.value.replace(/\D/g,'').slice(0, NET_ROOM_LEN);
-    if(v !== el.value) el.value = v;
-  });
-})();
+});
 (function netInit(){
   const q = new URLSearchParams(location.search);
-  const srv = q.get('server'), room = q.get('room');
-  const auto = !srv && netIsHosted();
-  $('netServerRow').classList.toggle('hide', auto);
-  $('netInviteBtn').classList.toggle('hide', !netIsHosted());
-  if(srv) $('netServer').value = srv;
-  if(room){
-    netApplyInvite();
-    if(auto || srv){
-      $('modePanel').classList.add('hide');
-      $('netPanel').classList.remove('hide');
-      const code = $('netRoomInput').value;
-      netSetStatus(`对方的房号 ${code} 已填好 · 点下面高亮的【加入 ${code}】即可`, 'ok');
-    }
-  }
+  if(q.get('room') && (netIsHosted() || q.get('server'))) openNetPanel();
 })();
 
 (function netAutoResume(){
@@ -9905,29 +10004,6 @@ function netApplyInvite(){
   netConnect({ t:'resume', room:ss.room, token:ss.token, role:ss.role });
 })();
 
-let draftSwipe = null;
-document.addEventListener('touchstart', e => {
-  const dc = e.target && e.target.closest && e.target.closest('.dc');
-  if(!dc || !e.touches || !e.touches[0]) return;
-  draftSwipe = { dc, x:e.touches[0].clientX, y:e.touches[0].clientY, moved:false };
-}, { passive:true });
-document.addEventListener('touchmove', e => {
-  if(!draftSwipe || !e.touches || !e.touches[0]) return;
-  const t = e.touches[0];
-  if(Math.abs(t.clientX - draftSwipe.x) > 8 || Math.abs(t.clientY - draftSwipe.y) > 8)
-    draftSwipe.moved = true;
-}, { passive:true });
-function endDraftSwipe(){
-  if(draftSwipe && draftSwipe.moved){
-    const dc = draftSwipe.dc;
-    dc.dataset.swiped = '1';
-    setTimeout(() => { delete dc.dataset.swiped; }, 400);
-  }
-  draftSwipe = null;
-}
-document.addEventListener('touchend', endDraftSwipe, { passive:true });
-document.addEventListener('touchcancel', endDraftSwipe, { passive:true });
-
 function tutorAllowList(){
   const a = [];
   if(tutorTargetSel) a.push(tutorTargetSel);
@@ -9940,17 +10016,17 @@ document.addEventListener('click', function uiGuards(e){
   const t = e.target;
   if(!t || !t.closest) return;
 
-  if(Date.now() < lpSuppressUntil){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if(blocked53 && (blocked53.contains(t) || t.closest('#cardSheet')) && e.detail!==0){
+    blocked53=null; e.preventDefault(); e.stopImmediatePropagation(); return;
+  }
   if(t.closest('#cardSheet')) return;
-  const dc = t.closest('.dc');
-  if(dc && dc.dataset.swiped === '1'){ e.preventDefault(); e.stopImmediatePropagation(); return; }
   if(!isTutorial() || gameState === 'mode-select') return;
 
   if(t.closest('#btnTutorExit') || t.closest('#confirmMask')) return;
   if(deckConfirmOpen){
     if(t.closest('#btnDeckLock') || t.closest('#btnDeckEdit') || e.target === $('deckConfirmMask')) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    toast('🎓 教学：请先点【🔒 锁定卡组】或【返回修改】');
+    toast('请选择【锁定卡组】或【返回修改】');
     return;
   }
   for(const sel of tutorAllowList()){
@@ -9958,8 +10034,8 @@ document.addEventListener('click', function uiGuards(e){
   }
   e.preventDefault(); e.stopImmediatePropagation();
   toast(tutorTargetSel === '#tutorNarr'
-    ? '🎓 教学：现在不用点按钮，看下方【🎓 战斗解说】'
-    : '🎓 教学：现在请点 ' + (TUTOR_CLICK[tutorTargetSel] || '高亮的按钮'));
+    ? '请查看【战斗解说】'
+    : '请点击' + (TUTOR_CLICK[tutorTargetSel] || '高亮的按钮'));
 }, true);
 
 function lpFindTarget(t){
@@ -9969,34 +10045,39 @@ function lpFindTarget(t){
   if(cellCard) return cellCard;
   return t.closest('.hc, .dc, .dslot.filled');
 }
-document.addEventListener('pointerdown', e => {
-  const el = lpFindTarget(e.target);
-  if(!el) return;
-  lpTarget = el;
-  lpStart = { x: e.clientX, y: e.clientY };
-  clearTimeout(lpTimer);
-  lpTimer = setTimeout(() => {
-    lpTimer = null;
-    if(!lpTarget) return;
-    const target = lpTarget;
-    lpTarget = null;
-    inspectByEl(target);
-    try{ target.dataset.lp = '1'; setTimeout(() => { delete target.dataset.lp; }, 900); }catch(_){}
-    lpSuppressUntil = Date.now() + 700;
-  }, 420);
-}, { passive:true });
-document.addEventListener('pointermove', e => {
-  if(!lpTarget || !lpStart) return;
-  if(Math.hypot(e.clientX - lpStart.x, e.clientY - lpStart.y) > 10){
-    clearTimeout(lpTimer); lpTimer = null; lpTarget = null;
-  }
-}, { passive:true });
-['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => {
-  clearTimeout(lpTimer); lpTimer = null; lpTarget = null;
-}, { passive:true }));
-
+function release53(cancel=false){
+  if(!press53) return;
+  const {el,timer}=press53;
+  clearTimeout(timer);
+  el.classList.remove('holding53');
+  if(cancel) blocked53=el;
+  press53=null;
+}
+document.addEventListener('pointerdown',e=>{
+  release53(true);
+  if(!e.isPrimary || e.button!==0) return;
+  blocked53=null;
+  const el=lpFindTarget(e.target);
+  if(!el || el.classList.contains('empty-hint')) return;
+  el.classList.add('holding53');
+  press53={el,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+    release53(true);
+    if(!el.isConnected) return;
+    inspectByEl(el);
+  },370)};
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+  const p=press53;
+  if(p && p.id===e.pointerId && Math.hypot(e.clientX-p.x,e.clientY-p.y)>10) release53(true);
+},{passive:true});
+for(const event of ['pointerup','pointercancel']){
+  document.addEventListener(event,e=>{
+    if(press53?.id===e.pointerId) release53(event==='pointercancel');
+  },{passive:true});
+}
+window.addEventListener('blur',()=>release53(true));
+document.addEventListener('contextmenu',e=>{if(lpFindTarget(e.target)) e.preventDefault()});
 document.addEventListener('click', e => {
-  if(Date.now() < lpSuppressUntil) return;
   const t = e.target;
   if(!t || !t.closest) return;
   if(t.closest('#cardSheet')) return;
@@ -10022,6 +10103,7 @@ document.addEventListener('keydown', e => {
     }
   }
 
+  if(e.repeat || !$('cardSheet').classList.contains('hide') || pileOpen || undoConfirmOpen) return;
   if(isTutorial() || gameState !== 'playing' || animating || autoPlay) return;
   if(t && t.closest && t.closest('button,input,textarea,select')) return;
   if(e.key === 'Enter' && pendingIdx !== null){ e.preventDefault(); confirmDeploy(); return; }

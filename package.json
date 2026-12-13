@@ -1,13 +1,13 @@
 {
   "name": "53-auto-card-online",
-  "version": "2.5.13",
+  "version": "2.5.14",
   "private": true,
   "license": "UNLICENSED",
   "description": "53自走牌 · 双城之夜",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node -e \"const fs=require('node:fs'),html=fs.readFileSync('game.html','utf8'),scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];if(scripts.length!==2)throw Error('游戏脚本不完整');for(const [,code] of scripts)new (require('node:vm').Script)(code);for(const file of ['audio/menu.mp3','audio/battle.mp3'])if(!html.includes('./'+file)||!fs.statSync(file).size)throw Error('请检查音频文件 '+file);const pkg=require('./package.json'),lock=require('./package-lock.json');if(pkg.version!==lock.version||pkg.version!==lock.packages[''].version||pkg.dependencies.ws!==lock.packages['node_modules/ws'].version)throw Error('依赖配置不一致')\"",
+    "check": "node --check server.js && node -e \"const fs=require('node:fs'),html=fs.readFileSync('game.html','utf8'),scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];if(!scripts.length)throw Error('游戏脚本不完整');for(const [,code] of scripts)new (require('node:vm').Script)(code);for(const file of ['audio/menu.mp3','audio/battle.mp3'])if(!html.includes('./'+file)||!fs.statSync(file).size)throw Error('请检查音频文件 '+file);const names=Array.from(html.matchAll(/id:'c[0-9]+', name:'([^']+)'/g),m=>m[1]);if(names.length!==53||new Set(names).size!==53||names.some(n=>Array.from(n).length!==3))throw Error('请检查卡牌数量、重名或名称长度');const pkg=require('./package.json'),lock=require('./package-lock.json');if(pkg.version!==lock.version||pkg.version!==lock.packages[''].version||pkg.dependencies.ws!==lock.packages['node_modules/ws'].version)throw Error('依赖配置不一致')\"",
     "test": "npm run check"
   },
   "engines": {
