@@ -10,8 +10,10 @@ if (process.argv[2] === '--check') {
   const { Script } = require('node:vm');
   const assert = require('node:assert/strict');
   const pkg = require('./package.json');
+  assert.equal(pkg.main, path.basename(__filename));
   const lock = require('./package-lock.json');
   const root = lock.packages[''];
+  assert.equal(pkg.name, lock.name);
   assert.equal(pkg.version, lock.version);
   for (const key of ['name', 'version', 'dependencies', 'engines']) assert.deepEqual(pkg[key], root[key]);
   assert.equal(pkg.dependencies.ws, lock.packages['node_modules/ws'].version);
@@ -38,6 +40,24 @@ if (process.argv[2] === '--check') {
   assert.equal(definitions.length, skills.size, '技能编号重复');
   assert.equal(skills.size, 45, '技能数量异常');
   for (const [,id] of html.matchAll(/\{s:'(S\d+)'/g)) assert.ok(skills.has(id), '未定义技能 ' + id);
+  const lines=JSON.parse(html.match(/const VOICE_TEXT = (\{[^\n]+\});/)?.[1] || '{}');
+  const clips=JSON.parse(html.match(/const CARD_AUDIO = (\{[^\n]+\});/)?.[1] || '{}');
+  const bank=html.match(/const SKILL_AUDIO = \{([\s\S]*?)\};/)?.[1] || '';
+  const soundIds=new Set(Array.from(bank.matchAll(/(S\d+):\[/g),m=>m[1]));
+  assert.deepEqual(soundIds,skills,'技能音效不完整');
+  for(const bank of [lines,clips]) assert.deepEqual(Object.keys(bank).sort(),Object.keys(intro).sort(),'语音与卡牌编号不匹配');
+  for(const [,id,name] of cards){
+    assert.ok(lines[id].every(t=>typeof t==='string' && t.trim().length),'台词为空 '+name);
+    assert.equal(new Set(lines[id]).size,5,name+'台词重复');
+    assert.equal(lines[id]?.length,5,name+'台词不完整');
+    assert.equal(clips[id]?.length,5,name+'语音不完整');
+    for(const src of clips[id]){
+      const mp3=Buffer.from(src,'base64');
+      assert.ok(mp3.length>1000 && (mp3.toString('ascii',0,3)==='ID3' ||
+        (mp3[0]===255 && (mp3[1]&224)===224)),name+'语音损坏');
+    }
+  }
+  assert.equal(new Set(Object.values(clips).flat()).size,265,'语音数量或内容异常');
   const art = Array.from(html.matchAll(/\.plate-(c\d+)\{[^}]*?background-image:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)\}/g));
   const pictures = new Map(art.map(([, id, data]) => [id, data]));
   assert.equal(art.length, cards.length, '立绘数量异常');
@@ -48,7 +68,7 @@ if (process.argv[2] === '--check') {
               image.readUInt32LE(4) + 8 === image.length, name + '立绘缺失或损坏');
   }
   assert.ok(html.includes('<title>' + pkg.description + '</title>'), '游戏名称不一致');
-  console.log('检查通过，包含 53 张卡牌的名称、介绍和立绘、45 个技能、游戏脚本、音乐与依赖配置。');
+  console.log('检查通过。53 张卡牌及立绘、265 句语音、45 个技能及音效、脚本、音乐和依赖配置均已核对。');
   process.exit(0);
 }
 const { WebSocketServer, WebSocket } = require('ws');
@@ -72,7 +92,7 @@ const ROLE_LIST = [...PLAYER_ROLES, ...SPEC_ROLES];
 const spectatorSeats = room => room.hostSpectator ? SPEC_ROLES.slice(0, 1) : SPEC_ROLES;
 const validRoomCode = code => code.length === ROOM_LEN && /^\d+$/.test(code);
 const ALLOWED_EMOJI = new Set(['😀','👍','🔥','😮','👏','🤔','😭','🎉']);
-const MSG_TOKEN_INVALID = '重连失败，请重新建房或加入房间';
+const MSG_TOKEN_INVALID = '重连失败，请重新建房或加入其他房间';
 
 const files = new Map([
   ['/game.html', ['game.html', 'text/html; charset=utf-8']],
@@ -81,26 +101,47 @@ const files = new Map([
 ]);
 
 function serveFile(req, res, [file, type]) {
-  const source = fs.createReadStream(path.join(__dirname, file));
-  res.once('close', () => source.destroy());
-  source.once('error', err => {
-    if (res.headersSent) return res.destroy();
-    res.writeHead(err.code === 'ENOENT' ? 404 : 500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end(`无法读取 ${file}，请检查游戏文件是否完整。`);
-  });
-  source.once('open', fd => {
-    fs.fstat(fd, (err, stat) => {
-      if (res.destroyed) return;
-      if (err) return source.destroy(err);
-      res.writeHead(200, {
-        'Content-Type': type,
-        'Cache-Control': type === 'audio/mpeg' ? 'public, max-age=86400' : 'no-cache',
-        'X-Content-Type-Options': 'nosniff',
-        'Content-Length': stat.size
-      });
-      if (req.method === 'HEAD') return res.end();
-      source.pipe(res);
-    });
+  const target = path.join(__dirname, file);
+  fs.stat(target, (err, stat) => {
+    if (res.destroyed) return;
+    if (err || !stat.isFile()) {
+      res.writeHead(err && err.code !== 'ENOENT' ? 500 : 404, { 'Content-Type':'text/plain; charset=utf-8' });
+      return res.end('文件读取失败，请检查游戏文件是否完整。');
+    }
+    const music = type === 'audio/mpeg';
+    const etag = '"' + stat.size + '-' + Math.trunc(stat.mtimeMs) + '"';
+    const headers = {
+      'Content-Type':type, 'X-Content-Type-Options':'nosniff',
+      'Cache-Control':music ? 'public, max-age=86400' : 'no-cache', ETag:etag
+    };
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304,headers);
+      return res.end();
+    }
+    let start=0, end=stat.size-1, status=200;
+    if (music) {
+      headers['Accept-Ranges']='bytes';
+      const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (range && (!req.headers['if-range'] || req.headers['if-range']===etag)) {
+        if (range[1]) {
+          start=Number(range[1]);
+          if (range[2]) end=Math.min(end,Number(range[2]));
+        } else start=Math.max(0,stat.size-Number(range[2]));
+        if (start>end) {
+          res.writeHead(416,{'Content-Range':'bytes */'+stat.size});
+          return res.end();
+        }
+        status=206;
+        headers['Content-Range']=`bytes ${start}-${end}/${stat.size}`;
+      }
+    }
+    headers['Content-Length']=end-start+1;
+    res.writeHead(status,headers);
+    if (req.method==='HEAD' || !stat.size) return res.end();
+    const source=fs.createReadStream(target,{start,end});
+    res.once('close',()=>source.destroy());
+    source.once('error',()=>res.destroy());
+    source.pipe(res);
   });
 }
 
@@ -125,6 +166,10 @@ const server = http.createServer((req, res) => {
   }
   const route = ['/', '/index.html'].includes(url.pathname) ? '/game.html' : url.pathname;
   const file = files.get(route);
+  if (file && !['GET','HEAD'].includes(req.method)) {
+    res.writeHead(405,{ Allow:'GET, HEAD' });
+    return res.end();
+  }
   if (file) return serveFile(req, res, file);
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('页面不存在');
