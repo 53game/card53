@@ -41,15 +41,22 @@ if (process.argv[2] === '--check') {
   assert.equal(skills.size, 45, '技能数量异常');
   for (const [,id] of html.matchAll(/\{s:'(S\d+)'/g)) assert.ok(skills.has(id), '未定义技能 ' + id);
   const lines=JSON.parse(html.match(/const VOICE_TEXT = (\{[^\n]+\});/)?.[1] || '{}');
+  const translations=JSON.parse(html.match(/const VOICE_ZH = (\{[^\n]+\});/)?.[1] || '{}');
   const clips=JSON.parse(html.match(/const CARD_AUDIO = (\{[^\n]+\});/)?.[1] || '{}');
   const bank=html.match(/const SKILL_AUDIO = \{([\s\S]*?)\};/)?.[1] || '';
   const soundIds=new Set(Array.from(bank.matchAll(/(S\d+):\[/g),m=>m[1]));
   assert.deepEqual(soundIds,skills,'技能音效不完整');
-  for(const bank of [lines,clips]) assert.deepEqual(Object.keys(bank).sort(),Object.keys(intro).sort(),'语音与卡牌编号不匹配');
+  for(const bank of [lines,clips,translations]) assert.deepEqual(Object.keys(bank).sort(),Object.keys(intro).sort(),'语音与卡牌编号不匹配');
   for(const [,id,name] of cards){
     assert.ok(lines[id].every(t=>typeof t==='string' && t.trim().length),'台词为空 '+name);
     assert.equal(new Set(lines[id]).size,5,name+'台词重复');
     assert.equal(lines[id]?.length,5,name+'台词不完整');
+    assert.equal(translations[id]?.length,5,name+'字幕不完整');
+    for(const [n,line] of lines[id].entries()){
+      const english=n===2 || n===4;
+      assert.ok((english ? /^[A-Za-z]/ : /[\u4e00-\u9fff]/).test(line),name+'语种不匹配');
+      assert.equal(/[\u4e00-\u9fff]/.test(translations[id][n]),english,name+'译文不匹配');
+    }
     assert.equal(clips[id]?.length,5,name+'语音不完整');
     for(const src of clips[id]){
       const mp3=Buffer.from(src,'base64');
