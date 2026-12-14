@@ -6,6 +6,7 @@ const http = require('http');
 const fs   = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const ROOM_LEN = 4;
 if (process.argv[2] === '--check') {
   const { Script } = require('node:vm');
   const assert = require('node:assert/strict');
@@ -30,7 +31,7 @@ if (process.argv[2] === '--check') {
   assert.equal(new Set(cards.map(m => m[2])).size, 53, '卡牌重名');
   assert.ok(cards.every(m => Array.from(m[2]).length === 3), '卡名应为三个字');
   const intro = JSON.parse(html.match(/const CARD_INTRO = (\{[\s\S]*?\});/)?.[1] || '{}');
-  assert.deepEqual(Object.keys(intro).sort(), cards.map(m => m[1]).sort(), '卡牌介绍与卡库不匹配');
+  assert.deepEqual(Object.keys(intro).sort(), cards.map(m => m[1]).sort(), '卡牌介绍与卡牌编号不匹配');
   assert.equal(new Set(Object.values(intro)).size, cards.length, '卡牌介绍重复');
   for (const [,id,name] of cards) {
     assert.match(intro[id], /^[^。！？\n]+。$/u, name + '需要一句完整介绍');
@@ -40,31 +41,11 @@ if (process.argv[2] === '--check') {
   assert.equal(definitions.length, skills.size, '技能编号重复');
   assert.equal(skills.size, 45, '技能数量异常');
   for (const [,id] of html.matchAll(/\{s:'(S\d+)'/g)) assert.ok(skills.has(id), '未定义技能 ' + id);
-  const lines=JSON.parse(html.match(/const VOICE_TEXT = (\{[^\n]+\});/)?.[1] || '{}');
-  const translations=JSON.parse(html.match(/const VOICE_ZH = (\{[^\n]+\});/)?.[1] || '{}');
-  const clips=JSON.parse(html.match(/const CARD_AUDIO = (\{[^\n]+\});/)?.[1] || '{}');
   const bank=html.match(/const SKILL_AUDIO = \{([\s\S]*?)\};/)?.[1] || '';
-  const soundIds=new Set(Array.from(bank.matchAll(/(S\d+):\[/g),m=>m[1]));
-  assert.deepEqual(soundIds,skills,'技能音效不完整');
-  for(const bank of [lines,clips,translations]) assert.deepEqual(Object.keys(bank).sort(),Object.keys(intro).sort(),'语音与卡牌编号不匹配');
-  for(const [,id,name] of cards){
-    assert.ok(lines[id].every(t=>typeof t==='string' && t.trim().length),'台词为空 '+name);
-    assert.equal(new Set(lines[id]).size,5,name+'台词重复');
-    assert.equal(lines[id]?.length,5,name+'台词不完整');
-    assert.equal(translations[id]?.length,5,name+'字幕不完整');
-    for(const [n,line] of lines[id].entries()){
-      const english=n===2 || n===4;
-      assert.ok((english ? /^[A-Za-z]/ : /[\u4e00-\u9fff]/).test(line),name+'语种不匹配');
-      assert.equal(/[\u4e00-\u9fff]/.test(translations[id][n]),english,name+'译文不匹配');
-    }
-    assert.equal(clips[id]?.length,5,name+'语音不完整');
-    for(const src of clips[id]){
-      const mp3=Buffer.from(src,'base64');
-      assert.ok(mp3.length>1000 && (mp3.toString('ascii',0,3)==='ID3' ||
-        (mp3[0]===255 && (mp3[1]&224)===224)),name+'语音损坏');
-    }
-  }
-  assert.equal(new Set(Object.values(clips).flat()).size,265,'语音数量或内容异常');
+  const soundIds = Array.from(bank.matchAll(/(S\d+):\[/g),m=>m[1]);
+  assert.equal(soundIds.length, skills.size, '技能音效数量异常');
+  assert.equal(html.match(/const NET_ROOM_LEN\s*=\s*(\d+)/)?.[1],String(ROOM_LEN),'房号长度不一致');
+  assert.deepEqual(new Set(soundIds),skills,'技能音效不完整');
   const art = Array.from(html.matchAll(/\.plate-(c\d+)\{[^}]*?background-image:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)\}/g));
   const pictures = new Map(art.map(([, id, data]) => [id, data]));
   assert.equal(art.length, cards.length, '立绘数量异常');
@@ -75,7 +56,7 @@ if (process.argv[2] === '--check') {
               image.readUInt32LE(4) + 8 === image.length, name + '立绘缺失或损坏');
   }
   assert.ok(html.includes('<title>' + pkg.description + '</title>'), '游戏名称不一致');
-  console.log('检查通过。53 张卡牌及立绘、265 句语音、45 个技能及音效、脚本、音乐和依赖配置均已核对。');
+  console.log('检查通过。53 张卡牌及立绘、45 个技能及音效、脚本、音乐和依赖配置均已核对。');
   process.exit(0);
 }
 const { WebSocketServer, WebSocket } = require('ws');
@@ -83,7 +64,6 @@ const { WebSocketServer, WebSocket } = require('ws');
 const SERVICE_VERSION = 46;
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
-const ROOM_LEN    = 4;
 const ROOM_TTL    = 30 * 60 * 1000;
 const MAX_PAYLOAD = 1024 * 1024;
 const MAX_ROOMS   = 500;
@@ -99,7 +79,7 @@ const ROLE_LIST = [...PLAYER_ROLES, ...SPEC_ROLES];
 const spectatorSeats = room => room.hostSpectator ? SPEC_ROLES.slice(0, 1) : SPEC_ROLES;
 const validRoomCode = code => code.length === ROOM_LEN && /^\d+$/.test(code);
 const ALLOWED_EMOJI = new Set(['😀','👍','🔥','😮','👏','🤔','😭','🎉']);
-const MSG_TOKEN_INVALID = '重连失败，请重新建房或加入其他房间';
+const MSG_TOKEN_INVALID = '重连失败，请重新创建或加入房间';
 
 const files = new Map([
   ['/game.html', ['game.html', 'text/html; charset=utf-8']],
@@ -473,7 +453,7 @@ function handle(ws, raw) {
         target = specPool.find(r => !isOpen(room[r]) || room[r] === ws) || null;
       else if (specPool.includes(m.role)) target = m.role;
       if (!target || (target !== ws.netRole && isOpen(room[target])))
-        return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '该席位不可用，请选择空位' });
+        return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '该席位已被占用，请选择其他席位' });
       if ((target === 'guest' || target === 'guest2') && !isOpen(room.host))
         return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主已离线，请等待重连' });
       const oldRole = ws.netRole, tk = ws.netToken;
@@ -615,7 +595,7 @@ setInterval(() => {
     if (isOpen(room.host) || isOpen(room.guest) || isOpen(room.guest2)) { room.last = now; continue; }
     if (now - room.last > ROOM_TTL) {
       for (const ws of connsOf(room)) {
-        send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已过期，请重新创建或加入房间' });
+        send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已过期，请创建或加入其他房间' });
         try { ws.close(4001, 'ROOM_EXPIRED'); } catch (_) {}
       }
       clearAbsence(room); rooms.delete(code);

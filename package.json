@@ -1,6 +1,6 @@
 {
   "name": "53-auto-card-online",
-  "version": "2.5.20",
+  "version": "2.5.22",
   "private": true,
   "license": "UNLICENSED",
   "description": "双城之夜 · 53卡牌",
@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node server.js",
     "check": "node server.js --check",
-    "test": "npm run check"
+    "test": "node server.js --check"
   },
   "engines": {
     "node": ">=18"
