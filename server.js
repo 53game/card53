@@ -119,12 +119,16 @@ if (checking) {
     rules.gifts3.map((id) => cards.find((card) => Number(card.id.slice(1)) === id)?.name),
     ['小步兵', '神箭手', '岩石怪', '急救医']
   );
-  assert.ok(rules.gifts3.every((n) => ids.has(n)));
+  assert.ok(
+    rules.gifts3.every((n) => tiers[0].includes(n)),
+    '初始卡牌应为普通品质'
+  );
   assert.deepEqual(
     tiers.map((group) => group.length),
     [18, 15, 12, 8]
   );
   assert.deepEqual(new Set(tiers.flat()), ids, '品质与卡牌不匹配');
+  assert.deepEqual(rules.qualityNames, ['普通', '稀有', '史诗', '传说']);
   const { chapters } = rules;
   const heroes = ['徐慎军', '超哥', '丏'];
   const seen = new Set(),
@@ -145,7 +149,7 @@ if (checking) {
           .sort()
           .join(',')
       );
-      assert.ok(name && before && after && dialogue.length >= 2, title + '剧情不完整');
+      assert.ok(name && before && after && front && dialogue.length >= 2, title + '剧情或战况不完整');
       seen.add(before);
       const speakers = new Set();
       for (const [who, line] of dialogue) {
@@ -167,12 +171,37 @@ if (checking) {
     leads.add(lead.title);
   });
   assert.equal(leads.size, 20, '调查簿缺少线索');
+  assert.equal(scenes.length, 200, '关卡数量异常');
+  assert.ok(
+    scenes.every(({ dialogue }) => dialogue.every(([who, line]) => who.trim() === who && line.trim() === line)),
+    '对白含多余空格'
+  );
   assert.equal(sets.size, 200, '敌军阵容重复');
   assert.equal(seen.size, 200, '关卡剧情重复');
-  for (const name of [...heroes, '张书军']) assert.ok(cast.has(name));
+  for (const name of [...heroes, '卢教官', '章书军']) assert.ok(cast.has(name));
+  const coda = chapters.at(-1).coda;
+  assert.ok(coda?.length && coda.every(([who, line]) => who && line.trim()), '终幕对白不完整');
+  for (const name of [...heroes, '章书军', '卢教官']) {
+    assert.ok(
+      coda.some(([who]) => who === name),
+      name + '缺少终幕对白'
+    );
+  }
+  const storyImages = [
+    ...page.matchAll(
+      /^\.(?:land[1-6]|castCut3\.[^{]+)\{background-image:url\(data:image\/webp;base64,([^)]*)\)\}/gm
+    )
+  ];
+  assert.equal(storyImages.length, 11, '剧情插画缺失');
+  for (const [, image] of storyImages) {
+    const raw = Buffer.from(image, 'base64');
+    assert.equal(raw.toString('ascii', 8, 12), 'WEBP');
+    assert.equal(raw.readUInt32LE(4) + 8, raw.length, '插画数据不完整');
+  }
   const final = chapters.at(-1).stages.at(-1);
-  assert.equal(final.title, '张书军');
-  for (const name of [...heroes, final.title]) assert.ok(final.dialogue.some(([who]) => who === name));
+  assert.equal(final.title, '章书军');
+  for (const name of [...heroes, '卢教官', final.title])
+    assert.ok(final.dialogue.some(([who]) => who === name));
   assert.deepEqual(rules.QUEST_REWARDS, [20000, 50000, 100000]);
   assert.deepEqual(rules.STAR_CHAPTERS, [1, 6, 11, 16]);
   assert.equal(rules.FIRST_WIN_BONUS, 20000);
@@ -181,7 +210,15 @@ if (checking) {
   assert.equal(rules.DECK_SLOTS, 5);
   assert.equal(rules.DRAW_PRICE, 10000);
   assert.equal(rules.REPLAY_DIVISOR, 5);
-  assert.equal(rules.OVERFLOW_RATE, 5);
+  assert.equal(rules.OFFER_SIZE, 3);
+  assert.equal(rules.BASE_MAX_HP, 3000);
+  assert.equal(rules.BASE_REGEN, 500);
+  assert.equal(rules.ROUND_LIMIT, 60);
+  assert.equal(rules.FATIGUE_BASE, 300);
+  assert.equal(rules.FATIGUE_STEP, 200);
+  const guide = fs.readFileSync(path.join(__dirname, '使用说明.txt'), 'utf8');
+  assert.ok(guide.split('\n')[0].includes(pkg.version), '使用说明与游戏版本不一致');
+  assert.ok(guide.includes('152266') && guide.includes('章书军'), '使用说明缺少测试账号或校长姓名');
   assert.equal(rules.LESSON_REWARD, 50000);
   assert.deepEqual(rules.needs3, [10, 20, 50, 100]);
   const uiIds = [...html.matchAll(/\bid="([A-Za-z][\w-]*)"/g)].map((m) => m[1]);
@@ -201,13 +238,13 @@ if (checking) {
     50000
   );
   console.log(
-    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章、200 关的对话、战况、敌阵及 20 条调查线索、人机星级及奖励、脚本、音乐和依赖配置。'
+    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、剧情插画与终幕、20 章、200 关的对话、战况、敌阵及 20 条调查线索、人机星级及奖励、脚本、音乐和依赖配置。'
   );
   process.exit(0);
 }
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 48;
+const SERVICE_VERSION = 49;
 const { version: gameVersion, name: service } = require('./package.json');
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
@@ -226,7 +263,7 @@ const ROLE_LIST = [...PLAYER_ROLES, ...SPEC_ROLES];
 const spectatorSeats = (room) => (room.hostSpectator ? SPEC_ROLES.slice(0, 1) : SPEC_ROLES);
 const validRoomCode = (code) => code.length === ROOM_LEN && /^\d+$/.test(code);
 const ALLOWED_EMOJI = new Set(['😀', '👍', '🔥', '😮', '👏', '🤔', '😭', '🎉']);
-const MSG_TOKEN_INVALID = '重连失败，请重新创建或加入房间';
+const MSG_TOKEN_INVALID = '原席位已失效，请重新加入房间';
 
 const files = new Map([
   ['/game.html', ['game.html', 'text/html; charset=utf-8']],
@@ -291,6 +328,10 @@ const server = http.createServer((req, res) => {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('请求无效');
   }
+  if (!['GET', 'HEAD'].includes(req.method)) {
+    res.writeHead(405, { Allow: 'GET, HEAD' });
+    return res.end();
+  }
   if (url.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(
@@ -318,10 +359,6 @@ const server = http.createServer((req, res) => {
   }
   const route = ['/', '/index.html'].includes(url.pathname) ? '/game.html' : url.pathname;
   const file = files.get(route);
-  if (file && !['GET', 'HEAD'].includes(req.method)) {
-    res.writeHead(405, { Allow: 'GET, HEAD' });
-    return res.end();
-  }
   if (file) return serveFile(req, res, file);
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('页面不存在');
@@ -347,11 +384,17 @@ const peerOf = (room, ws) =>
       : null;
 const isOpen = (ws) => !!(ws && ws.readyState === WebSocket.OPEN);
 const roleOf = (room, ws) => ROLE_LIST.find((r) => room && room[r] === ws) || null;
-const roleNames = { host: '房主', guest: '对局席 1', guest2: '对局席 2', spec1: '观战席 1', spec2: '观战席 2' };
-const roleName = (role) => roleNames[role] || String(role);
+function roleName(room, role) {
+  if (role === 'host') return room.hostSpectator ? '房主（观战席 1）' : '房主';
+  if (isSpecRole(role)) return '观战席 ' + specSeatOf(room, role);
+  return sideName(sideOfRole(room, role)) + '玩家';
+}
 const sideName = (side) => (side === 1 ? '蓝方' : side === 2 ? '红方' : '观战');
 const connsOf = (room) => ROLE_LIST.map((r) => room[r]).filter(isOpen);
-const specSeatOf = (role) => SPEC_ROLES.indexOf(role) + 1;
+function specSeatOf(room, role) {
+  if (role === 'host' && room.hostSpectator) return 1;
+  return isSpecRole(role) ? SPEC_ROLES.indexOf(role) + 1 + Number(room.hostSpectator) : 0;
+}
 function setWaitingForRole(room, role, value) {
   if (value) room.waiting.add(role);
   else room.waiting.delete(role);
@@ -397,6 +440,7 @@ function sideOfRole(room, role) {
   if (role === 'guest2') return room.sides.guest2 || 0;
   return 0;
 }
+// 重连时只向玩家发送自己的候选牌与牌堆，观战席可以查看双方。
 function scrubSide(view, side) {
   if (!view || typeof view !== 'object') return view;
   const out = Object.assign({}, view);
@@ -430,20 +474,17 @@ function scheduleHostAbsence(room) {
   const code = room.code;
   room.absenceTimer = setTimeout(() => {
     const r = rooms.get(code);
+    if (r !== room) return;
     clearAbsence(r);
-    if (!r || r.host) return;
+    if (r.host) return;
     const heirRole = isOpen(r.guest) ? 'guest' : isOpen(r.guest2) ? 'guest2' : null;
     if (!heirRole) return;
     const heir = r[heirRole];
     if (!r.snapshot) {
-      for (const role of ['guest', 'guest2']) {
-        const other = r[role];
-        if (isOpen(other) && other !== heir) send(other, { t: 'peer', on: false, gone: true });
-      }
-      send(heir, { t: 'peer', on: false, gone: true });
-      console.log(`[room ${code}] 房主未返回，已提示重新建房`);
+      closeRoom(r, '房主未能重连，请重新创建或加入房间');
       return;
     }
+    // 接管时保留双方原有阵营和重连凭证，避免恢复后看到对方的手牌。
     const newHostSide = r.sides[heirRole];
     const otherRole = r.hostSpectator ? (heirRole === 'guest' ? 'guest2' : 'guest') : 'host';
     const guest = r[otherRole],
@@ -475,7 +516,7 @@ function scheduleHostAbsence(room) {
     }
     broadcastRoom(r);
     send(heir, { t: 'peer', on: isOpen(guest), reconnecting: !isOpen(guest) });
-    console.log(`[room ${code}] 房主未返回，房主权限已转给${sideName(newHostSide)}`);
+    console.log(`[房间 ${code}] 房主未返回，房主权限已转给${sideName(newHostSide)}`);
   }, PROMOTE_GRACE);
   if (room.absenceTimer.unref) room.absenceTimer.unref();
 }
@@ -491,30 +532,30 @@ function ensureHostAbsence(room) {
     scheduleHostAbsence(room);
 }
 
-function detach(ws) {
-  const old = rooms.get(ws.netRoom);
-  if (!old || old[ws.netRole] !== ws) return;
-  const role = ws.netRole;
-  if (role === 'host') clearAbsence(old);
-  const peer = peerOf(old, ws);
-  old[role] = null;
-  setWaitingForRole(old, role, false);
-  if (role === 'host') {
-    for (const seat of ['guest', 'guest2']) {
-      const target = old[seat];
-      if (isOpen(target)) send(target, { t: 'peer', on: false, gone: true });
-    }
-  } else if (peer && isOpen(peer)) {
-    send(peer, { t: 'peer', on: false, gone: true });
+function closeRoom(room, msg) {
+  clearAbsence(room);
+  rooms.delete(room.code);
+  for (const socket of connsOf(room)) {
+    socket.netRoom = socket.netRole = socket.netToken = null;
+    send(socket, { t: 'closed', msg });
   }
-  broadcastRoom(old);
-  const live = connsOf(old).length;
-  if (!live) rooms.delete(old.code);
-  console.log(`[room ${old.code}] ${roleName(role)} 主动离开`);
-  ws.netRoom = null;
-  ws.netRole = null;
-  ws.netToken = null;
-  ws.netSeat = 0;
+}
+
+function detach(ws) {
+  const room = rooms.get(ws.netRoom);
+  const role = ws.netRole;
+  if (!room || room[role] !== ws) return;
+  const waiting = room.waiting.delete(role);
+  room[role] = room.tokens[role] = null;
+  ws.netRoom = ws.netRole = ws.netToken = null;
+  // 普通观战者退出，或玩家在开局前退出，只释放自己的席位。
+  if (role === 'host' || (room.snapshot && isPlayerRole(role))) {
+    closeRoom(room, role === 'host' ? '房主已退出，房间已关闭' : '玩家已退出，房间已关闭');
+  } else {
+    if (isPlayerRole(role) && !waiting) send(room.host, { t: 'peer', on: false, vacant: true, seat: role });
+    broadcastRoom(room);
+  }
+  console.log(`[房间 ${room.code}] ${roleName(room, role)}已退出`);
 }
 
 function attach(ws, room, role, tk) {
@@ -531,7 +572,6 @@ function attach(ws, room, role, tk) {
   ws.netRoom = room.code;
   ws.netRole = role;
   ws.netToken = tk;
-  ws.netSeat = specSeatOf(role);
   touch(room);
 }
 
@@ -556,11 +596,13 @@ function handle(ws, raw) {
   } else if (++ws.rateCount > MSG_RATE) return;
 
   switch (m.t) {
+    case 'leave':
+      detach(ws);
+      break;
     case 'create': {
       const own = rooms.get(ws.netRoom);
-      const otherLive = own && connsOf(own).some((x) => x !== ws);
-      const selfOnly = own && own[ws.netRole] === ws && !otherLive;
-      if (rooms.size - (selfOnly ? 1 : 0) >= MAX_ROOMS)
+      const replacesRoom = own && (own.host === ws || (own.snapshot && isPlayerRole(ws.netRole)));
+      if (rooms.size - (replacesRoom ? 1 : 0) >= MAX_ROOMS)
         return send(ws, { t: 'error', code: 'ROOM_FULL', msg: '房间数已达上限，请稍后重试' });
       const code = newCode();
       if (!code) return send(ws, { t: 'error', code: 'NO_CODE', msg: '暂无可用房号，请稍后重试' });
@@ -601,7 +643,7 @@ function handle(ws, raw) {
       });
       broadcastRoom(room);
       console.log(
-        `[room ${code}] 创建 · ${hostSpectator ? '房主观战' : '房主 · ' + sideName(hostSide)} · ${hostSpectator ? '2 个对局席开放' : '观战席 2'}`
+        `[房间 ${code}] 创建 · ${hostSpectator ? '房主观战' : '房主 · ' + sideName(hostSide)} · ${hostSpectator ? '2 个对局席开放' : '观战席 2'}`
       );
       break;
     }
@@ -612,6 +654,8 @@ function handle(ws, raw) {
       const room = rooms.get(code);
       if (!room) return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对房号' });
 
+      if (!isOpen(room.host) && !room.snapshot)
+        return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主正在重连，请稍后再加入' });
       if (room.host === ws) return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '你已在此房间' });
 
       const existing = roleOf(room, ws);
@@ -622,14 +666,13 @@ function handle(ws, raw) {
           t: 'joined',
           room: code,
           role: existing,
-          seat: specSeatOf(existing),
+          seat: specSeatOf(room, existing),
           side,
           sides: room.sides,
           fullStars: room.fullStars,
           inGame: !!room.snapshot,
-          ...(existing === 'host' ? { snapshot: room.snapshot } : { view: viewOf(room, existing) }),
+          view: viewOf(room, existing),
           token: ws.netToken,
-          already: true,
           hostSpectator: !!room.hostSpectator,
           awaitingRole
         });
@@ -660,7 +703,7 @@ function handle(ws, raw) {
         t: 'joined',
         room: code,
         role,
-        seat: specSeatOf(role),
+        seat: specSeatOf(room, role),
         side,
         sides: room.sides,
         fullStars: room.fullStars,
@@ -668,17 +711,16 @@ function handle(ws, raw) {
         view: viewOf(room, role),
         token: ws.netToken,
         hostSpectator: !!room.hostSpectator,
-        awaitingRole,
-        movedToSpec: !m.spectate && role !== 'guest' && role !== 'guest2'
+        awaitingRole
       });
 
       if (role === 'guest' || role === 'guest2') {
         const hp = isOpen(room.host);
         send(ws, { t: 'peer', on: hp });
-        if (hp) send(room.host, { t: 'peer', on: true });
+        if (hp && !awaitingRole) send(room.host, { t: 'peer', on: true });
       }
       broadcastRoom(room);
-      console.log(`[room ${code}] ${roleName(role)} 加入房间`);
+      console.log(`[房间 ${code}] ${roleName(room, role)} 加入房间`);
       break;
     }
     case 'role': {
@@ -706,8 +748,8 @@ function handle(ws, raw) {
         room.tokens[oldRole] = null;
         attach(ws, room, target, tk);
         if ((oldRole === 'guest' || oldRole === 'guest2') && isOpen(room.host))
-          send(room.host, { t: 'peer', on: false, roleChanged: true });
-        console.log(`[room ${room.code}] ${roleName(oldRole)} → ${roleName(target)}（身份选择）`);
+          send(room.host, { t: 'peer', on: false, roleChanged: true, seat: oldRole });
+        console.log(`[房间 ${room.code}] ${roleName(room, oldRole)} → ${roleName(room, target)}（身份选择）`);
       }
 
       setWaitingForRole(room, oldRole, false);
@@ -720,7 +762,7 @@ function handle(ws, raw) {
         room: room.code,
         role: target,
         side,
-        seat: specSeatOf(target),
+        seat: specSeatOf(room, target),
         sides: room.sides,
         fullStars: room.fullStars,
         hostSpectator: !!room.hostSpectator,
@@ -734,13 +776,15 @@ function handle(ws, raw) {
       const code = String(m.room || '').trim();
       if (!validRoomCode(code)) return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
       const room = rooms.get(code);
+      if (!room) return send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已关闭，请重新创建或加入房间' });
       const role =
-        room &&
         ROLE_LIST.includes(m.role) &&
         typeof m.token === 'string' &&
         m.token &&
         ROLE_LIST.find((name) => room.tokens[name] === m.token);
       if (!role) return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
+      if (ws.netRoom && (ws.netRoom !== room.code || ws.netRole !== role))
+        return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '请先退出当前房间' });
       attach(ws, room, role, m.token);
       if (role === 'guest' || role === 'guest2') ensureHostAbsence(room);
       const side = sideOfRole(room, role);
@@ -749,24 +793,24 @@ function handle(ws, raw) {
         t: 'resumed',
         role,
         side,
-        seat: specSeatOf(role),
+        seat: specSeatOf(room, role),
         token: m.token,
-        guestAwaiting: room.waiting.has('guest'),
-        guest2Awaiting: room.waiting.has('guest2'),
         awaitingRole: room.waiting.has(role)
       };
       if (room.snapshot && role === 'host') ack.snapshot = room.snapshot;
       else if (room.snapshot) ack.view = viewOf(room, role);
       send(ws, ack);
-      const peer = peerOf(room, ws);
-
-      const peerAwaiting = role === 'host' && room.waiting.has('guest');
-      const on = isOpen(peer) && !peerAwaiting;
-
-      if (isPlayerRole(role)) send(ws, { t: 'peer', on });
-      if (on && !ack.awaitingRole) send(peer, { t: 'peer', on: true });
+      if (role === 'host') {
+        const peers = ['guest', 'guest2'].filter((seat) => isOpen(room[seat]) && !room.waiting.has(seat));
+        send(ws, { t: 'peer', on: peers.length > 0 });
+        for (const seat of peers) send(room[seat], { t: 'peer', on: true });
+      } else if (isPlayerRole(role)) {
+        const on = isOpen(room.host);
+        send(ws, { t: 'peer', on });
+        if (on && !ack.awaitingRole) send(room.host, { t: 'peer', on: true });
+      }
       broadcastRoom(room);
-      console.log(`[room ${room.code}] ${roleName(role)} 重连成功`);
+      console.log(`[房间 ${room.code}] ${roleName(room, role)} 重连成功`);
       break;
     }
     case 'snapshot': {
@@ -788,7 +832,9 @@ function handle(ws, raw) {
       const room = rooms.get(ws.netRoom);
       if (!room || room[ws.netRole] !== ws) return;
       if (!m.data || typeof m.data !== 'object') return;
+      if (room.waiting.has(ws.netRole)) return;
       if (m.data.type === 'deck') {
+        if (room.snapshot || !['guest', 'guest2'].includes(ws.netRole)) return;
         const { deck, stars } = m.data;
         if (!validDeck(deck, stars))
           return send(ws, {
@@ -823,7 +869,7 @@ function handle(ws, raw) {
       if (!isSpecRole(ws.netRole) && !(ws.netRole === 'host' && room.hostSpectator)) return;
       const emoji = typeof m.emoji === 'string' ? m.emoji : '';
       if (!ALLOWED_EMOJI.has(emoji)) return;
-      const seat = ws.netRole === 'host' ? 1 : specSeatOf(ws.netRole);
+      const seat = specSeatOf(room, ws.netRole);
       const msg = { t: 'emoji', from: ws.netRole, seat, emoji };
       for (const target of connsOf(room)) send(target, msg);
       touch(room);
@@ -843,7 +889,7 @@ wss.on('connection', (ws) => {
     try {
       handle(ws, raw);
     } catch (e) {
-      console.error('[msg]', e.message);
+      console.error('[联机消息]', e.message);
     }
   });
   ws.on('close', () => {
@@ -857,13 +903,13 @@ wss.on('connection', (ws) => {
         const target = room[seat];
         if (isOpen(target)) send(target, { t: 'peer', on: false, reconnecting: true });
       }
-    } else if (isOpen(peer)) {
-      send(peer, { t: 'peer', on: false, reconnecting: true });
+    } else if (isOpen(peer) && !room.waiting.has(role)) {
+      send(peer, { t: 'peer', on: false, reconnecting: true, seat: role });
     }
     if (role === 'host' && (isOpen(room.guest) || isOpen(room.guest2))) scheduleHostAbsence(room);
     broadcastRoom(room);
     console.log(
-      `[room ${room.code}] ${roleName(role)} 离线${role === 'host' ? ' · 房主重连宽限 ' + PROMOTE_GRACE / 1000 + 's' : ''}`
+      `[房间 ${room.code}] ${roleName(room, role)} 离线${role === 'host' ? ' · 房主重连宽限 ' + PROMOTE_GRACE / 1000 + 's' : ''}`
     );
   });
   ws.on('error', () => {});
@@ -888,14 +934,14 @@ setInterval(() => {
     }
     if (now - room.last > ROOM_TTL) {
       for (const ws of connsOf(room)) {
-        send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已过期，请创建或加入其他房间' });
+        send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已过期，请重新创建或加入房间' });
         try {
           ws.close(4001, 'ROOM_EXPIRED');
         } catch (_) {}
       }
       clearAbsence(room);
       rooms.delete(code);
-      console.log(`[room ${code}] 过期清理（无对局玩家）`);
+      console.log(`[房间 ${code}] 过期清理（无对局玩家）`);
     }
   }
 }, 30000).unref();
