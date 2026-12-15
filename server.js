@@ -15,9 +15,22 @@ function loadRules(html) {
   if (!match) throw new Error('无法读取游戏配置');
   return JSON.parse(match[1]);
 }
+// 自检和静态资源服务共用同一份音乐清单。
+const musicFiles = new Map(
+  Object.entries({
+    'audio/menu.mp3': 'ed2f3d6ff1460d787adc12d4a07bedc02200cdc28fef0fa507e55c2c9264adf2',
+    'audio/battle.mp3': '6c1c9c2bf2b9af3ca5b02127866e29b4bc14108dbcd1b58db0ff2da28bb7b4c7',
+    'audio/story.mp3': '95f681abdff59d79ec30c3424b2f9d0567f98326a8197aaa6537ffdce7f99306',
+    'audio/boss.mp3': '808f03dbc6ccf82809bf1425537d3a9430f838990e5084a093e0760b2bdceba2',
+    'audio/final.mp3': '555d087fa4366de93740139f90d53a554c61c85d4301269b4c59ccdf3d36cbae'
+  })
+);
 const checking = process.argv[2] === '--check';
-const page = checking ? readGame() : null;
-const rules = loadRules(page ?? readGame());
+const page = readGame();
+const rules = loadRules(page);
+const artwork = new Set(
+  Array.from(page.matchAll(/url\(\.\/(art\/[a-z0-9-]+-[a-f0-9]{16}\.webp)\)/g), (m) => m[1])
+);
 const cardCosts = new Map(rules.CARD_POOL.map((c) => [c.id, c.cost]));
 function validDeck(deck, stars) {
   if (!Array.isArray(deck) || deck.length < 1 || deck.length > rules.DECK_SIZE) return false;
@@ -49,9 +62,16 @@ if (checking) {
   const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (m) => m[1]);
   assert.ok(scripts.length, '缺少游戏脚本');
   for (const code of scripts) new Script(code);
-  for (const track of ['audio/menu.mp3', 'audio/battle.mp3']) {
-    assert.ok(html.includes('./' + track) && fs.statSync(path.join(__dirname, track)).size, track);
+  const tracks = Array.from(html.matchAll(/<audio\b[^>]*?\ssrc="\.\/(audio\/[^"]+)"/g), (m) => m[1]);
+  assert.deepEqual(tracks.sort(), [...musicFiles.keys()].sort(), '音乐清单与播放器不一致');
+  for (const [file, expected] of musicFiles) {
+    const data = fs.readFileSync(path.join(__dirname, file));
+    assert.equal(crypto.createHash('sha256').update(data).digest('hex'), expected, file + ' 数据不完整');
   }
+  assert.ok(
+    html.includes('name="application-version" content="' + pkg.version + '"'),
+    '游戏页面与服务版本不一致'
+  );
   const cards = rules.CARD_POOL;
   assert.equal(cards.length, 53, '卡牌数量异常');
   assert.equal(cardCosts.size, 53, '卡牌编号重复');
@@ -89,20 +109,27 @@ if (checking) {
   assert.equal(soundIds.length, skills.size, '技能音效数量异常');
   assert.equal(html.match(/const NET_ROOM_LEN\s*=\s*(\d+)/)?.[1], String(ROOM_LEN), '房号长度不一致');
   assert.deepEqual(new Set(soundIds), skills, '技能音效不完整');
-  const art = Array.from(
-    html.matchAll(/\.plate-(c\d+)\{[^}]*?background-image:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)\}/g)
+  assert.equal(artwork.size, 76, '美术素材数量异常');
+  const digests = new Set();
+  for (const rel of artwork) {
+    const raw = fs.readFileSync(path.join(__dirname, rel));
+    assert.equal(raw.toString('ascii', 8, 12), 'WEBP', rel);
+    assert.equal(raw.readUInt32LE(4) + 8, raw.length, rel);
+    const digest = crypto.createHash('sha256').update(raw).digest('hex').slice(0, 16);
+    assert.ok(rel.endsWith('-' + digest + '.webp'), rel + ' 数据不完整');
+    assert.ok(!digests.has(digest), '插画重复 ' + rel);
+    digests.add(digest);
+  }
+  const plates = new Map(
+    Array.from(html.matchAll(/\.plate-(c\d+)\{[^}]*?background-image:url\(\.\/(art\/[^)]+)\)\}/g), (m) => [
+      m[1],
+      m[2]
+    ])
   );
-  const pictures = new Map(art.map(([, id, data]) => [id, data]));
-  assert.equal(art.length, cards.length, '立绘数量异常');
-  assert.equal(new Set(pictures.values()).size, cards.length, '立绘重复');
-  for (const { id, name } of cards) {
-    const image = Buffer.from(pictures.get(id) || '', 'base64');
-    assert.ok(
-      image.length > 12 &&
-        image.toString('ascii', 8, 12) === 'WEBP' &&
-        image.readUInt32LE(4) + 8 === image.length,
-      name + '立绘缺失或损坏'
-    );
+  assert.equal(plates.size, cards.length, '立绘数量异常');
+  for (const c of cards) {
+    const file = plates.get(c.id);
+    assert.ok(artwork.has(file) && file.startsWith('art/' + c.id + '-'), c.name + '立绘缺失');
   }
   assert.ok(html.includes('<title>' + pkg.description + '</title>'), '游戏名称不一致');
   const tiers = rules.tierGroups;
@@ -187,17 +214,13 @@ if (checking) {
       name + '缺少终幕对白'
     );
   }
-  const storyImages = [
-    ...page.matchAll(
-      /^\.(?:land[1-6]|castCut3\.[^{]+)\{background-image:url\(data:image\/webp;base64,([^)]*)\)\}/gm
-    )
-  ];
-  assert.equal(storyImages.length, 11, '剧情插画缺失');
-  for (const [, image] of storyImages) {
-    const raw = Buffer.from(image, 'base64');
-    assert.equal(raw.toString('ascii', 8, 12), 'WEBP');
-    assert.equal(raw.readUInt32LE(4) + 8, raw.length, '插画数据不完整');
-  }
+  const storyImages = Array.from(
+    page.matchAll(
+      /^\.(?:land[1-6]|keySet[0-4]|cityPrint|encounter[01]|castCut3\.[^{]+)\{background-image:url\(\.\/(art\/[^)]+)\)\}/gm
+    ),
+    (m) => m[1]
+  );
+  assert.ok(new Set(storyImages).size === 20 && storyImages.every((rel) => artwork.has(rel)), '剧情插画缺失');
   const final = chapters.at(-1).stages.at(-1);
   assert.equal(final.title, '章书军');
   for (const name of [...heroes, '卢教官', final.title])
@@ -217,6 +240,29 @@ if (checking) {
   assert.equal(rules.FATIGUE_BASE, 300);
   assert.equal(rules.FATIGUE_STEP, 200);
   const guide = fs.readFileSync(path.join(__dirname, '使用说明.txt'), 'utf8');
+  for (const entry of [
+    'game.html',
+    'art',
+    'audio',
+    'npm ci',
+    'npm start',
+    'npm test',
+    '画面设置',
+    '牌堆与墓地',
+    '导出存档',
+    '导入存档',
+    '锁定卡组'
+  ]) {
+    assert.ok(guide.includes(entry), '使用说明缺少 ' + entry);
+  }
+  for (const key of ['FIRST_WIN_BONUS', 'LESSON_REWARD', 'DRAW_PRICE']) {
+    const value = rules[key].toLocaleString('zh-CN');
+    assert.ok(guide.includes(value), '使用说明未列出金额 ' + value);
+  }
+  assert.ok(
+    guide.includes(rules.chapters.length + ' 章、' + scenes.length + ' 关'),
+    '章节数或关卡数与说明不一致'
+  );
   assert.ok(guide.split('\n')[0].includes(pkg.version), '使用说明与游戏版本不一致');
   assert.ok(guide.includes('152266') && guide.includes('章书军'), '使用说明缺少测试账号或校长姓名');
   assert.equal(rules.LESSON_REWARD, 50000);
@@ -238,7 +284,7 @@ if (checking) {
     50000
   );
   console.log(
-    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、剧情插画与终幕、20 章、200 关的对话、战况、敌阵及 20 条调查线索、人机星级及奖励、脚本、音乐和依赖配置。'
+    '检查通过。已核对 53 张卡牌、45 个技能、76 张图片、5 首音乐、20 章、200 关、20 条调查线索，以及对战配置、脚本、版本和使用说明。'
   );
   process.exit(0);
 }
@@ -266,28 +312,88 @@ const ALLOWED_EMOJI = new Set(['😀', '👍', '🔥', '😮', '👏', '🤔', '
 const MSG_TOKEN_INVALID = '原席位已失效，请重新加入房间';
 
 const files = new Map([
-  ['/game.html', ['game.html', 'text/html; charset=utf-8']],
-  ['/audio/menu.mp3', ['audio/menu.mp3', 'audio/mpeg']],
-  ['/audio/battle.mp3', ['audio/battle.mp3', 'audio/mpeg']]
+  ...Array.from(artwork, (rel) => ['/' + rel, [rel, 'image/webp']]),
+  ...Array.from(musicFiles.keys(), (rel) => ['/' + rel, [rel, 'audio/mpeg']])
 ]);
 
+// 页面只压缩一次。图片文件名含内容摘要，浏览器可以跨局复用。
+const { gzipSync, brotliCompressSync, constants: zlib } = require('zlib');
+const entry = Buffer.from(page);
+const variants = {
+  identity: entry,
+  gzip: gzipSync(entry, { level: 6 }),
+  br: brotliCompressSync(entry, { params: { [zlib.BROTLI_PARAM_QUALITY]: 4 } })
+};
+const tags = Object.fromEntries(
+  Object.entries(variants).map(([name, buf]) => [
+    name,
+    '"' + crypto.createHash('sha256').update(buf).digest('hex').slice(0, 24) + '"'
+  ])
+);
+function cached(req, tag) {
+  return (req.headers['if-none-match'] || '')
+    .split(',')
+    .some((x) => x.trim() === '*' || x.trim().replace(/^W\//, '') === tag);
+}
+function serveEntry(req, res) {
+  const accept = (req.headers['accept-encoding'] || '').toLowerCase().split(',');
+  const offered = new Map(
+    accept.map((item) => {
+      const [method, q] = item.trim().split(/\s*;\s*q\s*=\s*/);
+      return [method, q === undefined ? 1 : Number(q)];
+    })
+  );
+  // 仅在明确优先原文或不接受压缩时，发送未压缩页面。
+  let coding = 'identity',
+    best = offered.get('identity') ?? 0;
+  for (const name of ['br', 'gzip']) {
+    const score = offered.get(name) ?? offered.get('*') ?? 0;
+    if (Number.isFinite(score) && score > 0 && score <= 1 && score > best) {
+      best = score;
+      coding = name;
+    }
+  }
+  if (coding === 'identity' && (offered.get('identity') ?? offered.get('*')) === 0) {
+    res.writeHead(406, { Vary: 'Accept-Encoding' });
+    return res.end();
+  }
+  const headers = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-cache',
+    Vary: 'Accept-Encoding',
+    ETag: tags[coding],
+    'X-Content-Type-Options': 'nosniff'
+  };
+  if (coding !== 'identity') headers['Content-Encoding'] = coding;
+  if (cached(req, headers.ETag)) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
+  const buf = variants[coding];
+  headers['Content-Length'] = buf.length;
+  res.writeHead(200, headers);
+  res.end(req.method === 'HEAD' ? undefined : buf);
+}
 function serveFile(req, res, [file, type]) {
   const target = path.join(__dirname, file);
   fs.stat(target, (err, stat) => {
     if (res.destroyed) return;
-    if (err || !stat.isFile()) {
+    if (err || !stat.isFile() || !stat.size) {
       res.writeHead(err && err.code !== 'ENOENT' ? 500 : 404, { 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('文件读取失败，请检查游戏文件是否完整。');
     }
     const music = type === 'audio/mpeg';
-    const etag = `"${gameVersion}-${stat.size}-${Math.trunc(stat.mtimeMs)}"`;
+    const etag = music
+      ? `"${musicFiles.get(file).slice(0, 16)}-${stat.size}-${Math.trunc(stat.mtimeMs)}"`
+      : '"' + file.slice(-21, -5) + '"';
     const headers = {
       'Content-Type': type,
       'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': music ? 'public, max-age=86400' : 'no-cache',
+      'Cache-Control': music ? 'public, max-age=86400' : 'public, max-age=31536000, immutable',
       ETag: etag
     };
-    if (req.headers['if-none-match'] === etag) {
+    if (music) headers['Accept-Ranges'] = 'bytes';
+    if (cached(req, etag)) {
       res.writeHead(304, headers);
       return res.end();
     }
@@ -295,14 +401,13 @@ function serveFile(req, res, [file, type]) {
       end = stat.size - 1,
       status = 200;
     if (music) {
-      headers['Accept-Ranges'] = 'bytes';
       const range = req.method === 'GET' && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
       if (range && (range[1] || range[2]) && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
         if (range[1]) {
           start = Number(range[1]);
           if (range[2]) end = Math.min(end, Number(range[2]));
         } else start = Math.max(0, stat.size - Number(range[2]));
-        if (start > end) {
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end) {
           res.writeHead(416, { 'Content-Range': 'bytes */' + stat.size });
           return res.end();
         }
@@ -312,7 +417,7 @@ function serveFile(req, res, [file, type]) {
     }
     headers['Content-Length'] = end - start + 1;
     res.writeHead(status, headers);
-    if (req.method === 'HEAD' || !stat.size) return res.end();
+    if (req.method === 'HEAD') return res.end();
     const source = fs.createReadStream(target, { start, end });
     res.once('close', () => source.destroy());
     source.once('error', () => res.destroy());
@@ -333,7 +438,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   if (url.pathname === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(
       JSON.stringify({
         ok: true,
@@ -358,6 +463,7 @@ const server = http.createServer((req, res) => {
     return res.end('请在游戏中创建或加入房间。');
   }
   const route = ['/', '/index.html'].includes(url.pathname) ? '/game.html' : url.pathname;
+  if (route === '/game.html') return serveEntry(req, res);
   const file = files.get(route);
   if (file) return serveFile(req, res, file);
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -440,7 +546,7 @@ function sideOfRole(room, role) {
   if (role === 'guest2') return room.sides.guest2 || 0;
   return 0;
 }
-// 重连时只向玩家发送自己的候选牌与牌堆，观战席可以查看双方。
+// 给重连玩家保留对方的牌堆张数，隐藏对方的候选牌、牌堆明细和出牌选择。
 function scrubSide(view, side) {
   if (!view || typeof view !== 'object') return view;
   const out = Object.assign({}, view);
@@ -484,7 +590,7 @@ function scheduleHostAbsence(room) {
       closeRoom(r, '房主未能重连，请重新创建或加入房间');
       return;
     }
-    // 接管时保留双方原有阵营和重连凭证，避免恢复后看到对方的手牌。
+    // 接管时保留双方原有阵营和重连凭证，确保重连后仍按原阵营显示候选牌。
     const newHostSide = r.sides[heirRole];
     const otherRole = r.hostSpectator ? (heirRole === 'guest' ? 'guest2' : 'guest') : 'host';
     const guest = r[otherRole],
@@ -548,7 +654,7 @@ function detach(ws) {
   const waiting = room.waiting.delete(role);
   room[role] = room.tokens[role] = null;
   ws.netRoom = ws.netRole = ws.netToken = null;
-  // 普通观战者退出，或玩家在开局前退出，只释放自己的席位。
+  // 房主退出或对局中的玩家退出时关闭房间。其余情况只释放该席位。
   if (role === 'host' || (room.snapshot && isPlayerRole(role))) {
     closeRoom(room, role === 'host' ? '房主已退出，房间已关闭' : '玩家已退出，房间已关闭');
   } else {
@@ -652,7 +758,7 @@ function handle(ws, raw) {
       if (!validRoomCode(code))
         return send(ws, { t: 'error', code: 'BAD_ROOM', msg: '请输入 ' + ROOM_LEN + ' 位数字房号' });
       const room = rooms.get(code);
-      if (!room) return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对房号' });
+      if (!room) return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对 4 位房号' });
 
       if (!isOpen(room.host) && !room.snapshot)
         return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主正在重连，请稍后再加入' });
@@ -948,7 +1054,7 @@ setInterval(() => {
 
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE')
-    console.error(`端口 ${PORT} 已被占用：换一个端口（PORT=8888 npm start）或先停掉占用进程。`);
+    console.error(`端口 ${PORT} 已被占用。请先关闭占用端口的服务，或修改 PORT 后重试。`);
   else console.error('服务启动失败：', err.message);
   process.exit(1);
 });
