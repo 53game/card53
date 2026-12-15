@@ -7,13 +7,17 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const ROOM_LEN = 4;
-function loadRules() {
-  const html = fs.readFileSync(path.join(__dirname, 'game.html'), 'utf8');
+function readGame() {
+  return fs.readFileSync(path.join(__dirname, 'game.html'), 'utf8');
+}
+function loadRules(html) {
   const match = html.match(/<script type="application\/json" id="gameData">([\s\S]*?)<\/script>/);
   if (!match) throw new Error('无法读取游戏配置');
   return JSON.parse(match[1]);
 }
-const rules = loadRules();
+const checking = process.argv[2] === '--check';
+const page = checking ? readGame() : null;
+const rules = loadRules(page ?? readGame());
 const cardCosts = new Map(rules.CARD_POOL.map((c) => [c.id, c.cost]));
 function validDeck(deck, stars) {
   if (!Array.isArray(deck) || deck.length < 1 || deck.length > rules.DECK_SIZE) return false;
@@ -30,7 +34,7 @@ function validDeck(deck, stars) {
   }
   return cost <= rules.MAX_COST;
 }
-if (process.argv[2] === '--check') {
+if (checking) {
   const { Script } = require('node:vm');
   const assert = require('node:assert/strict');
   const pkg = require('./package.json');
@@ -41,7 +45,7 @@ if (process.argv[2] === '--check') {
   assert.equal(pkg.version, lock.version);
   for (const key of ['name', 'version', 'dependencies', 'engines']) assert.deepEqual(pkg[key], root[key]);
   assert.equal(pkg.dependencies.ws, lock.packages['node_modules/ws'].version);
-  const html = fs.readFileSync(path.join(__dirname, 'game.html'), 'utf8');
+  const html = page;
   const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (m) => m[1]);
   assert.ok(scripts.length, '缺少游戏脚本');
   for (const code of scripts) new Script(code);
@@ -110,48 +114,54 @@ if (process.argv[2] === '--check') {
   assert.ok(!validDeck(['c00'], { c00: 3 }));
   assert.equal(rules.WILD_RATE / rules.qualityNames.length, 0.125);
   assert.deepEqual([rules.SHARD_MIN, rules.SHARD_MAX, rules.OVERFLOW_RATE, rules.BUNDLE_SIZE], [5, 10, 5, 11]);
-  assert.equal(rules.gifts3.length, 5);
+  assert.deepEqual(rules.gifts3, [53, 1, 58, 42]);
+  assert.deepEqual(
+    rules.gifts3.map((id) => cards.find((card) => Number(card.id.slice(1)) === id)?.name),
+    ['小步兵', '神箭手', '岩石怪', '急救医']
+  );
   assert.ok(rules.gifts3.every((n) => ids.has(n)));
   assert.deepEqual(
     tiers.map((group) => group.length),
     [18, 15, 12, 8]
   );
   assert.deepEqual(new Set(tiers.flat()), ids, '品质与卡牌不匹配');
-  const chapters = rules.tales3;
+  const { chapters } = rules;
+  const heroes = ['徐慎军', '超哥', '丏'];
+  const seen = new Set(),
+    sets = new Set(),
+    cast = new Set();
   assert.equal(chapters.length, 20);
-  assert.equal(new Set(chapters.map((row) => row[0])).size, chapters.length);
-  for (const [title, intro, ending, formation, boss] of chapters) {
-    assert.ok(title && intro && ending && boss, '章节内容不完整');
-    assert.ok(formation.length === 6 && formation.every((id) => ids.has(id)), title + '敌阵异常');
-  }
-  const fronts = rules.fronts3,
-    sets = new Set();
-  assert.equal(fronts.length, chapters.length);
-  fronts.forEach(([title, scene, ending, hint, layouts], ch) => {
-    assert.ok(title && scene && ending && hint);
-    assert.equal(layouts.length, 10);
-    for (const shape of layouts) {
-      assert.match(shape, /^[0-5]{2,14}$/);
+  assert.equal(new Set(chapters.map((c) => c.title)).size, chapters.length);
+  for (const { title, intro, ending, midpoint, epilogue, army, hint, roster, stages } of chapters) {
+    assert.ok(title && intro && ending && midpoint && epilogue && army && hint, '章节内容不完整');
+    assert.ok(roster.length === 6 && roster.every((id) => ids.has(id)), title + '敌阵异常');
+    assert.equal(stages.length, 10);
+    assert.ok(stages.at(-1).layout.includes('5'));
+    for (const { title: name, before, after, dialogue, layout } of stages) {
+      assert.match(layout, /^[0-5]{2,14}$/);
       sets.add(
-        [...shape]
-          .map((n) => chapters[ch][3][n])
+        [...layout]
+          .map((n) => roster[n])
           .sort()
           .join(',')
       );
+      assert.ok(name && before && after && dialogue.length >= 2, title + '剧情不完整');
+      seen.add(before);
+      const speakers = new Set();
+      for (const [who, line] of dialogue) {
+        assert.ok(who && line && line.trim(), name + '缺少对白');
+        speakers.add(who);
+        cast.add(who);
+      }
+      assert.ok(speakers.size >= 2 && heroes.some((h) => speakers.has(h)), name + '缺少主角对话');
     }
-    assert.ok(layouts[9].includes('5'));
-  });
-  assert.equal(sets.size, 200, '敌军阵容重复');
-  assert.equal(new Set(rules.gifts3).size, 5);
-  const scenes = rules.stageScenes;
-  assert.equal(scenes.length, chapters.length);
-  for (const [index, chapter] of scenes.entries()) {
-    assert.equal(chapter.length, 10);
-    assert.equal(chapter[9][0], chapters[index][4]);
-    assert.ok(chapter.every(([title, line]) => title && line));
   }
-  assert.equal(new Set(scenes.flat().map((row) => row[1])).size, 200);
-  assert.equal(chapters.at(-1)[4], '张书军');
+  assert.equal(sets.size, 200, '敌军阵容重复');
+  assert.equal(seen.size, 200, '关卡剧情重复');
+  for (const name of [...heroes, '张书军']) assert.ok(cast.has(name));
+  const final = chapters.at(-1).stages.at(-1);
+  assert.equal(final.title, '张书军');
+  for (const name of [...heroes, final.title]) assert.ok(final.dialogue.some(([who]) => who === name));
   assert.deepEqual(rules.QUEST_REWARDS, [20000, 50000, 100000]);
   assert.deepEqual(rules.DUEL_REWARDS, [10000, 5000, 2000]);
   assert.equal(
@@ -159,7 +169,7 @@ if (process.argv[2] === '--check') {
     50000
   );
   console.log(
-    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章剧情和 200 套敌阵、奖励、脚本、音乐和依赖配置。'
+    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章、200 关的对话和敌阵、奖励、脚本、音乐和依赖配置。'
   );
   process.exit(0);
 }
@@ -201,7 +211,7 @@ function serveFile(req, res, [file, type]) {
       return res.end('文件读取失败，请检查游戏文件是否完整。');
     }
     const music = type === 'audio/mpeg';
-    const etag = '"' + stat.size + '-' + Math.trunc(stat.mtimeMs) + '"';
+    const etag = `"${gameVersion}-${stat.size}-${Math.trunc(stat.mtimeMs)}"`;
     const headers = {
       'Content-Type': type,
       'X-Content-Type-Options': 'nosniff',
@@ -217,7 +227,7 @@ function serveFile(req, res, [file, type]) {
       status = 200;
     if (music) {
       headers['Accept-Ranges'] = 'bytes';
-      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      const range = req.method === 'GET' && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
       if (range && (range[1] || range[2]) && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
         if (range[1]) {
           start = Number(range[1]);
@@ -272,7 +282,7 @@ const server = http.createServer((req, res) => {
 
   if (url.pathname === '/ws') {
     res.writeHead(426, { 'Content-Type': 'text/plain; charset=utf-8' });
-    return res.end('这里是 WebSocket 通道，请回到游戏页面创建或加入房间');
+    return res.end('请在游戏中创建或加入房间。');
   }
   const route = ['/', '/index.html'].includes(url.pathname) ? '/game.html' : url.pathname;
   const file = files.get(route);
@@ -409,7 +419,7 @@ function scheduleHostAbsence(room) {
         if (isOpen(other) && other !== heir) send(other, { t: 'peer', on: false, gone: true });
       }
       send(heir, { t: 'peer', on: false, gone: true });
-      console.log(`[room ${code}] 房主未返回且尚未开局 · 已提示玩家重新创建房间`);
+      console.log(`[room ${code}] 房主未返回，已提示重新建房`);
       return;
     }
     const newHostSide = r.sides[heirRole],
