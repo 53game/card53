@@ -156,6 +156,17 @@ if (checking) {
       assert.ok(speakers.size >= 2 && heroes.some((h) => speakers.has(h)), name + '缺少主角对话');
     }
   }
+  const scenes = chapters.flatMap((c) => c.stages);
+  const leads = new Set();
+  scenes.forEach(({ lead }, index) => {
+    if (!lead) return;
+    const [ch, stage] = lead.end.split('-').map(Number);
+    const target = (ch - 1) * 10 + stage - 1;
+    assert.ok(lead.title && lead.question && lead.answer && !leads.has(lead.title), '调查簿条目重复或缺失');
+    assert.ok(chapters[ch - 1]?.stages[stage - 1] && target > index, lead.title + ' 线索顺序有误');
+    leads.add(lead.title);
+  });
+  assert.equal(leads.size, 20, '调查簿缺少线索');
   assert.equal(sets.size, 200, '敌军阵容重复');
   assert.equal(seen.size, 200, '关卡剧情重复');
   for (const name of [...heroes, '张书军']) assert.ok(cast.has(name));
@@ -163,13 +174,34 @@ if (checking) {
   assert.equal(final.title, '张书军');
   for (const name of [...heroes, final.title]) assert.ok(final.dialogue.some(([who]) => who === name));
   assert.deepEqual(rules.QUEST_REWARDS, [20000, 50000, 100000]);
+  assert.deepEqual(rules.STAR_CHAPTERS, [1, 6, 11, 16]);
+  assert.equal(rules.FIRST_WIN_BONUS, 20000);
+  assert.equal(rules.signValues3.length, 7);
+  assert.ok(rules.signValues3.every((v) => Number.isSafeInteger(v) && v > 0));
+  assert.equal(rules.DECK_SLOTS, 5);
+  assert.equal(rules.DRAW_PRICE, 10000);
+  assert.equal(rules.REPLAY_DIVISOR, 5);
+  assert.equal(rules.OVERFLOW_RATE, 5);
+  assert.equal(rules.LESSON_REWARD, 50000);
+  assert.deepEqual(rules.needs3, [10, 20, 50, 100]);
+  const uiIds = [...html.matchAll(/\bid="([A-Za-z][\w-]*)"/g)].map((m) => m[1]);
+  const staticIds = [
+    ...html
+      .split('<body>')[1]
+      .split('<script type="application/json"')[0]
+      .matchAll(/\bid="([A-Za-z][\w-]*)"/g)
+  ].map((m) => m[1]);
+  assert.equal(staticIds.length, new Set(staticIds).size, '界面元素编号重复');
+  for (const id of ['duelRanks3', 'duelInfo3', 'portal3', 'file3', 'draftPlayerTag', 'signBtn3'])
+    assert.ok(uiIds.includes(id), id);
+
   assert.deepEqual(rules.DUEL_REWARDS, [10000, 5000, 2000]);
   assert.equal(
     rules.signValues3.reduce((a, b) => a + b, 0),
     50000
   );
   console.log(
-    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章、200 关的对话、战况和敌阵、奖励、脚本、音乐和依赖配置。'
+    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章、200 关的对话、战况、敌阵及 20 条调查线索、人机星级及奖励、脚本、音乐和依赖配置。'
   );
   process.exit(0);
 }
@@ -373,27 +405,17 @@ function scrubSide(view, side) {
   const key = 'p' + opponent;
   const player = view[key];
   if (Array.isArray(player?.queue)) {
-    out[key] = { ...player, queue: Array(player.queue.length).fill(null) };
+    out[key] = { ...player, ranks: undefined, queue: Array(player.queue.length).fill(null) };
   }
   if (view.offers) out.offers = { ...view.offers, [opponent]: [] };
   if (view.deployPicks) out.deployPicks = { ...view.deployPicks, [opponent]: null };
-  return out;
-}
-function snapshotFor(room, role) {
-  const s = room && room.snapshot;
-  if (!s) return null;
-  if (role === 'host') return s;
-  const side = sideOfRole(room, role);
-  const out = Object.assign({}, s);
-  out.g = scrubSide(s.g, side);
-  out.view = scrubSide(s.view, side);
   return out;
 }
 const viewOf = (room, role) => {
   const s = room && room.snapshot;
   if (!s) return null;
   const side = sideOfRole(room, role);
-  const view = s.g || s.view;
+  const view = s.g;
   if (!view) return null;
   return {
     view: scrubSide(view, side),
@@ -422,25 +444,37 @@ function scheduleHostAbsence(room) {
       console.log(`[room ${code}] 房主未返回，已提示重新建房`);
       return;
     }
-    const newHostSide = r.sides[heirRole],
-      tk = r.tokens[heirRole];
-    const remainingRole = heirRole === 'guest' ? 'guest2' : 'guest';
-    const remainingSide = r.sides[remainingRole] || 0;
-    r.host = heir;
-    r[heirRole] = null;
-    r.sides = {
-      host: newHostSide,
-      guest: remainingRole === 'guest' ? remainingSide : 0,
-      guest2: remainingRole === 'guest2' ? remainingSide : 0
-    };
-    r.tokens.host = tk;
-    r.tokens[heirRole] = null;
+    const newHostSide = r.sides[heirRole];
+    const otherRole = r.hostSpectator ? (heirRole === 'guest' ? 'guest2' : 'guest') : 'host';
+    const guest = r[otherRole],
+      guestToken = r.tokens[otherRole];
+    const tk = r.tokens[heirRole];
     r.hostSpectator = false;
+    r.sides = { host: newHostSide, guest: 3 - newHostSide, guest2: 0 };
+    r.waiting.clear();
+    r.guest = guest;
+    r.guest2 = null;
+    r.tokens.guest = guestToken;
+    r.tokens.guest2 = null;
+    r.host = heir;
+    r.tokens.host = tk;
     heir.netRole = 'host';
-    heir.netToken = tk;
-    heir.netSeat = 0;
+    if (isOpen(guest)) guest.netRole = 'guest';
     send(heir, { t: 'promoted', room: code, role: 'host', side: newHostSide, token: tk, snapshot: r.snapshot });
+    if (isOpen(guest)) {
+      send(guest, {
+        ...roomRoster(r),
+        t: 'resumed',
+        role: 'guest',
+        side: r.sides.guest,
+        token: guestToken,
+        awaitingRole: false,
+        view: viewOf(r, 'guest')
+      });
+      send(guest, { t: 'peer', on: true });
+    }
     broadcastRoom(r);
+    send(heir, { t: 'peer', on: isOpen(guest), reconnecting: !isOpen(guest) });
     console.log(`[room ${code}] 房主未返回，房主权限已转给${sideName(newHostSide)}`);
   }, PROMOTE_GRACE);
   if (room.absenceTimer.unref) room.absenceTimer.unref();
@@ -593,8 +627,7 @@ function handle(ws, raw) {
           sides: room.sides,
           fullStars: room.fullStars,
           inGame: !!room.snapshot,
-          view: viewOf(room, existing),
-          snapshot: isPlayerRole(existing) ? snapshotFor(room, existing) : null,
+          ...(existing === 'host' ? { snapshot: room.snapshot } : { view: viewOf(room, existing) }),
           token: ws.netToken,
           already: true,
           hostSpectator: !!room.hostSpectator,
@@ -701,9 +734,13 @@ function handle(ws, raw) {
       const code = String(m.room || '').trim();
       if (!validRoomCode(code)) return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
       const room = rooms.get(code);
-      if (!ROLE_LIST.includes(m.role) || !room || !room.tokens[m.role] || room.tokens[m.role] !== m.token)
-        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
-      const role = m.role;
+      const role =
+        room &&
+        ROLE_LIST.includes(m.role) &&
+        typeof m.token === 'string' &&
+        m.token &&
+        ROLE_LIST.find((name) => room.tokens[name] === m.token);
+      if (!role) return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
       attach(ws, room, role, m.token);
       if (role === 'guest' || role === 'guest2') ensureHostAbsence(room);
       const side = sideOfRole(room, role);
@@ -718,8 +755,8 @@ function handle(ws, raw) {
         guest2Awaiting: room.waiting.has('guest2'),
         awaitingRole: room.waiting.has(role)
       };
-      if (room.snapshot) ack.snapshot = snapshotFor(room, role);
-      else ack.view = viewOf(room, role);
+      if (room.snapshot && role === 'host') ack.snapshot = room.snapshot;
+      else if (room.snapshot) ack.view = viewOf(room, role);
       send(ws, ack);
       const peer = peerOf(room, ws);
 
@@ -741,7 +778,7 @@ function handle(ws, raw) {
         touch(room);
         return;
       }
-      if (!m.data || typeof m.data !== 'object') return;
+      if (!m.data?.g || !['stable', 'resolve', 'ended'].includes(m.data.phase)) return;
       room.snapshot = m.data;
       touch(room);
       break;
