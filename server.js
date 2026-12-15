@@ -3,10 +3,33 @@
 'use strict';
 
 const http = require('http');
-const fs   = require('fs');
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const ROOM_LEN = 4;
+function loadRules() {
+  const html = fs.readFileSync(path.join(__dirname, 'game.html'), 'utf8');
+  const match = html.match(/<script type="application\/json" id="gameData">([\s\S]*?)<\/script>/);
+  if (!match) throw new Error('无法读取游戏配置');
+  return JSON.parse(match[1]);
+}
+const rules = loadRules();
+const cardCosts = new Map(rules.CARD_POOL.map((c) => [c.id, c.cost]));
+function validDeck(deck, stars) {
+  if (!Array.isArray(deck) || deck.length < 1 || deck.length > rules.DECK_SIZE) return false;
+  const counts = new Map();
+  let cost = 0;
+  for (const id of deck) {
+    if (!cardCosts.has(id)) return false;
+    const rank = stars?.[id];
+    if (!Number.isInteger(rank) || rank < 0 || rank > 3) return false;
+    const n = (counts.get(id) || 0) + 1;
+    if (n > rules.MAX_SAME_CARD) return false;
+    counts.set(id, n);
+    cost += cardCosts.get(id);
+  }
+  return cost <= rules.MAX_COST;
+}
 if (process.argv[2] === '--check') {
   const { Script } = require('node:vm');
   const assert = require('node:assert/strict');
@@ -19,73 +42,138 @@ if (process.argv[2] === '--check') {
   for (const key of ['name', 'version', 'dependencies', 'engines']) assert.deepEqual(pkg[key], root[key]);
   assert.equal(pkg.dependencies.ws, lock.packages['node_modules/ws'].version);
   const html = fs.readFileSync(path.join(__dirname, 'game.html'), 'utf8');
-  const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), m => m[1]);
+  const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (m) => m[1]);
   assert.ok(scripts.length, '缺少游戏脚本');
   for (const code of scripts) new Script(code);
   for (const track of ['audio/menu.mp3', 'audio/battle.mp3']) {
     assert.ok(html.includes('./' + track) && fs.statSync(path.join(__dirname, track)).size, track);
   }
-  const cards = Array.from(html.matchAll(/id:\s*'(c\d+)',\s*name:\s*'([^']+)'/g));
+  const cards = rules.CARD_POOL;
   assert.equal(cards.length, 53, '卡牌数量异常');
-  assert.equal(new Set(cards.map(m => m[1])).size, 53, '卡牌编号重复');
-  assert.equal(new Set(cards.map(m => m[2])).size, 53, '卡牌重名');
-  assert.ok(cards.every(m => Array.from(m[2]).length === 3), '卡名应为三个字');
-  const intro = JSON.parse(html.match(/const CARD_INTRO = (\{[\s\S]*?\});/)?.[1] || '{}');
-  assert.deepEqual(Object.keys(intro).sort(), cards.map(m => m[1]).sort(), '卡牌介绍与卡牌编号不匹配');
+  assert.equal(cardCosts.size, 53, '卡牌编号重复');
+  assert.equal(new Set(cards.map((c) => c.name)).size, 53, '卡牌重名');
+  const intro = rules.CARD_INTRO;
+  assert.deepEqual(Object.keys(intro).sort(), [...cardCosts.keys()].sort(), '卡牌介绍与卡牌编号不匹配');
   assert.equal(new Set(Object.values(intro)).size, cards.length, '卡牌介绍重复');
-  for (const [,id,name] of cards) {
+  for (const { id, name, atk, hp, cost } of cards) {
+    assert.match(id, /^c\d{2}$/);
+    assert.equal(Array.from(name).length, 3, '卡名应为三个字');
+    assert.ok([atk, hp, cost].every(Number.isInteger) && atk >= 0 && hp > 0 && cost > 0);
     assert.match(intro[id], /^[^。！？\n]+。$/u, name + '需要一句完整介绍');
   }
-  const definitions = Array.from(html.matchAll(/(S\d+):\s*\{\s*name:/g), m => m[1]);
+  const definitions = Array.from(html.matchAll(/(S\d+):\s*\{\s*name:/g), (m) => m[1]);
   const skills = new Set(definitions);
   assert.equal(definitions.length, skills.size, '技能编号重复');
   assert.equal(skills.size, 45, '技能数量异常');
-  for (const [,id] of html.matchAll(/\{s:'(S\d+)'/g)) assert.ok(skills.has(id), '未定义技能 ' + id);
-  const recipes = new Map(Array.from(html.matchAll(/^ (c\d+):'([0-9a-f]{6} [^']+)'/gm), m=>[m[1],m[2]]));
-  assert.equal(recipes.size,cards.length,'特效数量不匹配');
-  for(const [,id,details] of html.matchAll(/id:'(c\d+)', name:.*?skills:\[(.*?)\]/g)){
-    const recipe=recipes.get(id);
-    assert.ok(recipe,id+' 缺少普攻特效');
-    assert.deepEqual([...recipe.matchAll(/(S\d+):/g)].map(m=>m[1]).sort(),
-      [...details.matchAll(/s:'(S\d+)'/g)].map(m=>m[1]).sort(),id+' 技能特效不匹配');
+  const recipes = new Map(
+    Array.from(html.matchAll(/^\s*(c\d+):\s*'([0-9a-f]{6} [^']+)'/gm), (m) => [m[1], m[2]])
+  );
+  assert.equal(recipes.size, cards.length, '特效数量不匹配');
+  for (const { id, skills: abilities } of cards) {
+    const recipe = recipes.get(id);
+    assert.ok(recipe, id + ' 缺少普攻特效');
+    const expected = abilities.map((a) => a.s).sort();
+    for (const sid of expected) assert.ok(skills.has(sid), '未定义技能 ' + sid);
+    assert.deepEqual(
+      [...recipe.matchAll(/(S\d+):/g)].map((m) => m[1]).sort(),
+      expected,
+      id + ' 技能特效不匹配'
+    );
   }
-  const bank=html.match(/const SKILL_AUDIO = \{([\s\S]*?)\};/)?.[1] || '';
-  const soundIds = Array.from(bank.matchAll(/(S\d+):\[/g),m=>m[1]);
+  const bank = html.match(/const SKILL_AUDIO = \{([\s\S]*?)\};/)?.[1] || '';
+  const soundIds = Array.from(bank.matchAll(/(S\d+):\s*\[/g), (m) => m[1]);
   assert.equal(soundIds.length, skills.size, '技能音效数量异常');
-  assert.equal(html.match(/const NET_ROOM_LEN\s*=\s*(\d+)/)?.[1],String(ROOM_LEN),'房号长度不一致');
-  assert.deepEqual(new Set(soundIds),skills,'技能音效不完整');
-  const art = Array.from(html.matchAll(/\.plate-(c\d+)\{[^}]*?background-image:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)\}/g));
+  assert.equal(html.match(/const NET_ROOM_LEN\s*=\s*(\d+)/)?.[1], String(ROOM_LEN), '房号长度不一致');
+  assert.deepEqual(new Set(soundIds), skills, '技能音效不完整');
+  const art = Array.from(
+    html.matchAll(/\.plate-(c\d+)\{[^}]*?background-image:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)\}/g)
+  );
   const pictures = new Map(art.map(([, id, data]) => [id, data]));
   assert.equal(art.length, cards.length, '立绘数量异常');
   assert.equal(new Set(pictures.values()).size, cards.length, '立绘重复');
-  for (const [,id,name] of cards) {
+  for (const { id, name } of cards) {
     const image = Buffer.from(pictures.get(id) || '', 'base64');
-    assert.ok(image.length > 12 && image.toString('ascii', 8, 12) === 'WEBP' &&
-              image.readUInt32LE(4) + 8 === image.length, name + '立绘缺失或损坏');
+    assert.ok(
+      image.length > 12 &&
+        image.toString('ascii', 8, 12) === 'WEBP' &&
+        image.readUInt32LE(4) + 8 === image.length,
+      name + '立绘缺失或损坏'
+    );
   }
   assert.ok(html.includes('<title>' + pkg.description + '</title>'), '游戏名称不一致');
-  const tierText = html.split('const tiers3=new Map();')[1].split('].forEach((ids,t)')[0];
-  const groups = JSON.parse(tierText+']');
-  assert.deepEqual(groups.map(a=>a.length), [18,15,12,8]);
-  const allIds = new Set(cards.map(m=>Number(m[1].slice(1))));
-  assert.deepEqual(new Set(groups.flat()), allIds);
-  const chapters = html.split('const tales3=[')[1].split('];')[0];
-  const formations = [...chapters.matchAll(/\[([\d,]+)\]/g)].map(m=>m[1].split(',').map(Number));
-  assert.equal(formations.length,20);
-  for(const group of formations)assert.ok(group.length===6&&group.every(id=>allIds.has(id)));
-  console.log('检查通过。已核对 53 张卡牌及品质、立绘、45 个技能及音效、20 章敌阵、脚本、音乐和依赖配置。');
+  const tiers = rules.tierGroups;
+  const ids = new Set(cards.map((c) => Number(c.id.slice(1))));
+  const testId = cards[0].id;
+  assert.ok(validDeck([testId], { [testId]: 0 }));
+  assert.ok(!validDeck([testId], { [testId]: -1 }));
+  assert.ok(!validDeck(Array(rules.MAX_SAME_CARD + 1).fill(testId), { [testId]: 3 }));
+  assert.ok(!validDeck(['c00'], { c00: 3 }));
+  assert.equal(rules.WILD_RATE / rules.qualityNames.length, 0.125);
+  assert.deepEqual([rules.SHARD_MIN, rules.SHARD_MAX, rules.OVERFLOW_RATE, rules.BUNDLE_SIZE], [5, 10, 5, 11]);
+  assert.equal(rules.gifts3.length, 5);
+  assert.ok(rules.gifts3.every((n) => ids.has(n)));
+  assert.deepEqual(
+    tiers.map((group) => group.length),
+    [18, 15, 12, 8]
+  );
+  assert.deepEqual(new Set(tiers.flat()), ids, '品质与卡牌不匹配');
+  const chapters = rules.tales3;
+  assert.equal(chapters.length, 20);
+  assert.equal(new Set(chapters.map((row) => row[0])).size, chapters.length);
+  for (const [title, intro, ending, formation, boss] of chapters) {
+    assert.ok(title && intro && ending && boss, '章节内容不完整');
+    assert.ok(formation.length === 6 && formation.every((id) => ids.has(id)), title + '敌阵异常');
+  }
+  const fronts = rules.fronts3,
+    sets = new Set();
+  assert.equal(fronts.length, chapters.length);
+  fronts.forEach(([title, scene, ending, hint, layouts], ch) => {
+    assert.ok(title && scene && ending && hint);
+    assert.equal(layouts.length, 10);
+    for (const shape of layouts) {
+      assert.match(shape, /^[0-5]{2,14}$/);
+      sets.add(
+        [...shape]
+          .map((n) => chapters[ch][3][n])
+          .sort()
+          .join(',')
+      );
+    }
+    assert.ok(layouts[9].includes('5'));
+  });
+  assert.equal(sets.size, 200, '敌军阵容重复');
+  assert.equal(new Set(rules.gifts3).size, 5);
+  const scenes = rules.stageScenes;
+  assert.equal(scenes.length, chapters.length);
+  for (const [index, chapter] of scenes.entries()) {
+    assert.equal(chapter.length, 10);
+    assert.equal(chapter[9][0], chapters[index][4]);
+    assert.ok(chapter.every(([title, line]) => title && line));
+  }
+  assert.equal(new Set(scenes.flat().map((row) => row[1])).size, 200);
+  assert.equal(chapters.at(-1)[4], '张书军');
+  assert.deepEqual(rules.QUEST_REWARDS, [20000, 50000, 100000]);
+  assert.deepEqual(rules.DUEL_REWARDS, [10000, 5000, 2000]);
+  assert.equal(
+    rules.signValues3.reduce((a, b) => a + b, 0),
+    50000
+  );
+  console.log(
+    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章剧情和 200 套敌阵、奖励、脚本、音乐和依赖配置。'
+  );
   process.exit(0);
 }
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 47;
+const SERVICE_VERSION = 48;
+const { version: gameVersion, name: service } = require('./package.json');
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
-const ROOM_TTL    = 30 * 60 * 1000;
+const ROOM_TTL = 30 * 60 * 1000;
 const MAX_PAYLOAD = 1024 * 1024;
-const MAX_ROOMS   = 500;
-const MSG_RATE    = 240;
-const SNAP_RATE   = 600;
+const MAX_ROOMS = 500;
+const MSG_RATE = 240;
+const SNAP_RATE = 600;
 const rawGrace = Number(process.env.PROMOTE_GRACE_MS || 20000);
 const PROMOTE_GRACE = Number.isFinite(rawGrace) && rawGrace >= 1000 ? rawGrace : 20000;
 
@@ -93,9 +181,9 @@ const rooms = new Map();
 const PLAYER_ROLES = ['host', 'guest', 'guest2'];
 const SPEC_ROLES = ['spec1', 'spec2'];
 const ROLE_LIST = [...PLAYER_ROLES, ...SPEC_ROLES];
-const spectatorSeats = room => room.hostSpectator ? SPEC_ROLES.slice(0, 1) : SPEC_ROLES;
-const validRoomCode = code => code.length === ROOM_LEN && /^\d+$/.test(code);
-const ALLOWED_EMOJI = new Set(['😀','👍','🔥','😮','👏','🤔','😭','🎉']);
+const spectatorSeats = (room) => (room.hostSpectator ? SPEC_ROLES.slice(0, 1) : SPEC_ROLES);
+const validRoomCode = (code) => code.length === ROOM_LEN && /^\d+$/.test(code);
+const ALLOWED_EMOJI = new Set(['😀', '👍', '🔥', '😮', '👏', '🤔', '😭', '🎉']);
 const MSG_TOKEN_INVALID = '重连失败，请重新创建或加入房间';
 
 const files = new Map([
@@ -109,60 +197,78 @@ function serveFile(req, res, [file, type]) {
   fs.stat(target, (err, stat) => {
     if (res.destroyed) return;
     if (err || !stat.isFile()) {
-      res.writeHead(err && err.code !== 'ENOENT' ? 500 : 404, { 'Content-Type':'text/plain; charset=utf-8' });
+      res.writeHead(err && err.code !== 'ENOENT' ? 500 : 404, { 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('文件读取失败，请检查游戏文件是否完整。');
     }
     const music = type === 'audio/mpeg';
     const etag = '"' + stat.size + '-' + Math.trunc(stat.mtimeMs) + '"';
     const headers = {
-      'Content-Type':type, 'X-Content-Type-Options':'nosniff',
-      'Cache-Control':music ? 'public, max-age=86400' : 'no-cache', ETag:etag
+      'Content-Type': type,
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': music ? 'public, max-age=86400' : 'no-cache',
+      ETag: etag
     };
     if (req.headers['if-none-match'] === etag) {
-      res.writeHead(304,headers);
+      res.writeHead(304, headers);
       return res.end();
     }
-    let start=0, end=stat.size-1, status=200;
+    let start = 0,
+      end = stat.size - 1,
+      status = 200;
     if (music) {
-      headers['Accept-Ranges']='bytes';
-      const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
-      if (range && (!req.headers['if-range'] || req.headers['if-range']===etag)) {
+      headers['Accept-Ranges'] = 'bytes';
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (range && (range[1] || range[2]) && (!req.headers['if-range'] || req.headers['if-range'] === etag)) {
         if (range[1]) {
-          start=Number(range[1]);
-          if (range[2]) end=Math.min(end,Number(range[2]));
-        } else start=Math.max(0,stat.size-Number(range[2]));
-        if (start>end) {
-          res.writeHead(416,{'Content-Range':'bytes */'+stat.size});
+          start = Number(range[1]);
+          if (range[2]) end = Math.min(end, Number(range[2]));
+        } else start = Math.max(0, stat.size - Number(range[2]));
+        if (start > end) {
+          res.writeHead(416, { 'Content-Range': 'bytes */' + stat.size });
           return res.end();
         }
-        status=206;
-        headers['Content-Range']=`bytes ${start}-${end}/${stat.size}`;
+        status = 206;
+        headers['Content-Range'] = `bytes ${start}-${end}/${stat.size}`;
       }
     }
-    headers['Content-Length']=end-start+1;
-    res.writeHead(status,headers);
-    if (req.method==='HEAD' || !stat.size) return res.end();
-    const source=fs.createReadStream(target,{start,end});
-    res.once('close',()=>source.destroy());
-    source.once('error',()=>res.destroy());
+    headers['Content-Length'] = end - start + 1;
+    res.writeHead(status, headers);
+    if (req.method === 'HEAD' || !stat.size) return res.end();
+    const source = fs.createReadStream(target, { start, end });
+    res.once('close', () => source.destroy());
+    source.once('error', () => res.destroy());
     source.pipe(res);
   });
 }
 
 const server = http.createServer((req, res) => {
   let url;
-  try { url = new URL(req.url, 'http://localhost'); }
-  catch (_) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('请求无效'); }
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch (_) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('请求无效');
+  }
   if (url.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    return res.end(JSON.stringify({
-      ok: true, service: '53-auto-card-online', version: SERVICE_VERSION,
-      roomLen: ROOM_LEN, rooms: rooms.size,
-      promoteGraceMs: PROMOTE_GRACE, uptime: Math.round(process.uptime())
-    }));
+    return res.end(
+      JSON.stringify({
+        ok: true,
+        service,
+        gameVersion,
+        version: SERVICE_VERSION,
+        roomLen: ROOM_LEN,
+        rooms: rooms.size,
+        promoteGraceMs: PROMOTE_GRACE,
+        uptime: Math.round(process.uptime())
+      })
+    );
   }
 
-  if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
+  if (url.pathname === '/favicon.ico') {
+    res.writeHead(204);
+    return res.end();
+  }
 
   if (url.pathname === '/ws') {
     res.writeHead(426, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -170,8 +276,8 @@ const server = http.createServer((req, res) => {
   }
   const route = ['/', '/index.html'].includes(url.pathname) ? '/game.html' : url.pathname;
   const file = files.get(route);
-  if (file && !['GET','HEAD'].includes(req.method)) {
-    res.writeHead(405,{ Allow:'GET, HEAD' });
+  if (file && !['GET', 'HEAD'].includes(req.method)) {
+    res.writeHead(405, { Allow: 'GET, HEAD' });
     return res.end();
   }
   if (file) return serveFile(req, res, file);
@@ -183,37 +289,46 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_PAYLOAD }
 
 const send = (ws, obj) => {
   if (ws && ws.readyState === WebSocket.OPEN) {
-    try { ws.send(JSON.stringify(obj)); } catch (_) {}
+    try {
+      ws.send(JSON.stringify(obj));
+    } catch (_) {}
   }
 };
 const token = () => crypto.randomBytes(9).toString('hex');
-const isPlayerRole = role => PLAYER_ROLES.includes(role);
-const isSpecRole = role => SPEC_ROLES.includes(role);
-const peerOf = (room, ws) => ws.netRole === 'host' ? (room.guest || room.guest2) : (ws.netRole === 'guest' || ws.netRole === 'guest2') ? room.host : null;
-const isOpen = ws => !!(ws && ws.readyState === WebSocket.OPEN);
-const roleOf = (room, ws) => ROLE_LIST.find(r => room && room[r] === ws) || null;
-const roleNames = { host:'房主', guest:'对局席 1', guest2:'对局席 2', spec1:'观战席 1', spec2:'观战席 2' };
-const roleName = role => roleNames[role] || String(role);
-const sideName = side => side === 1 ? '蓝方' : side === 2 ? '红方' : '观战';
-const connsOf = room => ROLE_LIST.map(r => room[r]).filter(isOpen);
-const specSeatOf = role => SPEC_ROLES.indexOf(role) + 1;
+const isPlayerRole = (role) => PLAYER_ROLES.includes(role);
+const isSpecRole = (role) => SPEC_ROLES.includes(role);
+const peerOf = (room, ws) =>
+  ws.netRole === 'host'
+    ? room.guest || room.guest2
+    : ws.netRole === 'guest' || ws.netRole === 'guest2'
+      ? room.host
+      : null;
+const isOpen = (ws) => !!(ws && ws.readyState === WebSocket.OPEN);
+const roleOf = (room, ws) => ROLE_LIST.find((r) => room && room[r] === ws) || null;
+const roleNames = { host: '房主', guest: '对局席 1', guest2: '对局席 2', spec1: '观战席 1', spec2: '观战席 2' };
+const roleName = (role) => roleNames[role] || String(role);
+const sideName = (side) => (side === 1 ? '蓝方' : side === 2 ? '红方' : '观战');
+const connsOf = (room) => ROLE_LIST.map((r) => room[r]).filter(isOpen);
+const specSeatOf = (role) => SPEC_ROLES.indexOf(role) + 1;
 function setWaitingForRole(room, role, value) {
   if (value) room.waiting.add(role);
   else room.waiting.delete(role);
 }
-function roomRoster(room){
+function roomRoster(room) {
   return {
-    t:'room', room:room.code,
-    players:{ host:isOpen(room.host), guest:isOpen(room.guest), guest2:isOpen(room.guest2) },
-    specs:{ spec1:isOpen(room.spec1), spec2:isOpen(room.spec2) },
-    sides:room.sides,
-    hostSpectator:!!room.hostSpectator
+    t: 'room',
+    room: room.code,
+    players: { host: isOpen(room.host), guest: isOpen(room.guest), guest2: isOpen(room.guest2) },
+    specs: { spec1: isOpen(room.spec1), spec2: isOpen(room.spec2) },
+    sides: room.sides,
+    fullStars: room.fullStars,
+    hostSpectator: !!room.hostSpectator
   };
 }
-function broadcastRoom(room){
-  if(!room) return;
+function broadcastRoom(room) {
+  if (!room) return;
   const msg = roomRoster(room);
-  for(const ws of connsOf(room)) send(ws, msg);
+  for (const ws of connsOf(room)) send(ws, msg);
 }
 
 function newCode() {
@@ -223,36 +338,41 @@ function newCode() {
   }
   return null;
 }
-const touch = room => { if (room) room.last = Date.now(); };
-const clearAbsence = room => {
-  if (room && room.absenceTimer) { clearTimeout(room.absenceTimer); room.absenceTimer = null; }
+const touch = (room) => {
+  if (room) room.last = Date.now();
+};
+const clearAbsence = (room) => {
+  if (room && room.absenceTimer) {
+    clearTimeout(room.absenceTimer);
+    room.absenceTimer = null;
+  }
 };
 
-function sideOfRole(room, role){
-  if(!room || !role) return 0;
-  if(role === 'host') return room.hostSpectator ? 0 : (room.sides.host || 0);
-  if(role === 'guest') return room.sides.guest || 0;
-  if(role === 'guest2') return room.sides.guest2 || 0;
+function sideOfRole(room, role) {
+  if (!room || !role) return 0;
+  if (role === 'host') return room.hostSpectator ? 0 : room.sides.host || 0;
+  if (role === 'guest') return room.sides.guest || 0;
+  if (role === 'guest2') return room.sides.guest2 || 0;
   return 0;
 }
-function scrubSide(view, side){
-  if(!view || typeof view !== 'object') return view;
+function scrubSide(view, side) {
+  if (!view || typeof view !== 'object') return view;
   const out = Object.assign({}, view);
-  if(side === 0) return out;
+  if (side === 0) return out;
   const opponent = side === 1 ? 2 : 1;
   const key = 'p' + opponent;
   const player = view[key];
-  if(Array.isArray(player?.queue)){
+  if (Array.isArray(player?.queue)) {
     out[key] = { ...player, queue: Array(player.queue.length).fill(null) };
   }
-  if(view.offers) out.offers = { ...view.offers, [opponent]: [] };
-  if(view.deployPicks) out.deployPicks = { ...view.deployPicks, [opponent]: null };
+  if (view.offers) out.offers = { ...view.offers, [opponent]: [] };
+  if (view.deployPicks) out.deployPicks = { ...view.deployPicks, [opponent]: null };
   return out;
 }
-function snapshotFor(room, role){
+function snapshotFor(room, role) {
   const s = room && room.snapshot;
-  if(!s) return null;
-  if(role === 'host') return s;
+  if (!s) return null;
+  if (role === 'host') return s;
   const side = sideOfRole(room, role);
   const out = Object.assign({}, s);
   out.g = scrubSide(s.g, side);
@@ -261,11 +381,16 @@ function snapshotFor(room, role){
 }
 const viewOf = (room, role) => {
   const s = room && room.snapshot;
-  if(!s) return null;
+  if (!s) return null;
   const side = sideOfRole(room, role);
   const view = s.g || s.view;
-  if(!view) return null;
-  return { view:scrubSide(view, side), log:s.log || [], state:s.state || 'playing', result:s.result || null };
+  if (!view) return null;
+  return {
+    view: scrubSide(view, side),
+    log: s.log || [],
+    state: s.state || 'playing',
+    result: s.result || null
+  };
 };
 
 function scheduleHostAbsence(room) {
@@ -275,7 +400,7 @@ function scheduleHostAbsence(room) {
     const r = rooms.get(code);
     clearAbsence(r);
     if (!r || r.host) return;
-    const heirRole = isOpen(r.guest) ? 'guest' : (isOpen(r.guest2) ? 'guest2' : null);
+    const heirRole = isOpen(r.guest) ? 'guest' : isOpen(r.guest2) ? 'guest2' : null;
     if (!heirRole) return;
     const heir = r[heirRole];
     if (!r.snapshot) {
@@ -287,18 +412,24 @@ function scheduleHostAbsence(room) {
       console.log(`[room ${code}] 房主未返回且尚未开局 · 已提示玩家重新创建房间`);
       return;
     }
-    const newHostSide = r.sides[heirRole], tk = r.tokens[heirRole];
+    const newHostSide = r.sides[heirRole],
+      tk = r.tokens[heirRole];
     const remainingRole = heirRole === 'guest' ? 'guest2' : 'guest';
     const remainingSide = r.sides[remainingRole] || 0;
-    r.host = heir; r[heirRole] = null;
-    r.sides = { host: newHostSide,
-                guest: remainingRole === 'guest' ? remainingSide : 0,
-                guest2: remainingRole === 'guest2' ? remainingSide : 0 };
-    r.tokens.host = tk; r.tokens[heirRole] = null;
+    r.host = heir;
+    r[heirRole] = null;
+    r.sides = {
+      host: newHostSide,
+      guest: remainingRole === 'guest' ? remainingSide : 0,
+      guest2: remainingRole === 'guest2' ? remainingSide : 0
+    };
+    r.tokens.host = tk;
+    r.tokens[heirRole] = null;
     r.hostSpectator = false;
-    heir.netRole = 'host'; heir.netToken = tk; heir.netSeat = 0;
-    send(heir, { t: 'promoted', room: code, role: 'host', side: newHostSide,
-                  token: tk, snapshot: r.snapshot });
+    heir.netRole = 'host';
+    heir.netToken = tk;
+    heir.netSeat = 0;
+    send(heir, { t: 'promoted', room: code, role: 'host', side: newHostSide, token: tk, snapshot: r.snapshot });
     broadcastRoom(r);
     console.log(`[room ${code}] 房主未返回，房主权限已转给${sideName(newHostSide)}`);
   }, PROMOTE_GRACE);
@@ -306,8 +437,13 @@ function scheduleHostAbsence(room) {
 }
 
 function ensureHostAbsence(room) {
-  if (room && !room.host && (room.guest || room.guest2) &&
-      (isOpen(room.guest) || isOpen(room.guest2)) && !room.absenceTimer)
+  if (
+    room &&
+    !room.host &&
+    (room.guest || room.guest2) &&
+    (isOpen(room.guest) || isOpen(room.guest2)) &&
+    !room.absenceTimer
+  )
     scheduleHostAbsence(room);
 }
 
@@ -331,15 +467,19 @@ function detach(ws) {
   const live = connsOf(old).length;
   if (!live) rooms.delete(old.code);
   console.log(`[room ${old.code}] ${roleName(role)} 主动离开`);
-  ws.netRoom = null; ws.netRole = null; ws.netToken = null; ws.netSeat = 0;
+  ws.netRoom = null;
+  ws.netRole = null;
+  ws.netToken = null;
+  ws.netSeat = 0;
 }
 
 function attach(ws, room, role, tk) {
   const prev = room[role];
   if (prev && prev !== ws && prev.readyState === WebSocket.OPEN) {
-
     send(prev, { t: 'replaced' });
-    try { prev.close(); } catch (_) {}
+    try {
+      prev.close();
+    } catch (_) {}
   }
   if (role === 'host') clearAbsence(room);
   room[role] = ws;
@@ -353,45 +493,72 @@ function attach(ws, room, role, tk) {
 
 function handle(ws, raw) {
   let m;
-  try { m = JSON.parse(String(raw)); } catch (_) { return; }
+  try {
+    m = JSON.parse(String(raw));
+  } catch (_) {
+    return;
+  }
   if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
 
   const now = Date.now();
   if (!ws.rateAt || now - ws.rateAt > 60000) {
-    ws.rateAt = now; ws.rateCount = 0; ws.snapCount = 0;
+    ws.rateAt = now;
+    ws.rateCount = 0;
+    ws.snapCount = 0;
   }
 
-  if (m.t === 'snapshot') { if (++ws.snapCount > SNAP_RATE) return; }
-  else if (++ws.rateCount > MSG_RATE) return;
+  if (m.t === 'snapshot') {
+    if (++ws.snapCount > SNAP_RATE) return;
+  } else if (++ws.rateCount > MSG_RATE) return;
 
   switch (m.t) {
     case 'create': {
       const own = rooms.get(ws.netRoom);
-      const otherLive = own && connsOf(own).some(x => x !== ws);
+      const otherLive = own && connsOf(own).some((x) => x !== ws);
       const selfOnly = own && own[ws.netRole] === ws && !otherLive;
       if (rooms.size - (selfOnly ? 1 : 0) >= MAX_ROOMS)
         return send(ws, { t: 'error', code: 'ROOM_FULL', msg: '房间数已达上限，请稍后重试' });
       const code = newCode();
-      if (!code)
-        return send(ws, { t: 'error', code: 'NO_CODE', msg: '暂无可用房号，请稍后重试' });
+      if (!code) return send(ws, { t: 'error', code: 'NO_CODE', msg: '暂无可用房号，请稍后重试' });
       detach(ws);
 
       const hostSpectator = m.side === 0;
-      const hostSide = hostSpectator ? 0 : (m.side === 2 ? 2 : 1);
+      const hostSide = hostSpectator ? 0 : m.side === 2 ? 2 : 1;
       const sides = hostSpectator
         ? { host: 0, guest: 1, guest2: 2 }
         : { host: hostSide, guest: 3 - hostSide, guest2: 0 };
-      const room = { code, host: null, guest: null, guest2: null, spec1: null, spec2: null,
-                     tokens: { host: null, guest: null, guest2: null, spec1: null, spec2: null },
-                     sides, hostSpectator,
-                     waiting: new Set(),
-                     snapshot: null, absenceTimer: null, last: now };
+      const room = {
+        code,
+        host: null,
+        guest: null,
+        guest2: null,
+        spec1: null,
+        spec2: null,
+        tokens: { host: null, guest: null, guest2: null, spec1: null, spec2: null },
+        sides,
+        hostSpectator,
+        fullStars: m.fullStars === true,
+        waiting: new Set(),
+        snapshot: null,
+        absenceTimer: null,
+        last: now
+      };
       rooms.set(code, room);
       attach(ws, room, 'host', token());
-      send(ws, { t: 'created', room: code, role: 'host', side: hostSide,
-                spectator: hostSpectator, sides, token: ws.netToken });
+      send(ws, {
+        t: 'created',
+        room: code,
+        role: 'host',
+        side: hostSide,
+        spectator: hostSpectator,
+        fullStars: room.fullStars,
+        sides,
+        token: ws.netToken
+      });
       broadcastRoom(room);
-      console.log(`[room ${code}] 创建 · ${hostSpectator ? '房主观战' : '房主 · ' + sideName(hostSide)} · ${hostSpectator ? '2 个对局席开放' : '观战席 2'}`);
+      console.log(
+        `[room ${code}] 创建 · ${hostSpectator ? '房主观战' : '房主 · ' + sideName(hostSide)} · ${hostSpectator ? '2 个对局席开放' : '观战席 2'}`
+      );
       break;
     }
     case 'join': {
@@ -399,22 +566,30 @@ function handle(ws, raw) {
       if (!validRoomCode(code))
         return send(ws, { t: 'error', code: 'BAD_ROOM', msg: '请输入 ' + ROOM_LEN + ' 位数字房号' });
       const room = rooms.get(code);
-      if (!room)
-        return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对房号' });
+      if (!room) return send(ws, { t: 'error', code: 'ROOM_NOT_FOUND', msg: '房间不存在，请核对房号' });
 
-      if (room.host === ws)
-        return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '你已在此房间' });
+      if (room.host === ws) return send(ws, { t: 'error', code: 'SELF_JOIN', msg: '你已在此房间' });
 
       const existing = roleOf(room, ws);
       if (existing) {
         const side = sideOfRole(room, existing);
         const awaitingRole = room.waiting.has(existing);
-        send(ws, { t: 'joined', room: code, role: existing, seat: specSeatOf(existing), side,
-                  sides: room.sides,
-                  inGame: !!room.snapshot, view: viewOf(room, existing),
-                  snapshot: isPlayerRole(existing) ? snapshotFor(room, existing) : null,
-                  token: ws.netToken, already: true,
-                  hostSpectator: !!room.hostSpectator, awaitingRole });
+        send(ws, {
+          t: 'joined',
+          room: code,
+          role: existing,
+          seat: specSeatOf(existing),
+          side,
+          sides: room.sides,
+          fullStars: room.fullStars,
+          inGame: !!room.snapshot,
+          view: viewOf(room, existing),
+          snapshot: isPlayerRole(existing) ? snapshotFor(room, existing) : null,
+          token: ws.netToken,
+          already: true,
+          hostSpectator: !!room.hostSpectator,
+          awaitingRole
+        });
         if (existing === 'guest' || existing === 'guest2') {
           const hp = isOpen(room.host);
           send(ws, { t: 'peer', on: hp });
@@ -431,19 +606,28 @@ function handle(ws, raw) {
           else if (!isOpen(room.guest2)) role = 'guest2';
         } else if (isOpen(room.host) && !isOpen(room.guest)) role = 'guest';
       }
-      if (!role) role = spectatorSeats(room).find(r => !isOpen(room[r]));
-      if (!role)
-        return send(ws, { t: 'error', code: 'ROOM_FULL', msg: '房间已满，请加入其他房间' });
+      if (!role) role = spectatorSeats(room).find((r) => !isOpen(room[r]));
+      if (!role) return send(ws, { t: 'error', code: 'ROOM_FULL', msg: '房间已满，请加入其他房间' });
       detach(ws);
       attach(ws, room, role, token());
       const awaitingRole = !m.spectate && !room.snapshot && !room.hostSpectator;
       setWaitingForRole(room, role, awaitingRole);
       const side = sideOfRole(room, role);
-      send(ws, { t: 'joined', room: code, role, seat: specSeatOf(role), side,
-                  sides: room.sides,
-                  inGame: !!room.snapshot, view: viewOf(room, role), token: ws.netToken,
-                  hostSpectator: !!room.hostSpectator,
-                  awaitingRole, movedToSpec: !m.spectate && role !== 'guest' && role !== 'guest2' });
+      send(ws, {
+        t: 'joined',
+        room: code,
+        role,
+        seat: specSeatOf(role),
+        side,
+        sides: room.sides,
+        fullStars: room.fullStars,
+        inGame: !!room.snapshot,
+        view: viewOf(room, role),
+        token: ws.netToken,
+        hostSpectator: !!room.hostSpectator,
+        awaitingRole,
+        movedToSpec: !m.spectate && role !== 'guest' && role !== 'guest2'
+      });
 
       if (role === 'guest' || role === 'guest2') {
         const hp = isOpen(room.host);
@@ -460,20 +644,20 @@ function handle(ws, raw) {
       if (!room || room[ws.netRole] !== ws) return;
       if (ws.netRole === 'host')
         return send(ws, { t: 'error', code: 'HOST_ROLE_LOCKED', msg: '房主不能更换身份' });
-      if (room.snapshot)
-        return send(ws, { t: 'error', code: 'ROLE_LOCKED', msg: '对局已开始，不能更换身份' });
+      if (room.snapshot) return send(ws, { t: 'error', code: 'ROLE_LOCKED', msg: '对局已开始，不能更换身份' });
       let target = null;
       const specPool = spectatorSeats(room);
       if (m.role === 'guest') target = 'guest';
       else if (m.role === 'guest2' && room.hostSpectator) target = 'guest2';
       else if (m.role === 'spec' || m.role === 'spectate')
-        target = specPool.find(r => !isOpen(room[r]) || room[r] === ws) || null;
+        target = specPool.find((r) => !isOpen(room[r]) || room[r] === ws) || null;
       else if (specPool.includes(m.role)) target = m.role;
       if (!target || (target !== ws.netRole && isOpen(room[target])))
         return send(ws, { t: 'error', code: 'ROLE_TAKEN', msg: '该席位已被占用，请选择其他席位' });
       if ((target === 'guest' || target === 'guest2') && !isOpen(room.host))
         return send(ws, { t: 'error', code: 'HOST_OFFLINE', msg: '房主已离线，请等待重连' });
-      const oldRole = ws.netRole, tk = ws.netToken;
+      const oldRole = ws.netRole,
+        tk = ws.netToken;
       if (target !== oldRole) {
         room[oldRole] = null;
         room.tokens[oldRole] = null;
@@ -488,17 +672,24 @@ function handle(ws, raw) {
       if ((target === 'guest' || target === 'guest2') && isOpen(room.host))
         send(room.host, { t: 'peer', on: true });
       const side = sideOfRole(room, target);
-      send(ws, { t: 'role', room: room.code, role: target, side, seat: specSeatOf(target),
-                 sides: room.sides,
-                 hostSpectator: !!room.hostSpectator,
-                 token: tk, view: viewOf(room, target) });
+      send(ws, {
+        t: 'role',
+        room: room.code,
+        role: target,
+        side,
+        seat: specSeatOf(target),
+        sides: room.sides,
+        fullStars: room.fullStars,
+        hostSpectator: !!room.hostSpectator,
+        token: tk,
+        view: viewOf(room, target)
+      });
       broadcastRoom(room);
       break;
     }
     case 'resume': {
       const code = String(m.room || '').trim();
-      if (!validRoomCode(code))
-        return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
+      if (!validRoomCode(code)) return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
       const room = rooms.get(code);
       if (!ROLE_LIST.includes(m.role) || !room || !room.tokens[m.role] || room.tokens[m.role] !== m.token)
         return send(ws, { t: 'error', code: 'TOKEN_INVALID', msg: MSG_TOKEN_INVALID });
@@ -506,10 +697,17 @@ function handle(ws, raw) {
       attach(ws, room, role, m.token);
       if (role === 'guest' || role === 'guest2') ensureHostAbsence(room);
       const side = sideOfRole(room, role);
-      const ack = { ...roomRoster(room), t: 'resumed', role, side, seat: specSeatOf(role), token: m.token,
-                    guestAwaiting: room.waiting.has('guest'),
-                    guest2Awaiting: room.waiting.has('guest2'),
-                    awaitingRole: room.waiting.has(role) };
+      const ack = {
+        ...roomRoster(room),
+        t: 'resumed',
+        role,
+        side,
+        seat: specSeatOf(role),
+        token: m.token,
+        guestAwaiting: room.waiting.has('guest'),
+        guest2Awaiting: room.waiting.has('guest2'),
+        awaitingRole: room.waiting.has(role)
+      };
       if (room.snapshot) ack.snapshot = snapshotFor(room, role);
       else ack.view = viewOf(room, role);
       send(ws, ack);
@@ -518,8 +716,7 @@ function handle(ws, raw) {
       const peerAwaiting = role === 'host' && room.waiting.has('guest');
       const on = isOpen(peer) && !peerAwaiting;
 
-      if (isPlayerRole(role))
-        send(ws, { t: 'peer', on });
+      if (isPlayerRole(role)) send(ws, { t: 'peer', on });
       if (on && !ack.awaitingRole) send(peer, { t: 'peer', on: true });
       broadcastRoom(room);
       console.log(`[room ${room.code}] ${roleName(role)} 重连成功`);
@@ -529,7 +726,11 @@ function handle(ws, raw) {
       if (!ws.netRoom || ws.netRole !== 'host') return;
       const room = rooms.get(ws.netRoom);
       if (!room || room.host !== ws) return;
-      if (m.data === null) { room.snapshot = null; touch(room); return; }
+      if (m.data === null) {
+        room.snapshot = null;
+        touch(room);
+        return;
+      }
       if (!m.data || typeof m.data !== 'object') return;
       room.snapshot = m.data;
       touch(room);
@@ -541,12 +742,14 @@ function handle(ws, raw) {
       if (!room || room[ws.netRole] !== ws) return;
       if (!m.data || typeof m.data !== 'object') return;
       if (m.data.type === 'deck') {
-        const {deck,stars}=m.data;
-        if (!Array.isArray(deck) || deck.length<1 || deck.length>10 ||
-            !deck.every(id=>typeof id==='string' && /^c\d{2}$/.test(id) &&
-              Number.isInteger(stars?.[id]) && stars[id]>=0 && stars[id]<=3))
-          return send(ws,{t:'error',code:'BAD_DECK',msg:'卡组或星级无效，请双方使用 3.0 版本。'});
-        m.data={type:'deck',deck,stars:Object.fromEntries(deck.map(id=>[id,stars[id]]))};
+        const { deck, stars } = m.data;
+        if (!validDeck(deck, stars))
+          return send(ws, {
+            t: 'error',
+            code: 'BAD_DECK',
+            msg: '卡组或星级不符合规则，请检查卡组和游戏版本。'
+          });
+        m.data = { type: 'deck', deck, stars: Object.fromEntries(deck.map((id) => [id, stars[id]])) };
       }
       if (ws.netRole === 'host') {
         const to = typeof m.data.to === 'string' ? m.data.to : '';
@@ -554,7 +757,7 @@ function handle(ws, raw) {
           if (isOpen(room[to])) send(room[to], { t: 'msg', from: 'host', data: m.data });
           touch(room);
         } else {
-          const targets = connsOf(room).filter(target => target !== ws);
+          const targets = connsOf(room).filter((target) => target !== ws);
           for (const target of targets) send(target, { t: 'msg', from: 'host', data: m.data });
           if (targets.length) touch(room);
         }
@@ -579,14 +782,23 @@ function handle(ws, raw) {
       touch(room);
       break;
     }
-    default: break;
+    default:
+      break;
   }
 }
 
-wss.on('connection', ws => {
+wss.on('connection', (ws) => {
   ws.isAlive = true;
-  ws.on('pong', () => { ws.isAlive = true; });
-  ws.on('message', raw => { try { handle(ws, raw); } catch (e) { console.error('[msg]', e.message); } });
+  ws.on('pong', () => {
+    ws.isAlive = true;
+  });
+  ws.on('message', (raw) => {
+    try {
+      handle(ws, raw);
+    } catch (e) {
+      console.error('[msg]', e.message);
+    }
+  });
   ws.on('close', () => {
     const room = rooms.get(ws.netRoom);
     if (!room || room[ws.netRole] !== ws) return;
@@ -601,35 +813,47 @@ wss.on('connection', ws => {
     } else if (isOpen(peer)) {
       send(peer, { t: 'peer', on: false, reconnecting: true });
     }
-    if (role === 'host' && (isOpen(room.guest) || isOpen(room.guest2)))
-      scheduleHostAbsence(room);
+    if (role === 'host' && (isOpen(room.guest) || isOpen(room.guest2))) scheduleHostAbsence(room);
     broadcastRoom(room);
-    console.log(`[room ${room.code}] ${roleName(role)} 离线${role === 'host' ? ' · 房主重连宽限 ' + (PROMOTE_GRACE / 1000) + 's' : ''}`);
+    console.log(
+      `[room ${room.code}] ${roleName(role)} 离线${role === 'host' ? ' · 房主重连宽限 ' + PROMOTE_GRACE / 1000 + 's' : ''}`
+    );
   });
   ws.on('error', () => {});
 });
 
 setInterval(() => {
   for (const ws of wss.clients) {
-    if (!ws.isAlive) { ws.terminate(); continue; }
+    if (!ws.isAlive) {
+      ws.terminate();
+      continue;
+    }
     ws.isAlive = false;
-    try { ws.ping(); } catch (_) {}
+    try {
+      ws.ping();
+    } catch (_) {}
   }
   const now = Date.now();
   for (const [code, room] of rooms) {
-    if (isOpen(room.host) || isOpen(room.guest) || isOpen(room.guest2)) { room.last = now; continue; }
+    if (isOpen(room.host) || isOpen(room.guest) || isOpen(room.guest2)) {
+      room.last = now;
+      continue;
+    }
     if (now - room.last > ROOM_TTL) {
       for (const ws of connsOf(room)) {
         send(ws, { t: 'error', code: 'ROOM_EXPIRED', msg: '房间已过期，请创建或加入其他房间' });
-        try { ws.close(4001, 'ROOM_EXPIRED'); } catch (_) {}
+        try {
+          ws.close(4001, 'ROOM_EXPIRED');
+        } catch (_) {}
       }
-      clearAbsence(room); rooms.delete(code);
+      clearAbsence(room);
+      rooms.delete(code);
       console.log(`[room ${code}] 过期清理（无对局玩家）`);
     }
   }
 }, 30000).unref();
 
-server.on('error', err => {
+server.on('error', (err) => {
   if (err.code === 'EADDRINUSE')
     console.error(`端口 ${PORT} 已被占用：换一个端口（PORT=8888 npm start）或先停掉占用进程。`);
   else console.error('服务启动失败：', err.message);
@@ -637,7 +861,9 @@ server.on('error', err => {
 });
 
 server.listen(PORT, () => {
-  console.log(`《双城之夜 · 53卡牌》联机服务已启动 · 房号 ${ROOM_LEN} 位 · 房间上限 ${MAX_ROOMS} · 房主重连宽限 ${PROMOTE_GRACE / 1000}s`);
+  console.log(
+    `《双城之夜》${gameVersion} 联机服务已启动 · 房号 ${ROOM_LEN} 位 · 房间上限 ${MAX_ROOMS} · 房主重连宽限 ${PROMOTE_GRACE / 1000}s`
+  );
   console.log(`  本机地址：http://localhost:${PORT}`);
   let interfaces;
   try {
@@ -645,7 +871,7 @@ server.listen(PORT, () => {
   } catch {
     interfaces = [];
   }
-  const addresses = interfaces.filter(i => i && !i.internal && i.family === 'IPv4').map(i => i.address);
+  const addresses = interfaces.filter((i) => i && !i.internal && i.family === 'IPv4').map((i) => i.address);
   if (!addresses.length) console.log('  请在系统网络设置中查看本机局域网 IP。');
   for (const address of new Set(addresses)) {
     console.log(`  局域网地址：http://${address}:${PORT}`);
