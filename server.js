@@ -41,6 +41,14 @@ if (process.argv[2] === '--check') {
   assert.equal(definitions.length, skills.size, '技能编号重复');
   assert.equal(skills.size, 45, '技能数量异常');
   for (const [,id] of html.matchAll(/\{s:'(S\d+)'/g)) assert.ok(skills.has(id), '未定义技能 ' + id);
+  const recipes = new Map(Array.from(html.matchAll(/^ (c\d+):'([0-9a-f]{6} [^']+)'/gm), m=>[m[1],m[2]]));
+  assert.equal(recipes.size,cards.length,'特效数量不匹配');
+  for(const [,id,details] of html.matchAll(/id:'(c\d+)', name:.*?skills:\[(.*?)\]/g)){
+    const recipe=recipes.get(id);
+    assert.ok(recipe,id+' 缺少普攻特效');
+    assert.deepEqual([...recipe.matchAll(/(S\d+):/g)].map(m=>m[1]).sort(),
+      [...details.matchAll(/s:'(S\d+)'/g)].map(m=>m[1]).sort(),id+' 技能特效不匹配');
+  }
   const bank=html.match(/const SKILL_AUDIO = \{([\s\S]*?)\};/)?.[1] || '';
   const soundIds = Array.from(bank.matchAll(/(S\d+):\[/g),m=>m[1]);
   assert.equal(soundIds.length, skills.size, '技能音效数量异常');
@@ -56,12 +64,21 @@ if (process.argv[2] === '--check') {
               image.readUInt32LE(4) + 8 === image.length, name + '立绘缺失或损坏');
   }
   assert.ok(html.includes('<title>' + pkg.description + '</title>'), '游戏名称不一致');
-  console.log('检查通过。53 张卡牌及立绘、45 个技能及音效、脚本、音乐和依赖配置均已核对。');
+  const tierText = html.split('const tiers3=new Map();')[1].split('].forEach((ids,t)')[0];
+  const groups = JSON.parse(tierText+']');
+  assert.deepEqual(groups.map(a=>a.length), [18,15,12,8]);
+  const allIds = new Set(cards.map(m=>Number(m[1].slice(1))));
+  assert.deepEqual(new Set(groups.flat()), allIds);
+  const chapters = html.split('const tales3=[')[1].split('];')[0];
+  const formations = [...chapters.matchAll(/\[([\d,]+)\]/g)].map(m=>m[1].split(',').map(Number));
+  assert.equal(formations.length,20);
+  for(const group of formations)assert.ok(group.length===6&&group.every(id=>allIds.has(id)));
+  console.log('检查通过。已核对 53 张卡牌及品质、立绘、45 个技能及音效、20 章敌阵、脚本、音乐和依赖配置。');
   process.exit(0);
 }
 const { WebSocketServer, WebSocket } = require('ws');
 
-const SERVICE_VERSION = 46;
+const SERVICE_VERSION = 47;
 const rawPort = Number(process.env.PORT || 8787);
 const PORT = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
 const ROOM_TTL    = 30 * 60 * 1000;
@@ -523,6 +540,14 @@ function handle(ws, raw) {
       const room = rooms.get(ws.netRoom);
       if (!room || room[ws.netRole] !== ws) return;
       if (!m.data || typeof m.data !== 'object') return;
+      if (m.data.type === 'deck') {
+        const {deck,stars}=m.data;
+        if (!Array.isArray(deck) || deck.length<1 || deck.length>10 ||
+            !deck.every(id=>typeof id==='string' && /^c\d{2}$/.test(id) &&
+              Number.isInteger(stars?.[id]) && stars[id]>=0 && stars[id]<=3))
+          return send(ws,{t:'error',code:'BAD_DECK',msg:'卡组或星级无效，请双方使用 3.0 版本。'});
+        m.data={type:'deck',deck,stars:Object.fromEntries(deck.map(id=>[id,stars[id]]))};
+      }
       if (ws.netRole === 'host') {
         const to = typeof m.data.to === 'string' ? m.data.to : '';
         if (to && ROLE_LIST.includes(to) && to !== 'host') {
