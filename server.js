@@ -137,7 +137,7 @@ if (checking) {
     assert.ok(roster.length === 6 && roster.every((id) => ids.has(id)), title + '敌阵异常');
     assert.equal(stages.length, 10);
     assert.ok(stages.at(-1).layout.includes('5'));
-    for (const { title: name, before, after, dialogue, layout } of stages) {
+    for (const { title: name, before, after, dialogue, front, layout } of stages) {
       assert.match(layout, /^[0-5]{2,14}$/);
       sets.add(
         [...layout]
@@ -169,7 +169,7 @@ if (checking) {
     50000
   );
   console.log(
-    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章、200 关的对话和敌阵、奖励、脚本、音乐和依赖配置。'
+    '检查通过。已核对 53 张卡牌及立绘、45 个技能及音效、20 章、200 关的对话、战况和敌阵、奖励、脚本、音乐和依赖配置。'
   );
   process.exit(0);
 }
