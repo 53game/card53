@@ -59,6 +59,13 @@ if (checking) {
   for (const key of ['name', 'version', 'dependencies', 'engines']) assert.deepEqual(pkg[key], root[key]);
   assert.equal(pkg.dependencies.ws, lock.packages['node_modules/ws'].version);
   const html = page;
+  // 保留 3.6.1 的完整原始配置，包括旧篇档案、敌阵、卡牌、奖励和大本营。
+  const baseline = html.match(/<script type="application\/json" id="gameData">([\s\S]*?)<\/script>/)[1];
+  assert.equal(
+    crypto.createHash('sha256').update(baseline).digest('hex'),
+    'e2d0b41454c5f2308d5f62c11688a4851938017028c7cf55b3a740efa027ef00',
+    'gameData 与 3.6.1 完整版不同，请核对原始配置'
+  );
   const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), (m) => m[1]);
   assert.ok(scripts.length, '缺少游戏脚本');
   for (const code of scripts) new Script(code);
@@ -110,6 +117,10 @@ if (checking) {
   assert.equal(html.match(/const NET_ROOM_LEN\s*=\s*(\d+)/)?.[1], String(ROOM_LEN), '房号长度不一致');
   assert.deepEqual(new Set(soundIds), skills, '技能音效不完整');
   assert.equal(artwork.size, 76, '美术素材数量异常');
+  const portraits = html.slice(html.indexOf('const livingArt'), html.indexOf('function renderMenuCards()'));
+  const motionIds = Array.from(portraits.matchAll(/case '(c\d\d)':/g), (m) => m[1]);
+  assert.deepEqual(motionIds.sort(), cards.map((c) => c.id).sort(), '动态立绘缺失或重复');
+  assert.ok(html.includes('function labSeries(') && html.includes('id="labRun"'), '平衡测试入口或模拟程序缺失');
   const digests = new Set();
   for (const rel of artwork) {
     const raw = fs.readFileSync(path.join(__dirname, rel));
@@ -225,6 +236,90 @@ if (checking) {
   assert.equal(final.title, '章书军');
   for (const name of [...heroes, '卢教官', final.title])
     assert.ok(final.dialogue.some(([who]) => who === name));
+
+  // 新主线按原关卡序号逐章接入，原先每十关一组的战斗配置仍在上方单独检查。
+  const storyScripts = [...html.matchAll(/<script type="application\/json" id="caseStory">([\s\S]*?)<\/script>/g)];
+  assert.equal(storyScripts.length, 1, '主线数据缺失或重复');
+  const story = JSON.parse(storyScripts[0][1]);
+  const { cases, episodes, answers, perCase } = story;
+  assert.equal(story.title, '替罪人');
+  assert.equal(story.months, 4, '主线时间应为四个月');
+  assert.equal(cases.length, 10, '主线应有十案');
+  assert.equal(perCase, 20, '每二十章结一案');
+  const chapterCount = perCase * cases.length;
+  assert.equal(chapterCount, scenes.length, '每章末关对应一场原版战斗');
+  const filled = (s) => typeof s === 'string' && s.length > 0 && s.trim() === s;
+  assert.ok(cases.every((c) => c.length === 2 && c.every(filled)), '案名或结案梗概缺失');
+  for (const column of [0, 1])
+    assert.equal(new Set(cases.map((c) => c[column])).size, cases.length, '案名或结案梗概重复');
+  assert.equal(story.perChapter,10);
+  assert.equal(story.chapters.length,200);
+  assert.equal(episodes.length,2000);
+  assert.equal(story.exams.length,10);
+  assert.equal(story.exams.flat().length,21);
+  for (const group of story.exams) for(const [title,record,q,options,answer,hint,proof] of group) {
+    assert.ok([title,record,q,...options,hint,proof].every(filled));
+    assert.equal(new Set(options).size,3);
+    assert.ok(Number.isInteger(answer)&&answer>=0&&answer<3);
+  }
+  const seenStages=new Set(), firstCast=new Set();
+  for(const [index,book] of story.chapters.entries()) {
+    assert.equal(book.note.length,3);
+    assert.ok([book.title,book.area,book.date,...book.note].every(filled));
+    const part=episodes.slice(index*10,index*10+10);
+    assert.equal(part.length,10);
+    assert.equal(new Set(part.map(ep=>ep.title)).size,10,'章内关名重复，第 '+(index+1)+' 章');
+    for(const ep of part) {
+      const {title,lead,tail,place,afterPlace}=ep;
+      assert.ok(filled(title)&&lead.length&&tail.length);
+      assert.ok([place,afterPlace].every(x=>Number.isInteger(x)&&x>=0&&x<=23));
+      for(const row of [...lead,...tail]){
+        assert.ok(row.length===2&&row.every(filled));
+        if(!index)firstCast.add(row[0]);
+      }
+      seenStages.add(JSON.stringify([lead,tail]));
+    }
+  }
+  for (const key of ['title','lead','tail'])
+    assert.equal(new Set(episodes.map(ep=>JSON.stringify(ep[key]))).size,2000,'重复的段落或关名 '+key);
+  assert.equal(seenStages.size,2000,'关卡全文重复');
+  assert.equal(new Set(story.chapters.map(c=>c.title)).size,200,'章名重复');
+  for(const name of [...heroes,'卢教官','章书军','你'])assert.ok(firstCast.has(name),name);
+  assert.doesNotMatch(JSON.stringify(episodes.slice(0,40)),/墨点|贪污|商行原始分账/);
+  assert.match(story.chapters[3].note[0],/墨点/);
+  assert.match(story.chapters[3].note[1],/签名很可能不是独立写下/);
+  assert.match(story.chapters[3].note[2],/同号存根/);
+  assert.match(JSON.stringify(episodes.slice(1800)),/章书军/);
+  assert.doesNotMatch(JSON.stringify(episodes),/待续|待补写|稍后开放/);
+  // 自检与浏览器运行相同的关卡构造代码，按卡种和张数比较，忽略排列顺序。
+  const start=html.indexOf('function buildCampaign(levels)');
+  const end=html.indexOf('const mainStory =',start);
+  assert.ok(start>0 && end>start);
+  const baseArmy=scenes.map((s,c)=>{
+    const ch=Math.floor(c/10),j=c%10;
+    const roster=chapters[ch].roster;
+    return {...s,ch,j,ids:Array.from(s.layout,x=>'c'+String(roster[x]).padStart(2,'0')),star:Math.floor(c/50),boss:j===9,base:rules.QUEST_REWARDS[j===9?2:j===4||j===8?1:0]};
+  });
+  const runtime=new Script(html.slice(start,end)+'\nbuildCampaign(baseArmy)');
+  const campaign=runtime.runInNewContext({baseArmy,chapters,cid3:n=>'c'+String(n).padStart(2,'0'),cardsById:new Map(cards.map(c=>[c.id,c])),QUEST_REWARDS:rules.QUEST_REWARDS},{timeout:3000});
+  assert.equal(campaign.length,2000);
+  const signatures=new Set();
+  for(const [k,l] of campaign.entries()){
+    assert.equal(l.k,k);
+    assert.equal(l.ch,Math.floor(k/10));
+    assert.equal(l.j,k%10);
+    assert.equal(l.star,Math.floor(k/500));
+    assert.ok(l.ids.length && l.ids.every(id=>cardCosts.has(id)));
+    assert.equal(l.boss,k%100===99);
+    assert.equal(l.base,rules.QUEST_REWARDS[l.boss?2:[4,8].includes(l.j)||l.j===9&&[4,8].includes(l.ch%10)?1:0]);
+    if(l.j!==9)assert.ok(filled(l.tip));
+    if(l.j===9)assert.equal(l.ids.join(),baseArmy[l.ch].ids.join());
+    signatures.add([...l.ids].sort().join(','));
+  }
+  assert.equal(signatures.size,2000,'相同敌阵重复出现');
+  assert.equal(answers.with[0], '我陪你来');
+  assert.equal(answers.ask[0], '你先养伤，我替你问');
+  assert.ok([answers.with[1], answers.ask[1]].every(filled) && answers.with[1] !== answers.ask[1], '第五章的两种回应必须不同');
   assert.deepEqual(rules.QUEST_REWARDS, [20000, 50000, 100000]);
   assert.deepEqual(rules.STAR_CHAPTERS, [1, 6, 11, 16]);
   assert.equal(rules.FIRST_WIN_BONUS, 20000);
@@ -234,8 +329,16 @@ if (checking) {
   assert.equal(rules.DRAW_PRICE, 10000);
   assert.equal(rules.REPLAY_DIVISOR, 5);
   assert.equal(rules.OFFER_SIZE, 3);
-  assert.equal(rules.BASE_MAX_HP, 3000);
-  assert.equal(rules.BASE_REGEN, 500);
+  assert.deepEqual(
+    rules.BASES.map(({ maxHp, regen }) => [maxHp, regen]),
+    [
+      [1740, 290],
+      [2100, 350],
+      [2520, 420],
+      [3000, 500]
+    ],
+    '大本营数值不符'
+  );
   assert.equal(rules.ROUND_LIMIT, 60);
   assert.equal(rules.FATIGUE_BASE, 300);
   assert.equal(rules.FATIGUE_STEP, 200);
@@ -260,7 +363,7 @@ if (checking) {
     assert.ok(guide.includes(value), '使用说明未列出金额 ' + value);
   }
   assert.ok(
-    guide.includes(rules.chapters.length + ' 章、' + scenes.length + ' 关'),
+    guide.includes(chapterCount + ' 章、' + episodes.length + ' 关'),
     '章节数或关卡数与说明不一致'
   );
   assert.ok(guide.split('\n')[0].includes(pkg.version), '使用说明与游戏版本不一致');
@@ -284,7 +387,7 @@ if (checking) {
     50000
   );
   console.log(
-    '检查通过。已核对 53 张卡牌、45 个技能、76 张图片、5 首音乐、20 章、200 关、20 条调查线索，以及对战配置、脚本、版本和使用说明。'
+    '检查通过。《替罪人》全线四个月、十案、200 章、2000 关，已核对 2000 组战前战后剧情、2000 种敌阵、200 篇案卷、十案推理和两种承诺回应。3.6.1 原始配置校验一致，已核对 4 档大本营、53 张卡牌、45 个技能、旧篇档案、76 张图片、53 张动态立绘、5 首音乐、脚本、版本和使用说明。'
   );
   process.exit(0);
 }
