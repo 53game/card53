@@ -255,12 +255,20 @@ if (checking) {
   assert.equal(story.perChapter,10);
   assert.equal(story.chapters.length,200);
   assert.equal(episodes.length,2000);
+  assert.equal(story.chapters[0].date,'三月十八日');
+  assert.equal(story.chapters.at(-1).date,'七月十八日');
+  assert.doesNotMatch(JSON.stringify(story),/三月十二日|建羊|湖朵城/);
   assert.equal(story.exams.length,10);
   assert.equal(story.exams.flat().length,21);
   for (const group of story.exams) for(const [title,record,q,options,answer,hint,proof] of group) {
     assert.ok([title,record,q,...options,hint,proof].every(filled));
     assert.equal(new Set(options).size,3);
     assert.ok(Number.isInteger(answer)&&answer>=0&&answer<3);
+  }
+  assert.equal(episodes.filter(e=>e.quiz).length,24);
+  for(const ep of episodes){
+    assert.ok([...ep.lead,...ep.tail].filter(([name])=>name!=='旁白').length>=25,ep.title);
+    if(ep.quiz)assert.ok(ep.quiz.options.length===3&&ep.quiz.options[ep.quiz.answer]&&ep.quiz.feedback,ep.title);
   }
   const seenStages=new Set(), firstCast=new Set();
   for(const [index,book] of story.chapters.entries()) {
